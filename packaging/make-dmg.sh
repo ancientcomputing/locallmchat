@@ -8,7 +8,7 @@ set -euo pipefail
 #   NOTARY_PROFILE  → KEYCHAIN_PROFILE   (required to notarize, or in release.local.env)
 #   NOTARIZE=0      → NOTARIZE_APP=0 NOTARIZE_DMG=0: nothing is sent to Apple
 #
-# Output: dist/LocalLM Chat-<version>-arm64.dmg, its .sha256, and dist/LocalLM Chat.app.
+# Output: dist/LocalLM-Chat-<version>-arm64.dmg, its .sha256, and dist/LocalLM Chat.app.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NOTARIZE="${NOTARIZE:-1}"

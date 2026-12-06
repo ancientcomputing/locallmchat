@@ -116,7 +116,7 @@ VERSION=1.0.0 APP_IDENTITY="Developer ID Application: …" KEYCHAIN_PROFILE=my-n
 | `NOTARIZE_APP`, `NOTARIZE_DMG` | `1`; with both `0`, nothing is sent to Apple, and Gatekeeper refuses the result |
 
 Settings you use every time can go in `release.local.env` next to `Package.swift`, one `NAME=value` per line;
-git ignores it. Results are in `dist/`: the app, `LocalLM Chat-<version>-arm64.dmg`, and its `.sha256`.
+git ignores it. Results are in `dist/`: the app, `LocalLM-Chat-<version>-arm64.dmg`, and its `.sha256`.
 
 ## Security and the audit trail
 

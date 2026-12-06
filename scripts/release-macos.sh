@@ -23,8 +23,8 @@ set -euo pipefail
 #
 # Output, in dist/:
 #   LocalLM Chat.app                      notarized and stapled
-#   LocalLM Chat-<VERSION>-arm64.dmg      signed, notarized and stapled
-#   LocalLM Chat-<VERSION>-arm64.dmg.sha256
+#   LocalLM-Chat-<VERSION>-arm64.dmg      signed, notarized and stapled
+#   LocalLM-Chat-<VERSION>-arm64.dmg.sha256
 #
 # It builds from scratch with packaging/build-and-sign.sh (CLEAN=1 CONFIG=release SANDBOX=0 HARDENED=1), which
 # also compiles the app icon and refuses a release binary that still contains development hooks. The Mac App
@@ -57,7 +57,9 @@ BUILD_DIR="$REPO_ROOT/build/macos-release"
 APP_DIR="$DIST_DIR/${APP_NAME}.app"
 APP_ZIP="$BUILD_DIR/${APP_NAME}-${VERSION}.zip"
 DMG_STAGE_DIR="$BUILD_DIR/dmg-stage"
-DMG_PATH="$DIST_DIR/${APP_NAME}-${VERSION}-arm64.dmg"
+# No space in the DMG's name: GitHub turns one into a dot when it's uploaded, and the .sha256 file then names a file
+# that isn't there.
+DMG_PATH="$DIST_DIR/${APP_NAME// /-}-${VERSION}-arm64.dmg"
 
 step() { printf '\n== %s\n' "$*"; }
 
