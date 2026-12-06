@@ -103,6 +103,15 @@ xcrun actool --output-format human-readable-text --errors \
   --compile "$APP_DIR/Contents/Resources" \
   "$SCRIPT_DIR/Resources/Assets.xcassets" > /dev/null
 cp "$BIN_DIR/$BIN_NAME" "$APP_DIR/Contents/MacOS/$BIN_NAME"
+# A release binary must not carry this Mac's paths: drop the debug map (object file paths) and local symbols,
+# then refuse one that still names the build folder or a home folder.
+if [[ "$CONFIG" == "release" ]]; then
+  strip -S -x "$APP_DIR/Contents/MacOS/$BIN_NAME"
+  if LEFT="$(strings - "$APP_DIR/Contents/MacOS/$BIN_NAME" | grep -E "/Users/|$APP_ROOT" | head -5)" && [[ -n "$LEFT" ]]; then
+    echo "error: the release binary still contains build paths:" >&2; echo "$LEFT" | sed 's/^/  /' >&2; exit 1
+  fi
+  echo "Release binary stripped: no build paths"
+fi
 shopt -s nullglob
 for lib in "$BIN_DIR"/*.dylib; do cp "$lib" "$APP_DIR/Contents/MacOS/"; done
 for bundle in "$BIN_DIR"/*.bundle; do cp -R "$bundle" "$APP_DIR/Contents/Resources/"; done
