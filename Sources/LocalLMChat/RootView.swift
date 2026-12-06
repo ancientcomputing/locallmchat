@@ -1,0 +1,302 @@
+import LocalLMLabSDKComponents
+import LocalLMLabSDKCore
+import SwiftUI
+
+struct RootView: View {
+    @ObservedObject var chat: ChatModel
+    var library: ConversationStore
+    @SceneStorage("sidebar") private var sidebarVisible = true
+
+    var body: some View {
+        NavigationSplitView {
+            ChatSidebar(store: library, selection: chat.currentID, open: { chat.open($0) }, delete: { chat.delete($0) },
+                        responding: chat.status == .responding, notice: chat.busyNote,
+                        detail: { meta in meta.model.flatMap { ModelID($0) }?.shortNameParts.model })
+                .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 360)
+        } detail: {
+            Group {
+                if chat.status == .needsModel {
+                    OnboardingView(chat: chat)
+                } else if let controller = chat.controller, controller.session != nil {
+                    VStack(spacing: 0) {
+                        ConversationView(chat: chat, controller: controller)
+                        Divider()
+                        if let workspace = chat.unavailableWorkspace {
+                            UnavailableWorkspaceNote(workspace: workspace) { chat.chooseAgain(workspace) }
+                        }
+                        ChatModelNotes(chat: chat)
+                        Composer(chat: chat, controller: controller)
+                    }
+                } else {
+                    ChatEmptyStateView(title: "LocalLM Chat",
+                                       message: "Everything runs on this Mac. Tools are picked for each message and connected only when needed.") {
+                        chat.newConversation()
+                    }
+                }
+            }
+            // Free to shrink: without it the split view took the chat list's full height, the window's content was laid
+            // out taller than the window, and the list had nothing to scroll (macOS 27, 2026-11-04).
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+            .navigationTitle(chat.currentID.flatMap { library.meta($0)?.title } ?? "LocalLM Chat")
+            .toolbar {
+                ToolbarItemGroup {
+                    if chat.status == .responding {
+                        Button { chat.stop() } label: { Label("Stop", systemImage: "stop.circle") }
+                    }
+                    // One workspace per chat (docs/36 §16 item 1): pick it here; the others don't exist for this
+                    // chat. The button says which one it is; one the app can't open says so and offers to pick it
+                    // again, rather than greying out (2026-11-12).
+                    Menu {
+                        Section("This chat works in") {
+                            Toggle("None (this chat's folder only)", isOn: Binding(
+                                get: { chat.currentWorkspaceID == nil }, set: { if $0 { chat.setWorkspace(nil) } }))
+                            ForEach(chat.workspaces) { workspace in
+                                if chat.isAvailable(workspace) {
+                                    Toggle("\(workspace.id) (\(workspace.access.label))", isOn: Binding(
+                                        get: { chat.currentWorkspaceID == workspace.id }, set: { if $0 { chat.setWorkspace(workspace.id) } }))
+                                } else {
+                                    Button("\(chat.currentWorkspaceID == workspace.id ? "✓ " : "")\(workspace.id): can't open, choose it again…") {
+                                        chat.chooseAgain(workspace)
+                                    }
+                                }
+                            }
+                        }
+                        .disabled(chat.currentID == nil || chat.status == .responding)
+                        Divider()
+                        Button("Show This Chat's Folder") { chat.showFilesInFinder() }
+                            .disabled(chat.filesFolder == nil)
+                        if let id = chat.currentWorkspaceID, chat.unavailableWorkspace == nil {
+                            Button("Show \(id) in Finder") { chat.showWorkspaceInFinder(id) }
+                        }
+                        Button("Add a Folder for This Chat…") { chat.addWorkspaceForThisChat() }
+                            .disabled(chat.currentID == nil || chat.status == .responding)
+                    } label: {
+                        Label {
+                            Text(chat.currentWorkspaceID ?? "No workspace")
+                        } icon: {
+                            Image(systemName: chat.unavailableWorkspace != nil ? "exclamationmark.triangle" : "folder")
+                        }
+                        .labelStyle(.titleAndIcon)
+                    }
+                    .help(chat.unavailableWorkspace.map { "This chat's workspace, \($0.id), can't be opened" }
+                          ?? chat.currentWorkspaceID.map { "This chat works in \($0); other chats can't reach it unless you choose it there" }
+                          ?? "No workspace: this chat uses only its own folder")
+                    Button { chat.showSources = true } label: { Label("Tool Sources", systemImage: "puzzlepiece.extension") }
+                        .help("Plug-ins and MCP servers the assistant can use")
+                    // Not disabled while a reply runs: a click says why it can't start one (busyNote).
+                    Button { chat.newConversation() } label: { Label("New Chat", systemImage: "square.and.pencil") }
+                }
+            }
+        }
+        .frame(minWidth: 760, minHeight: 560)
+        .onChange(of: chat.status) { _, status in if status != .responding { chat.busyNote = nil } }
+        .sheet(isPresented: $chat.showSources) {
+            VStack(alignment: .trailing) {
+                ToolSourcesPane(chat: chat)
+                Button("Done") { chat.showSources = false }.keyboardShortcut(.defaultAction)
+            }
+            .padding()
+            .frame(minWidth: 620, minHeight: 560)
+        }
+        .toolConfirmationSheet(chat.toolConfirm)
+        .mcpElicitationSheet(chat.elicitation)
+        .sheet(isPresented: $chat.showModelTest) {
+            ModelTestView(chat: chat, test: chat.modelTest)
+        }
+        // While a model test runs, its errors go in its report, not in an alert over it.
+        .alert("Something went wrong", isPresented: Binding(get: { chat.errorMessage != nil && !chat.showModelTest }, set: { if !$0 { chat.errorMessage = nil } })) {
+            Button("OK") { chat.errorMessage = nil }
+        } message: {
+            Text(chat.errorMessage ?? "")
+        }
+        .task { await chat.start() }
+    }
+}
+
+/// First launch, in two steps:
+/// 1. The tool picker (the decider) is part of the product: the user is told what it is and what it
+///    costs, and one OK downloads it.
+/// 2. The chat models offered on this Mac, by its memory (OfferedModels.chatChoices): Qwen3.8, Gemma 4,
+///    Nemotron and Inkling 2 Mini, one size each, with the first selected; OK downloads it, or the user picks another. (Apple's on-device model isn't offered as a chat model.)
+/// Each download is checked and pinned to a reviewed version. The app moves on once both are done, so
+/// leaving this view never cuts the tool picker's download short.
+private struct OnboardingView: View {
+    @ObservedObject var chat: ChatModel
+    @State private var decider: ModelOnboardingModel?
+    @State private var chatDownload: ModelOnboardingModel?
+    @State private var choice = OfferedModels.chat().repo
+    /// The chat model to use once the tool picker is in.
+    @State private var pending: ModelID?
+    @State private var confirmCancel = false
+
+    private let recommended = OfferedModels.chat()
+    private var chatModel: OfferedModel { OfferedModels.all.first { $0.repo == choice } ?? recommended }
+    private var deciderReady: Bool { chat.deciderDownloaded || decider?.isFinished == true }
+    private var deciderAcknowledged: Bool { chat.deciderDownloaded || decider != nil }
+    private var downloading: Bool { decider?.isRunning == true || chatDownload?.isRunning == true }
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "bubble.left.and.text.bubble.right").font(.system(size: 40)).foregroundStyle(.tint)
+            Text("Welcome to LocalLM Chat").font(.title.weight(.semibold))
+            Text("The assistant runs on this Mac, with two models downloaded once, each checked and pinned to a reviewed version.")
+                .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460)
+            step(1, "Tool picker", systemImage: "checklist") { toolPicker }
+            if deciderAcknowledged {
+                step(2, "Chat model", systemImage: "bubble.left.and.text.bubble.right") { chatModelStep }
+            }
+            if let pending, !deciderReady {
+                Label("Finishing the tool picker, then \(chatModel.name) is ready.",
+                      systemImage: "hourglass").font(.callout).foregroundStyle(.secondary)
+            }
+            // Before step 2's own download starts, its card has the Cancel.
+            if downloading && chatDownload != nil {
+                Button("Cancel…") { confirmCancel = true }
+            }
+        }
+        .padding(40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // LocalLM Chat can't work without both models, so cancelling quits the app.
+        .confirmationDialog(downloading ? "Cancel the download?" : "Quit LocalLM Chat?", isPresented: $confirmCancel) {
+            Button(downloading ? "Cancel Download and Quit" : "Quit", role: .destructive) {
+                decider?.cancel()
+                chatDownload?.cancel()
+                // Let the downloads stop (a few seconds at most), then quit.
+                Task {
+                    for _ in 0..<30 where downloading { try? await Task.sleep(for: .milliseconds(100)) }
+                    NSApp.terminate(nil)
+                }
+            }
+            Button(downloading ? "Keep Downloading" : "Continue Setup", role: .cancel) {}
+        } message: {
+            Text("LocalLM Chat needs both models to work, so it quits. Open it again to start over.")
+        }
+        .onChange(of: deciderReady) { _, _ in finishIfReady() }
+        .onChange(of: chatDownload?.isFinished ?? false) { _, done in
+            if done { pending = chatModel.id; finishIfReady() }
+        }
+    }
+
+    @ViewBuilder private var toolPicker: some View {
+        if chat.deciderDownloaded && decider == nil {
+            Label("Ready: \(OfferedModels.decider.name).", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+        } else if let decider {
+            ModelOnboardingView(model: decider, showsCancel: false, onDismiss: { self.decider = nil })
+        } else {
+            Text("LocalLM Chat uses a small model to choose the right tools for each message, so the chat model only sees the ones it needs. It's part of the app: \(OfferedModels.decider.name), a \(OfferedModels.decider.size) download.")
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button("OK") { decider = start(OfferedModels.decider, role: "Tool picker") }
+                    .buttonStyle(.borderedProminent)
+                Button("Cancel") { confirmCancel = true }
+            }
+        }
+    }
+
+    @ViewBuilder private var chatModelStep: some View {
+        if let chatDownload {
+            ModelOnboardingView(model: chatDownload, showsCancel: false, onDismiss: { self.chatDownload = nil })
+        } else {
+            Text("Recommended for this Mac's \(OfferedModels.memoryGB) GB of memory: **\(recommended.name)**, a \(recommended.size) download.")
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Button(choice == recommended.repo ? "OK, Download It" : "Download \(chatModel.name)") {
+                        chatDownload = start(chatModel, role: "Chat model")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    Button("Cancel") { confirmCancel = true }
+                }
+                .fixedSize()
+                if OfferedModels.chatChoices().count > 1 {
+                Picker("Or choose", selection: $choice) {
+                    ForEach(OfferedModels.chatChoices(), id: \.repo) { model in
+                        Text("\(model.name), \(model.size)\(model.fit.map { ", \($0)" } ?? "")\(model.repo == recommended.repo ? " (recommended)" : "")").tag(model.repo)
+                    }
+                }
+                .fixedSize()
+                }
+            }
+        }
+    }
+
+    private func step<Content: View>(_ number: Int, _ title: String, systemImage: String,
+                                     @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("\(number). \(title)", systemImage: systemImage).font(.headline)
+            content()
+        }
+        .padding(14)
+        .frame(maxWidth: 480, alignment: .leading)
+        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    private func start(_ model: OfferedModel, role: String) -> ModelOnboardingModel {
+        let flow = ModelOnboardingModel(
+            requests: [ModelOnboardingRequest(role: role, repoID: model.repo, expectedRevision: model.revision)],
+            source: ModelOnboardingSource(registry: chat.lab.models))
+        flow.start()
+        return flow
+    }
+
+    /// Both models are in: the chosen chat model becomes the app's, and the decider pairs.
+    private func finishIfReady() {
+        guard let pending, deciderReady else { return }
+        chat.useDownloadedModel(pending)
+    }
+}
+
+/// Above the message box when the chat's workspace can't be opened: its tools are gone, so say so and offer to pick
+/// the folder again (the user's rule: what isn't available says so plainly, 2026-11-12).
+private struct UnavailableWorkspaceNote: View {
+    let workspace: SavedWorkspace
+    let chooseAgain: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Label("This chat's workspace, \(workspace.id), can't be opened, so the assistant can't use it.",
+                  systemImage: "exclamationmark.triangle.fill")
+                .font(.callout.weight(.medium)).foregroundStyle(.red)
+            Spacer()
+            Button("Choose It Again…", action: chooseAgain)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(.red.opacity(0.12))
+    }
+}
+
+/// Over the message box: a chat whose model isn't on this Mac (read-only, with a way on), and a chat being carried
+/// to another model while its summary is written.
+private struct ChatModelNotes: View {
+    @ObservedObject var chat: ChatModel
+
+    var body: some View {
+        if let target = chat.continuing {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Summarizing this chat to continue it with \(target.displayName)…").foregroundStyle(.secondary)
+                    // What the model is doing: loading, reading the chat, thinking, writing. No time limit; it's
+                    // stopped only when nothing moves for a minute or it loops.
+                    if let progress = chat.continuingProgress {
+                        Text(progress).font(.caption).foregroundStyle(.tertiary).monospacedDigit()
+                    }
+                }
+                Spacer()
+                Button("Cancel") { chat.cancelContinue() }
+                    .help("Stop the summary and stay in this chat.")
+            }
+            .font(.callout)
+            .padding(.horizontal, 16).padding(.vertical, 8)
+        } else if let missing = chat.missingModel {
+            HStack(spacing: 8) {
+                Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
+                Text("This chat's model, \(missing.displayName), isn't on this Mac, so the chat is read-only.")
+                Spacer()
+                ContinueWithModelMenu(chat: chat).fixedSize()
+            }
+            .font(.callout)
+            .padding(.horizontal, 16).padding(.vertical, 8)
+        }
+    }
+}

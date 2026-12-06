@@ -1,0 +1,10 @@
+.build/
+.swiftpm/
+build/
+dist/
+Package.resolved
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+.DS_Store
+# This Mac's signing identity and notary profile (scripts/release-macos.sh)
+release.local.env

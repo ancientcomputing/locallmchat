@@ -1,0 +1,15 @@
+LocalLM Chat
+Copyright 2026 ThisBrainAI LLC
+
+This product includes software developed by ThisBrainAI LLC
+(https://thisbrain.ai), licensed under the Apache License 2.0 (LICENSE).
+
+LocalLM Chat is built on the LocalLM SDK (https://github.com/ancientcomputing/locallm):
+
+  * SDK/ holds the source of the SDK's open-source parts (Components, MCPAppsHost, Tools),
+    Apache License 2.0, Copyright 2026 ThisBrainAI LLC.
+  * The SDK's Core and Inference binaries, downloaded from the SDK's GitHub release when the app
+    is built, statically link third-party open-source components (among them mlx-swift,
+    mlx-swift-lm and MLX under the MIT License, and swift-transformers and swift-jinja under the
+    Apache License 2.0). Their attributions are in the SDK's NOTICE file:
+    https://github.com/ancientcomputing/locallm/blob/main/NOTICE

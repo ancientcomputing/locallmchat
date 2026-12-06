@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key><string>LocalLM Chat</string>
+	<key>CFBundleExecutable</key><string>LocalLMChat</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundleIconName</key><string>AppIcon</string>
+	<key>CFBundleIdentifier</key><string>lab.locallm.chat</string>
+	<key>CFBundleName</key><string>LocalLM Chat</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>0.1.0</string>
+	<key>CFBundleVersion</key><string>0.1.0</string>
+	<key>NSHumanReadableCopyright</key><string>Copyright © 2026 ThisBrainAI LLC. Licensed under the Apache License 2.0.</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key><string>27.0</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<!-- Shown by the system when a plug-in's permission card is tapped (docs/30 §6.1). -->
+	<key>NSCalendarsFullAccessUsageDescription</key><string>LocalLM Chat reads and changes your calendar when you ask it to.</string>
+	<key>NSRemindersFullAccessUsageDescription</key><string>LocalLM Chat reads and changes your reminders when you ask it to.</string>
+	<key>NSContactsUsageDescription</key><string>LocalLM Chat looks up and changes your contacts when you ask it to.</string>
+	<!-- macOS reads only NSLocationUsageDescription; the WhenInUse key is iOS-only and kept for parity. -->
+	<key>NSLocationUsageDescription</key><string>LocalLM Chat uses your location when you ask about where you are or what's nearby.</string>
+	<key>NSLocationWhenInUseUsageDescription</key><string>LocalLM Chat uses your location when you ask about where you are or what's nearby.</string>
+	<!-- Distinct OAuth callback scheme; see LocalLMChatApp.init. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key><string>lab.locallm.chat.oauth</string>
+			<key>CFBundleURLSchemes</key>
+			<array><string>lab.locallm.chat</string></array>
+		</dict>
+	</array>
+</dict>
+</plist>

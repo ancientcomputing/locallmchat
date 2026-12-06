@@ -1,0 +1,144 @@
+# LocalLM Chat
+
+A chat app for the Mac that runs language models on the Mac itself, built on the
+[LocalLM SDK](https://github.com/ancientcomputing/locallm). Tools are **picked per message** and **connected only
+when needed**: the Mac's own apps (Calendar, Reminders, Contacts, Location, Weather, Clock), your documents and
+folders, web pages, and any MCP servers you add.
+
+Models run through MLX, one size each picked by the Mac's memory: Qwen3.8 (and Ternary Bonsai 2.5, its 2-bit build,
+on 16 GB), Gemma 4, Nemotron 3.5 Lightning and Inkling 2 Mini.
+
+## What it does
+
+- **Conversations:** many chats in a sidebar, with search, rename, delete and Clear All; streaming Markdown, Stop,
+  Copy, Retry, and edit-and-resend the last message.
+- **Files:**
+  - **This chat's folder:** attachments, saved web pages and files the assistant creates. It's deleted with the
+    chat.
+  - **Workspaces:** your own folders (code, notes), added in Settings › General › Files, from the toolbar's Files
+    menu, or from a card when a message names a folder ("my notes are in ~/Notes"). Each is read-only, ask before
+    changes (the default), or read and write. Secrets such as `.env` files, keys and `.git` are never read.
+- **Attachments:** PDF, Markdown, text, CSV and images. A file's type picks the tool that reads it, with no model
+  involved. The text in images is read with the Mac's text recognition.
+- **Custom instructions** (Settings › General): your own words for every new chat.
+- **Web pages:** a link in a message is read and saved as Markdown in the chat's folder; follow-up questions read
+  the rest of it. Private addresses, and links the model made up that carry data, are refused.
+- **Tools per message:** a small model (Qwen3 4B), Apple's on-device model, or keywords pick the tools each message
+  needs. A "why these tools" chip on each reply says what was offered and why.
+- **Cards when it needs you:** which tool you meant, signing in to a server, access to Calendar, Reminders,
+  Contacts or Location, reviewing a server whose tools changed, adding a workspace or a server you mentioned.
+  A pasted API key is taken out of the message before the model sees it.
+- **MCP servers** (Settings › Tool Sources): every tool of every added server can be picked for a message. A
+  server is contacted only when the model calls one of its tools, and closed after 3 minutes idle. MCP App widgets
+  show in the chat. Web search works through a hosted search MCP server you add.
+- **Speed:** a prompt cache (follow-ups don't re-read the chat), an optional speed helper for Qwen3.8 and Gemma 4
+  (Settings › Models), and a live speed panel (View › Speed).
+- **Quick resume** (Settings › Privacy, off by default): an encrypted on-disk copy of the prompt cache, so a chat
+  reopened after a relaunch doesn't re-read everything.
+
+## Models
+
+The first launch downloads two models, each pinned to a reviewed revision: the tool picker (Qwen3 4B, about
+2.3 GB), then the chat model. Up to four are offered, one size each for the Mac's memory, the first selected:
+
+| Memory | Selected | Also offered |
+|---|---|---|
+| 16 GB | Ternary Bonsai 2.5 27B 2-bit (8.3 GB) | Gemma 4 E4B (4.5 GB) |
+| 24 GB | Qwen3.8 27B 4-bit (16 GB) | Ternary Bonsai 2.5 27B 2-bit, Gemma 4 12B (11 GB) |
+| 32 GB | Qwen3.8 27B 4-bit | Gemma 4 26B-A4B (14 GB), Nemotron 3.5 Lightning 30B-A3B 4-bit (17 GB), Inkling 2 Mini 4-bit (17.3 GB) |
+| 48 GB and up | Qwen3.8 27B 8-bit (30 GB) | Gemma 4 31B (18.4 GB), Nemotron 3.5 Lightning 30B-A3B 4-bit, Inkling 2 Mini 4-bit |
+
+Settings › Models › Download a model offers the same list later, and any other MLX model from Hugging Face.
+
+## Build and run
+
+Needs an Apple silicon Mac with macOS 27 and Xcode 27 (Swift 6.4).
+
+The LocalLM SDK comes in two parts (`Package.swift`): its Core and Inference libraries are prebuilt, downloaded
+from the SDK's GitHub release on the first build and checked against their checksums; its open-source parts
+(Components, MCPAppsHost and Tools) are in `SDK/` and compile with the app.
+
+**In Xcode:** open `LocalLMChat.xcodeproj` and Run. That's a development build (ad hoc signed, no App Sandbox).
+The project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+(`xcodegen generate`); edit `project.yml`, not the project.
+
+**From the command line:**
+
+```bash
+packaging/build-and-sign.sh
+```
+
+```bash
+open "dist/LocalLM Chat.app"
+```
+
+That's a sandboxed release build, ad hoc signed unless you set `APP_IDENTITY`. For development, an unsandboxed
+debug build that can use models you already have in the Hugging Face cache:
+
+```bash
+SANDBOX=0 CONFIG=debug packaging/build-and-sign.sh
+```
+
+```bash
+open --env LOCALLMCHAT_MODEL_CACHE="$HOME/.cache/huggingface/hub" "dist/LocalLM Chat.app"
+```
+
+The development hooks (`LOCALLMCHAT_MODEL_CACHE`, `LOCALLMCHAT_DATA_DIR`) are compiled only into debug builds, and
+the build script refuses a release binary that still contains them. Quit the app before rebuilding: the script
+replaces `dist/LocalLM Chat.app`. `CLEAN=1` builds from scratch.
+
+### A signed, notarized DMG
+
+For your own distribution: the app signed with your Developer ID, with the hardened runtime and without the App
+Sandbox (so Settings can offer "Allow external programs"), notarized and stapled, in a signed, notarized
+drag-to-Applications DMG with its checksum.
+
+```bash
+VERSION=1.0.0 APP_IDENTITY="Developer ID Application: …" KEYCHAIN_PROFILE=my-notary scripts/release-macos.sh
+```
+
+| Setting | |
+|---|---|
+| `VERSION` | required; stamped into the app's Info.plist |
+| `APP_IDENTITY` | required: your Developer ID Application identity, by name or SHA-1 (`security find-identity -v -p codesigning`) |
+| `KEYCHAIN_PROFILE` | required to notarize: a notarytool keychain profile, created once with `xcrun notarytool store-credentials my-notary` |
+| `TEAM_ID` | passed to notarytool when set |
+| `NOTARIZE_APP`, `NOTARIZE_DMG` | `1`; with both `0`, nothing is sent to Apple, and Gatekeeper refuses the result |
+
+Settings you use every time can go in `release.local.env` next to `Package.swift`, one `NAME=value` per line;
+git ignores it. Results are in `dist/`: the app, `LocalLM Chat-<version>-arm64.dmg`, and its `.sha256`.
+
+## Security and the audit trail
+
+LocalLM Chat is a reference for how an app wires the SDK's authority model:
+
+- **One gate for every call.** `ChatModel` builds one `ConfirmingToolAuthorizer` and passes it to every session.
+  Calls from the model, from an MCP App widget and from the app itself all go through it. A session built with no
+  authorizer fails closed.
+- **Local servers always ask.** A program on this Mac is confirmed on every call and every start
+  (`LocalServers.swift`).
+- **Trust and drift are the user's.** Server trust, "Always allow" per tool and the drift policy are set from
+  Settings, never from anything a server says; a server whose tools change is held until you review it.
+- **Widgets are content.** A widget's calls go through the same gate.
+- **Everything is on the record.** `AuditLog.swift` writes the SDK's security audit stream (`lab.audit`) as JSON
+  lines to `~/Library/Application Support/LocalLMChat/Audit/security-audit.jsonl`: each tool call, the decision and
+  who made it, every change to trust and approvals, servers added and removed, drift found and reviewed.
+
+## Code map
+
+| Path | What's in it |
+|---|---|
+| `Sources/LocalLMChat/App.swift` | The app, its menus and shortcuts |
+| `Sources/LocalLMChat/RootView.swift` | The window, onboarding, the toolbar, and the confirmation and elicitation sheets |
+| `Sources/LocalLMChat/ConversationView.swift` | The transcript and composer with this app's slots |
+| `Sources/LocalLMChat/ChatModel.swift` | Settings, servers, workspaces and commands; each open chat's `ChatController` |
+| `Sources/LocalLMChat/ToolSetup.swift` | The offered models, plug-ins per chat, the matching options, the tool policy |
+| `Sources/LocalLMChat/SettingsView.swift` | General, Models, Tool Sources, Privacy |
+| `Sources/LocalLMChat/AuditLog.swift` | The security audit trail |
+| `Sources/LocalLMChat/LocalServers.swift` | Local (stdio) MCP servers |
+| `SDK/` | The SDK's open-source parts, at the SDK release `Package.swift` names |
+| `packaging/`, `scripts/` | The build, signing and release scripts |
+
+## License
+
+Apache License 2.0 (`LICENSE`). See `NOTICE` for the third-party components in the SDK's binaries.

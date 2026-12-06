@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- App Sandbox on. Outbound network: MCP servers, OAuth, weather, and the one-time model
+	     download into this app's container. Personal data: only through the plug-ins, each behind
+	     its own system prompt. Files: only what the user attaches or picks (including a files folder for all chats), and Save as…. -->
+	<key>com.apple.security.app-sandbox</key><true/>
+	<key>com.apple.security.network.client</key><true/>
+	<key>com.apple.security.files.user-selected.read-write</key><true/>
+	<!-- Settings › General › Files: the one folder for all chats, kept across launches. -->
+	<key>com.apple.security.files.bookmarks.app-scope</key><true/>
+	<key>com.apple.security.personal-information.calendars</key><true/>
+	<key>com.apple.security.personal-information.addressbook</key><true/>
+	<key>com.apple.security.personal-information.location</key><true/>
+</dict>
+</plist>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The DMG build (docs/31 §9.1): Developer ID, hardened runtime, no App Sandbox, so the
+	     "External programs" switch can run programs (each under its own Seatbelt profile). The
+	     hardened runtime still blocks personal data unless declared: Calendar and Reminders,
+	     Contacts, Location, used only through the plug-ins, each behind its system prompt. -->
+	<key>com.apple.security.personal-information.calendars</key><true/>
+	<key>com.apple.security.personal-information.addressbook</key><true/>
+	<key>com.apple.security.personal-information.location</key><true/>
+</dict>
+</plist>

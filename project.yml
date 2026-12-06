@@ -1,0 +1,58 @@
+# XcodeGen spec for building and running LocalLM Chat in Xcode.
+#
+#   xcodegen generate      # regenerates LocalLMChat.xcodeproj (https://github.com/yonaskolb/XcodeGen)
+#
+# The generated LocalLMChat.xcodeproj is committed: a fresh clone opens it and Runs. Edit this file, not the
+# .xcodeproj, then regenerate.
+#
+# The app target compiles Sources/LocalLMChat and depends on one product, LocalLMChatSDK, from this folder's
+# Package.swift, so it builds against whatever SDK Package.swift uses (its source, or published binaries).
+# Smoke.swift (script mode) is left out: scripted runs use `swift build` (packaging/build-and-sign.sh).
+#
+# A development build, like `SANDBOX=0 CONFIG=debug packaging/build-and-sign.sh`: ad hoc signed, no App
+# Sandbox, no hardened runtime. Releases (the DMG, the Mac App Store build) come from packaging/, not Xcode.
+name: LocalLMChat
+options:
+  bundleIdPrefix: lab.locallm
+  deploymentTarget:
+    macOS: "27.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+schemes:
+  LocalLMChat:
+    build:
+      targets:
+        LocalLMChat: all
+    run:
+      config: Debug
+packages:
+  LocalLMChatPackage:
+    path: .
+targets:
+  LocalLMChat:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/LocalLMChat
+        excludes:
+          - Smoke.swift
+      - path: packaging/Resources/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: LocalLMChat
+        PRODUCT_BUNDLE_IDENTIFIER: lab.locallm.chat
+        INFOPLIST_FILE: packaging/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        LD_RUNPATH_SEARCH_PATHS:
+          - "@executable_path/../Frameworks"
+    dependencies:
+      - package: LocalLMChatPackage
+        product: LocalLMChatSDK
