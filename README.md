@@ -5,8 +5,8 @@ A chat app for the Mac that runs language models on the Mac itself, built on the
 when needed**: the Mac's own apps (Calendar, Reminders, Contacts, Location, Weather, Clock), your documents and
 folders, web pages, and any MCP servers you add.
 
-Models run through MLX, one size each picked by the Mac's memory: Qwen3.8 (and Ternary Bonsai 2.5, its 2-bit build,
-on 16 GB), Gemma 4, Nemotron 3.5 Lightning and Inkling 2 Mini.
+Models run through MLX, sized by the Mac's memory: Qwen3.8 (and Ternary Bonsai 2.5, its 2-bit build, on 16 GB),
+Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini and, on 64 GB Macs, Qwen4 35B-A3B.
 
 ## What it does
 
@@ -31,8 +31,8 @@ on 16 GB), Gemma 4, Nemotron 3.5 Lightning and Inkling 2 Mini.
 - **MCP servers** (Settings › Tool Sources): every tool of every added server can be picked for a message. A
   server is contacted only when the model calls one of its tools, and closed after 3 minutes idle. MCP App widgets
   show in the chat. Web search works through a hosted search MCP server you add.
-- **Speed:** a prompt cache (follow-ups don't re-read the chat), an optional speed helper for Qwen3.8 and Gemma 4
-  (Settings › Models), and a live speed panel (View › Speed).
+- **Speed:** a prompt cache (follow-ups don't re-read the chat), an optional speed helper for Qwen3.8, Qwen4,
+  Gemma 4 and Ternary Bonsai 2.5 (Settings › Models), and a live speed panel (View › Speed).
 - **Quick resume** (Settings › Privacy, off by default): an encrypted on-disk copy of the prompt cache, so a chat
   reopened after a relaunch doesn't re-read everything.
 
@@ -48,7 +48,9 @@ The first launch downloads two models, each pinned to a reviewed revision: the t
 | 32 GB | Qwen3.8 27B 4-bit | Gemma 4 26B-A4B (14 GB), Nemotron 3.5 Lightning 30B-A3B 4-bit (17 GB), Inkling 2 Mini 4-bit (17.3 GB) |
 | 48 GB and up | Qwen3.8 27B 8-bit (30 GB) | Gemma 4 31B (18.4 GB), Nemotron 3.5 Lightning 30B-A3B 4-bit, Inkling 2 Mini 4-bit |
 
-Settings › Models › Download a model offers the same list later, and any other MLX model from Hugging Face.
+Settings › Models › Recommended lists every tested model that fits the Mac, these and more: on 64 GB Macs it adds
+**Qwen4 35B-A3B** (30 GB), a mixture of experts with a 1,048,576-token window, which is never selected at first
+launch. Settings › Models can also add any other MLX model from Hugging Face.
 
 ## Build and run
 
