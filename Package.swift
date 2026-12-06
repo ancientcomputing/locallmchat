@@ -38,12 +38,12 @@ let package = Package(
         .binaryTarget(
             name: "LocalLMLabSDKCore",
             url: "\(releaseURL)/LocalLMLabSDKCore-\(sdkVersion).xcframework.zip",
-            checksum: "736659f559dc075363458bbbf5e640628416cdcbebcdab4193ae91d6bd007ac1"
+            checksum: "dc2167ebc2da9d40b114212dceba988f8a432223facebaa3d54c1776c61297dc"
         ),
         .binaryTarget(
             name: "LocalLMLabSDKInference",
             url: "\(releaseURL)/LocalLMLabSDKInference-\(sdkVersion).xcframework.zip",
-            checksum: "9741c6b7466449e28e3398897ff6df5628eb268a7da23bb0c3f7f020120b5c78"
+            checksum: "db30222a334735c310c3929031fb9db2e6c81e0563de476d7ba98cd46f1d2070"
         ),
         .target(name: "LocalLMLabSDKComponents", dependencies: ["LocalLMLabSDKCore"], path: "SDK/Components"),
         .target(name: "LocalLMLabSDKMCPAppsHost", dependencies: ["LocalLMLabSDKCore"], path: "SDK/MCPAppsHost"),
