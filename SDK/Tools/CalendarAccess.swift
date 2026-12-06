@@ -3,8 +3,7 @@ import EventKit
 import Foundation
 import LocalLMLabSDKCore
 
-// Calendar is the first permission-gated connector (Phase 3, see
-// docs/requirements-connectors.md's roadmap). Unlike Filesystem's
+// Calendar is the first permission-gated connector. Unlike Filesystem's
 // NSOpenPanel grant, EventKit access is a yes/no TCC grant tied to this
 // app's bundle identity (ai.thisbrain.locallmlab.chooser) — there's no path
 // to persist, just an authorization status the OS remembers on its own.

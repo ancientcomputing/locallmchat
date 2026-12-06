@@ -43,9 +43,9 @@ struct RootView: View {
                     if chat.status == .responding {
                         Button { chat.stop() } label: { Label("Stop", systemImage: "stop.circle") }
                     }
-                    // One workspace per chat (docs/36 §16 item 1): pick it here; the others don't exist for this
-                    // chat. The button says which one it is; one the app can't open says so and offers to pick it
-                    // again, rather than greying out (2026-11-12).
+                    // One workspace per chat: pick it here; only it and the chat's own folder reach this chat's
+                    // plug-ins, and the others don't exist for this chat. The button says which one it is; one the
+                    // app can't open says so and offers to pick it again, rather than greying out (2026-11-12).
                     Menu {
                         Section("This chat works in") {
                             Toggle("None (this chat's folder only)", isOn: Binding(

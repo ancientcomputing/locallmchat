@@ -1,7 +1,7 @@
 import LocalLMLabSDKCore
 import SwiftUI
 
-/// The three access levels as a picker (docs/36 §3), worded as the user reads them. Used by the Settings row
+/// The three access levels as a picker, worded as the user reads them. Used by the Settings row
 /// and the Add workspace card, so both apps say the same thing.
 public struct WorkspaceAccessPicker: View {
     @Binding var access: Workspace.Access

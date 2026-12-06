@@ -1,7 +1,7 @@
 import LocalLMLabSDKCore
 import SwiftUI
 
-/// A small speed readout for one model call (docs/81): the call's output rate and the rate now, the time to the first
+/// A small speed readout for one model call: the call's output rate and the rate now, the time to the first
 /// token, the prompt read, thinking against answer, and the speed helper's kept guesses. Draws a `LiveCallSpeed`
 /// snapshot; a host redraws it from a `TimelineView` a few times a second.
 ///

@@ -2,7 +2,8 @@ import AppKit
 import LocalLMLabSDKCore
 
 // Local (stdio) MCP servers run programs on this Mac, so the user is asked before each start and before
-// each call to their tools (docs/41 B11). They run until the app quits (ChatModel stops them then).
+// each call to their tools. They run until the app quits (ChatModel stops them then): a running one costs no
+// context, since a turn gets only the tools picked for it.
 
 /// The servers that are local, kept current from the server list, for `LocalServerAskingAuthorizer`
 /// (which runs off the main actor).

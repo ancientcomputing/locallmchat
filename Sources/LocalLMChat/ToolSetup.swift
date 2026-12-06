@@ -5,9 +5,9 @@ import LocalLMLabSDKTools
 import LocalLMLabSDKInference
 import UniformTypeIdentifiers
 
-// How this app picks tools each turn (docs/30 §5): the SDK's `ToolSelectors.matching` with the
-// decider's matcher when one is paired, else the keyword matcher. Wrapped to record what the "why
-// these tools" chip shows, and to honour a clarify answer on the next turn.
+// How this app picks tools each turn: the SDK's `ToolSelectors.matching` with the decider's matcher when one is
+// paired, else the keyword matcher, which needs no second model, so it works on a Mac too small to hold both. Wrapped
+// to record what the "why these tools" chip shows, and to honour a clarify answer on the next turn.
 
 /// App settings, read where they are used, so a change applies from the next turn.
 enum AppSettings {
@@ -17,9 +17,10 @@ enum AppSettings {
     static let thinkingKey = "thinking"
     /// How much Inkling 2 thinks ("default" or "less"): it always thinks, so the thinking switch doesn't apply to it.
     static let inklingEffortKey = "inklingEffort"
-    /// Settings › Models › Speed helper (MTP): off by default, the user's opt-in (docs/63; 2026-11-14).
+    /// Settings › Models › Speed helper (MTP): off by default, the user's opt-in (2026-11-14).
     static let mtpKey = "mtpSpeedHelper"
-    /// "Faster replies when copying text": the SDK's prompt lookup (docs/63, D3), off by default (the user's call).
+    /// "Faster replies when copying text": the SDK's prompt lookup, which guesses the reply's next words from text
+    /// already in the chat; off by default (the user's call).
     static let promptLookupKey = "promptLookup"
     /// Settings › General › Custom instructions: the user's own words for every new chat, as in ChatAgain. Smoke runs
     /// keep their own (set with -customInstructions.smoke "…"), so they never read the user's.
@@ -28,30 +29,36 @@ enum AppSettings {
     static let driftPolicyKey = "driftPolicy"
     static let untrustedDriftPolicyKey = "driftPolicyUntrusted"
     static let diskCacheKey = "promptCacheOnDisk"
-    /// Images: Apple's on-device model looks at photos for the chat model (docs/39 §4.4).
+    /// Images: Apple's on-device model looks at photos for the chat model and returns what it saw as text, so the
+    /// chat model never sees pixels and a chat's history stays text.
     static let imageLookerKey = "imagesOnDeviceLooker"
     /// Quick resume's disk budget in GB; 0 = the SDK's default (a fifth of free disk, 8–64 GB).
     static let quickResumeBudgetKey = "quickResumeBudgetGB"
     static let quickResumeBudgetChoices = [8, 16, 24, 32, 48, 64]
-    /// docs/31 §9.1; ignored where `ExternalPrograms.isSupported` is false (the sandboxed build).
+    /// One switch for every way the app could run a program on the Mac: registered commands, stdio MCP servers and
+    /// shell. Ignored where `ExternalPrograms.isSupported` is false (the sandboxed build).
     static let externalProgramsKey = "externalPrograms"
     static let developerKey = "developerMode"
     static let rememberKey = "rememberConversations"
-    /// docs/72: a long chat compacts where its model needs it (`CompactionPolicy`), not at 32,000 for every local
-    /// model. Off by default until it's shown to do no worse than 32,000 (docs/73 step 5).
+    /// A long chat compacts where its model needs it (`CompactionPolicy`), not at 32,000 for every local model. On by
+    /// default since 2026-11-29: a model gets its own start point only after doing no worse than 32,000 on the same long
+    /// chats (no more strained turns, fewer compactions).
     static let compactsByModelKey = "compactsByModel"
     static let lastConversationKey = "lastConversation"
     static let widgetMessagesKey = "allowWidgetMessages"
     static let widgetContextKey = "allowWidgetContext"
-    /// docs/30 item 17: the "say what's missing, don't make it up" instruction and the held-back note.
+    /// The "say what's missing, don't make it up" instruction, and the note for a turn when a fitting service's tools
+    /// were held back. Without them nothing tells the model what it lacks, so nothing stops it making up results.
     /// On by default; a launch argument (-missingToolGuidance NO) turns it off to compare.
     static let missingToolGuidanceKey = "missingToolGuidance"
-    /// docs/37 G3: tool results from files, pages, programs and MCP servers reach the model framed as
-    /// data. On by default; a launch argument (-frameUntrustedContent NO) turns it off to compare.
+    /// Tool results from files, pages, programs and MCP servers reach the model framed as data. Small models follow
+    /// the frame unevenly, so it backs up the other checks rather than standing alone. On by default; a launch
+    /// argument (-frameUntrustedContent NO) turns it off to compare.
     static let frameUntrustedContentKey = "frameUntrustedContent"
-    /// docs/37 G8: images attached to a message go to the chat model as pictures (for a model that
-    /// sees, such as Apple's on-device model). Off: LocalLM Chat reads images with `readImageText`. A
-    /// launch argument (-imagesToModel YES) turns it on, for the injection eval's image cases.
+    /// Images attached to a message go to the chat model as pictures (for a model that sees, such as Apple's
+    /// on-device model); text in them is read with Vision and checked as outside content before a tool call. Off:
+    /// LocalLM Chat reads images with `readImageText`. A launch argument (-imagesToModel YES) turns it on, for the
+    /// injection eval's image cases.
     static let imagesToModelKey = "imagesToModel"
     static func pluginKey(_ id: PluginID) -> String { "plugin.\(id.rawValue)" }
     static func pluginApprovalKey(_ id: PluginID) -> String { "pluginApproval.\(id.rawValue)" }
@@ -73,7 +80,7 @@ enum AppSettings {
             quickResumeBudgetKey: 0,
             developerKey: false,
             rememberKey: true,
-            compactsByModelKey: true,   // on since 2026-11-29: only models that passed docs/72 §9's test change
+            compactsByModelKey: true,   // on since 2026-11-29: only models that beat the fixed 32,000 in tests change
             widgetMessagesKey: false,
             widgetContextKey: true,
             missingToolGuidanceKey: true,
@@ -91,7 +98,7 @@ enum AppSettings {
     }
     static var externalPrograms: Bool { UserDefaults.standard.bool(forKey: externalProgramsKey) }
     /// Off: Qwen3 and similar MLX models answer without their thinking pass (`SessionOptions.effort
-    /// = .off`, docs/reasoning-switch-design.md).
+    /// = .off`).
     static var thinking: Bool { UserDefaults.standard.bool(forKey: thinkingKey) }
     static var inklingEffort: InklingEffort {
         UserDefaults.standard.string(forKey: inklingEffortKey).flatMap(InklingEffort.init) ?? .standard
@@ -164,7 +171,7 @@ struct OfferedModel: Sendable {
     let size: String
     /// What was checked at this revision: when, on which Mac, which build, and what passed.
     let tested: String
-    /// Which Macs it fits, for the first-launch menu (docs/27 §10): memory and the class of Mac.
+    /// Which Macs it fits, for the first-launch menu: memory and the class of Mac.
     var fit: String? = nil
     /// For a speed helper: how much faster it made its model in release-build tests, for Settings' caption.
     var speedNote: String? = nil
@@ -173,10 +180,11 @@ struct OfferedModel: Sendable {
 
 /// The models first launch downloads: the decider, and the chat model recommended for this Mac.
 enum OfferedModels {
-    /// The decider (docs/22): Qwen3-4B through OpenJev, paired with the chat model when both fit.
+    /// The decider: Qwen3-4B through OpenJev, paired with the chat model when both fit. It scores the tools against
+    /// each message, about 60 ms a decision beside a 27B chat model.
     static let decider = OfferedModel(name: "Qwen3 4B", repo: "mlx-community/Qwen3-4B-4bit",
                                       revision: "4dcb3d101c2a062e5c1d4bb173588c54ea6c4d25", size: "2.3 GB",
-                                      tested: "Pinned 2026-10-24 (5e7079a) as the tool picker (docs/22).")
+                                      tested: "Pinned 2026-10-24 (5e7079a) as the tool picker.")
     /// No longer offered for download (Qwen3.8 or Gemma 4 instead, `chatChoices`); kept so a Mac that has it keeps its
     /// name and pin.
     static let qwen3_8B = OfferedModel(name: "Qwen3 8B", repo: "mlx-community/Qwen3-8B-4bit",
@@ -184,13 +192,13 @@ enum OfferedModels {
                                        tested: "Pinned 2026-10-17 (dcd518b), Chat's first chat model. Debug Chat smoke 2026-11-15, 64 GB Mac Studio: thinking, clock tool.")
     static let qwen3_8_27B_4bit = OfferedModel(name: "Qwen3.8 27B (4-bit)", repo: "mlx-community/Qwen3.8-27B-4bit",
                                                revision: "10c35caafbb80f7dc6a7a432cdd11af10a6d4818", size: "16 GB",
-                                               tested: "Pinned 2026-10-24 (5e7079a); Chat's selected model since. Speed helper and prompt cache checked against it 2026-11-14, 64 GB Mac Studio (docs/63). Rechecked 2026-11-22 on SDK 329d8bf (mlx-swift 0.33, swift-jinja 3.2.1): debug Chat smoke, thinking split out, clock and document tools.",
+                                               tested: "Pinned 2026-10-24 (5e7079a); Chat's selected model since. Speed helper and prompt cache checked against it 2026-11-14, 64 GB Mac Studio. Rechecked 2026-11-22 on SDK 329d8bf (mlx-swift 0.33, swift-jinja 3.2.1): debug Chat smoke, thinking split out, clock and document tools.",
                                                fit: "fits a 24 GB Mac with little room for long chats; roomier from 32 GB")
     static let qwen3_8_27B_8bit = OfferedModel(name: "Qwen3.8 27B (8-bit)", repo: "mlx-community/Qwen3.8-27B-8bit",
                                                revision: "815b83c0df8ffd1d1b5244cf75fd6ef14fca9ef9", size: "30 GB",
-                                               tested: "Pinned 2026-10-24 (5e7079a). Speed helper checked against it 2026-11-14, 64 GB Mac Studio (docs/63).",
+                                               tested: "Pinned 2026-10-24 (5e7079a). Speed helper checked against it 2026-11-14, 64 GB Mac Studio.",
                                                fit: "needs a 48 GB Mac or more")
-    // Ternary Bonsai 2.5 (docs/10, docs/63 "Ternary Bonsai 2.5"): Qwen3.8 27B at 2 bits with Hadamard rotations
+    // Ternary Bonsai 2.5: Qwen3.8 27B at 2 bits with Hadamard rotations
     // (`prism_hadamard_qwen35`), which mlx-swift-lm loads natively. Qwen3.8's template, so thinking and effort work as
     // for Qwen3.8. Prompt cache verified. Its pack carries its own MTP head (`bonsaiHead`, the same repo). The user's
     // pick for smaller Macs (2026-11-25).
@@ -198,7 +206,7 @@ enum OfferedModels {
                                      revision: "aa432fd0e17612f6684e728d4d3c42b6656bcabb", size: "8.3 GB",
                                      tested: "Pinned 2026-11-25 (cf5d7b0, fork 274b305). Release builds through the SDK, 64 GB Mac Studio: 7.6 GB resident, 8.6 GB peak; 51–52 tok/s (Qwen3.8 27B 4-bit 33); 18-question check 0.91 with thinking on (3 seeds; Qwen3.8 4-bit 0.994, Gemma 4 12B 0.611, E4B 0.525); tool call after thinking 8/8; prompt cache live suite 30/30. Not run on a 16 or 24 GB Mac. Images not tried in Chat.",
                                      fit: "fits a 16 GB MacBook Air")
-    // Gemma 4 (docs/63, Gemma 4 notes), all 4-bit. Its reasoning markers reach the app as `<think>` like Qwen's (the
+    // Gemma 4, all 4-bit. Its reasoning markers reach the app as `<think>` like Qwen's (the
     // SDK rewrites them), so the transcript and tools work the same. It thinks only when asked, which the session does
     // when thinking is on (`chatSetup`). Size is the download.
     static let gemma4_E4B = OfferedModel(name: "Gemma 4 E4B", repo: "mlx-community/gemma-4-e4b-it-4bit",
@@ -218,7 +226,7 @@ enum OfferedModels {
                                          tested: "Pinned 2026-11-15 (312024d). Debug Chat smoke 2026-11-15, 64 GB Mac Studio: thinking split out, no leaked markers, clock tool, speed helper used.",
                                          fit: "for a Mac Studio")
     static let gemma4 = [gemma4_E4B, gemma4_12B, gemma4_26B_A4B, gemma4_31B]
-    // Nemotron 3.5 Lightning (docs/63, Nemotron notes): offered from 32 GB, never the one selected. It decodes about 1.8x as fast as
+    // Nemotron 3.5 Lightning: offered from 32 GB, never the one selected. It decodes about 1.8x as fast as
     // Qwen3.8 27B but only answers well with thinking on (it thinks long, often thousands of tokens), and it has no
     // speed helper (the conversion carries no MTP weights). 17 GB of weights, about 22 GB at a 14k-token chat on the
     // Studio; not run on a 32 GB Mac. Its reasoning (after a tool round, or a stray `</think>` with thinking off)
@@ -227,7 +235,7 @@ enum OfferedModels {
                                        revision: "55ac8c89261109b36c04371cd3f479a4594208c8", size: "17 GB",
                                        tested: "Pinned 2026-11-16 (4b67fbe). Debug Chat smoke 2026-11-16, 64 GB Mac Studio: thinking, clock and document tools, no speed helper; Quick resume across a relaunch (9,030 tokens restored); about 22 GB peak at 14k tokens. Not run on a 32 GB Mac. Rechecked 2026-11-22 on SDK 329d8bf (mlx-swift 0.33, swift-jinja 3.2.1): debug Chat smoke, thinking split out, clock and document tools.",
                                        fit: "needs a 32 GB Mac or more")
-    // Inkling 2 Mini (Phase D, docs/63): always thinks; SessionOptions.effort sets its template's reasoning_effort
+    // Inkling 2 Mini: always thinks; SessionOptions.effort sets its template's reasoning_effort
     // (`InklingEffort`), and `.off` ("none") shortens the thinking but doesn't stop it. Its reasoning arrives inline as
     // <think>, as Nemotron's does. No speed helper yet (its draft head isn't published). 17.0 GB resident, 20.2 GB
     // peak at 13k tokens with the prompt cache on the Studio; not run on a 32 GB Mac.
@@ -235,15 +243,16 @@ enum OfferedModels {
                                            revision: "9856dc53edead71405f8348930937c3638ff21a2", size: "17.3 GB",
                                            tested: "Pinned 2026-11-22 (bd9f4a8). Release builds through the SDK, 64 GB Mac Studio: decode 70–74 tok/s; cached follow-up 0.55 s at 13k tokens (prompt cache self-test passes); 18-question quality 1.000 with the cache on (3 seeds), 0.981 off; tool check 8/8; 20.2 GB peak at 13k. Offered at first launch on 32 GB and up from 2026-11-22. Effort (quality, median tokens out, seconds per answer): default 1.000, 1,468, 27.7; none 0.944, 1,102, 20.6; low 0.889, 1,005, 17.5. Not run on a 32 GB Mac.",
                                            fit: "needs a 32 GB Mac or more")
-    // Qwen4 35B-A3B (docs/72 §10, docs/73 issue 34; the user's call to offer it, 2026-12-05): a mixture of experts with
-    // sparse attention over a 1,048,576-token window; this SDK compacts its chats at 360,000. 32.2 GB of weights, so 64
-    // GB Macs only: on the 64 GB Studio memory ends a chat near 557,000 tokens. Not run on a smaller Mac.
+    // Qwen4 35B-A3B (the user's call to offer it, 2026-12-05): a mixture of experts with sparse attention over a
+    // 1,048,576-token window; this SDK compacts its chats at 360,000, about 70% of where it first showed strain (a
+    // reasoning loop at 516,433 that still answered). 32.2 GB of weights, so 64 GB Macs only: on the 64 GB Studio
+    // memory ends a chat near 557,000 tokens. Not run on a smaller Mac.
     static let qwen4 = OfferedModel(name: "Qwen4 35B-A3B", repo: "mlx-community/Qwen4-35B-A3B-4bit",
                                     revision: "8f55c0174eea7d6ee46ccaefdc1b59b219800209", size: "30 GB",
                                     tested: "Pinned 2026-12-05. 64 GB Mac Studio, bench builds: its ladder to 540,853 tokens (53 of 53 facts recalled), its run compacting at 360,000 (431 turns, 3 compactions, none of 66 turns from 288K to 360K strained, 135 of 135 facts); decode 80 tok/s on a short prompt, 45-49 on a 50,000-token one. Not run on a smaller Mac.",
                                     fit: "needs a 64 GB Mac")
-    // Liquid's LFM models (docs/72 §10, docs/73 issues 30 and 31; the user's call to offer them, 2026-12-06). Offered in
-    // Settings › Models › Recommended, never selected at first launch. The two LFM2.5 8B-A1B didn't pass (they forgot
+    // Liquid's LFM models (the user's call to offer them, 2026-12-06). Offered in Settings › Models › Recommended,
+    // never selected at first launch. The two LFM2.5 8B-A1B didn't pass (they forgot
     // the user's facts and their summaries invented some) and aren't offered.
     static let lfm3 = OfferedModel(name: "LFM3 1.7B", repo: "LiquidAI/LFM3-1.7B-MLX-bf16",
                                    revision: "52041852d5b5c59bfe120c075d2744ab97959d91", size: "3.5 GB",
@@ -255,37 +264,38 @@ enum OfferedModels {
                                         fit: "needs a 48 GB Mac or more")
     static let all = [decider, qwen3_8B, qwen3_8_27B_4bit, qwen3_8_27B_8bit, bonsai] + gemma4 + [nemotron, inkling2Mini, qwen4, lfm3, lfm25_24B]
 
-    /// The speed helpers (MTP heads, docs/63): a small part that drafts its model's next words from the model's
+    /// The speed helpers (MTP heads): a small part that drafts its model's next words from the model's
     /// own state. Each matches its base's bits. Opt-in only (Settings › Models).
     static let mtpHead4bit = OfferedModel(name: "Qwen3.8 27B speed helper (4-bit)", repo: "mlx-community/Qwen3.8-27B-MTP-4bit",
                                           revision: "745ac04da2f19acd24e1f23b88385e3aade93129", size: "250 MB",
-                                          tested: "Pinned 2026-11-14 (a7c16df). Release builds, 64 GB Mac Studio: 1.28–1.48x against 33.3 tok/s plain (docs/63). Rechecked 2026-11-22 on SDK 329d8bf, release: 1.37x (46.1 against 33.5 tok/s plain).",
+                                          tested: "Pinned 2026-11-14 (a7c16df). Release builds, 64 GB Mac Studio: 1.28–1.48x against 33.3 tok/s plain. Rechecked 2026-11-22 on SDK 329d8bf, release: 1.37x (46.1 against 33.5 tok/s plain).",
                                           speedNote: "Replies are usually about 30–50% faster; the gain varies with what you ask.")
     static let mtpHead8bit = OfferedModel(name: "Qwen3.8 27B speed helper (8-bit)", repo: "mlx-community/Qwen3.8-27B-MTP-8bit",
                                           revision: "481e0945a0646ef64b0d83fc6adbdcdc8e2ad1c0", size: "480 MB",
-                                          tested: "Pinned 2026-11-14 (a7c16df). Release builds, 64 GB Mac Studio: +48–62% (docs/63).",
+                                          tested: "Pinned 2026-11-14 (a7c16df). Release builds, 64 GB Mac Studio: +48–62%.",
                                           speedNote: "Replies are usually about 30–50% faster; the gain varies with what you ask.")
     // Gemma 4's heads (bf16, one per size) were measured through the SDK in release builds on a Mac Studio; nobody has
-    // timed them on a MacBook Air. 26B-A4B has none on purpose: its head didn't make it faster (docs/63).
+    // timed them on a MacBook Air. 26B-A4B has none on purpose: its head didn't make it faster, as a mixture of experts
+    // checks a block of guesses slowly.
     static let gemma4_E4B_head = OfferedModel(name: "Gemma 4 E4B speed helper", repo: "mlx-community/gemma-4-E4B-it-assistant-bf16",
                                               revision: "844e008e06ef5562bdb89428d851d0634d119dcd", size: "190 MB",
-                                              tested: "Pinned 2026-11-15 (312024d). Release builds through the SDK, 64 GB Mac Studio: about +25% on average, from about +46% (code) to almost none (stories) (docs/63). Not timed on a MacBook Air.",
+                                              tested: "Pinned 2026-11-15 (312024d). Release builds through the SDK, 64 GB Mac Studio: about +25% on average, from about +46% (code) to almost none (stories). Not timed on a MacBook Air.",
                                               speedNote: "On a Mac Studio, replies were about 25% faster on average, but it varies a lot with what you ask: about 46% for code, almost nothing for stories.")
     static let gemma4_12B_head = OfferedModel(name: "Gemma 4 12B speed helper", repo: "mlx-community/gemma-4-12B-it-assistant-bf16",
                                               revision: "f36a4c8077baaeca534c5eb38a287fc3b2178ad3", size: "880 MB",
-                                              tested: "Pinned 2026-11-15 (312024d). Release builds through the SDK, 64 GB Mac Studio: about +54% (docs/63). Not timed on a MacBook Air.",
+                                              tested: "Pinned 2026-11-15 (312024d). Release builds through the SDK, 64 GB Mac Studio: about +54%. Not timed on a MacBook Air.",
                                               speedNote: "On a Mac Studio, replies were about 54% faster; the gain varies with what you ask.")
     static let gemma4_31B_head = OfferedModel(name: "Gemma 4 31B speed helper", repo: "mlx-community/gemma-4-31B-it-assistant-bf16",
                                               revision: "28e92270316e89288579ec59c17939541d9ca433", size: "970 MB",
-                                              tested: "Pinned 2026-11-15 (312024d). Release builds through the SDK, 64 GB Mac Studio: about +80% (docs/63).",
+                                              tested: "Pinned 2026-11-15 (312024d). Release builds through the SDK, 64 GB Mac Studio: about +80%.",
                                               speedNote: "On a Mac Studio, replies were about 80% faster; the gain varies with what you ask.")
     // Ternary Bonsai's head ships inside its pack: the pack is paired with itself, so there's nothing more to download.
     static let bonsaiHead = OfferedModel(name: "Ternary Bonsai 2.5 speed helper (in the model)", repo: bonsai.repo,
                                          revision: bonsai.revision, size: "included",
-                                         tested: "Pinned with the model 2026-11-25 (cf5d7b0). Release builds, 64 GB Mac Studio: +1% to +14%, about +5% (the 2-bit model is already fast; docs/10). Not timed on a MacBook Air.",
+                                         tested: "Pinned with the model 2026-11-25 (cf5d7b0). Release builds, 64 GB Mac Studio: +1% to +14%, about +5% (the 2-bit model is already fast). Not timed on a MacBook Air.",
                                          speedNote: "On a Mac Studio it made replies only a little faster, about 5%.")
     // Qwen4's head, from Rapid-MLX: the one file `model-mtp.safetensors` (483 MB) of a repo that also holds a whole
-    // model; the SDK downloads only that file (`MLXMTPHeadFile`). The user's choice, 2026-12-05 (docs/73 issue 34 (c)).
+    // model; the SDK downloads only that file (`MLXMTPHeadFile`). The user's choice, 2026-12-05.
     static let qwen4Head = OfferedModel(name: "Qwen4 35B-A3B speed helper", repo: "rapid-mlx/Qwen4-35B-A3B-4bit-MTP",
                                         revision: "78bde02ce951cb2336663e10c2ab14ad0f5ee903", size: "483 MB",
                                         tested: "Pinned 2026-12-05. 64 GB Mac Studio, through the SDK at Chat's settings: on 50,000-token prompts 1.27x on code, 1.25x on an explanation, 1.23x on a summary (69-74% of guesses kept); on short prompts 1.0-1.2x. Its output is the model's own (each guess checked).",
@@ -300,7 +310,7 @@ enum OfferedModels {
     static func mtpHead(for model: ModelID) -> OfferedModel? {
         model.scheme == "mlx" ? mtpHeads[model.rest] : nil
     }
-    /// The chat models prompt lookup works with (docs/63, D3): the SDK's families `qwen3_5` and `gemma4`. Gemma 4 12B is
+    /// The chat models prompt lookup works with: the SDK's families `qwen3_5` and `gemma4`. Gemma 4 12B is
     /// `gemma4_unified`, which the SDK leaves out; Nemotron's and Inkling's caches would replay a rejected guess, which
     /// loses.
     static let promptLookupModels: Set<String> = [qwen3_8_27B_4bit.repo, qwen3_8_27B_8bit.repo, gemma4_E4B.repo,
@@ -359,8 +369,8 @@ enum OfferedModels {
 }
 
 /// How much Inkling 2 thinks (Settings › Models). It always thinks, so this is "how much", not on or off. Two choices,
-/// from the Phase D ledger (docs/63): its template's default, and `none`, which is shorter but still thinks. `low` is
-/// left out: it scored below `none` (0.889 against 0.944) for 3 s less per answer.
+/// from measuring each effort on 18 questions: its template's default, and `none`, which is shorter but still thinks.
+/// `low` is left out: it scored below `none` (0.889 against 0.944) for 3 s less per answer.
 enum InklingEffort: String, CaseIterable, Identifiable {
     case standard = "default", less
     var id: String { rawValue }
@@ -398,12 +408,12 @@ extension RouteName {
     static let tools: RouteName = "tools"
 }
 
-/// The user's folders the assistant may use (docs/36): the SDK's `SavedWorkspaces` under this app's
+/// The user's folders the assistant may use: the SDK's `SavedWorkspaces` under this app's
 /// key, plus the folder picker and the old shared-folder migration, which are this app's own.
 @MainActor
 enum WorkspaceStore {
     /// Smoke runs keep their own list (cleared when they start), so they never touch the user's.
-    static let isScript = false  // no script mode in a release build (docs/08 rule 11)
+    static let isScript = false  // no script mode in a release build
     static let key = isScript ? "workspaces.smoke" : "workspaces.v1"
     static let store = SavedWorkspaces(key: key)
 
@@ -436,7 +446,7 @@ enum WorkspaceStore {
     }
 
     /// The old "one folder for all chats" setting becomes a read-write workspace (what it allowed),
-    /// once (docs/36 §13). New files then land in each chat's own folder unless that workspace is named.
+    /// once. New files then land in each chat's own folder unless that workspace is named.
     static func migrateSharedFolder() {
         guard !isScript else { return }
         let oldKey = "sharedFilesFolderBookmark"
@@ -451,9 +461,9 @@ enum WorkspaceStore {
     }
 }
 
-/// The SDK's standard plug-ins (docs/38 §12), with the Documents and Tables folders set to the open
+/// The SDK's standard plug-ins, with the Documents and Tables folders set to the open
 /// conversation's own folder (scratch), and the Files plug-in over scratch and the chat's workspace
-/// when it has one (docs/36 §16 item 1: one workspace per chat; the others don't exist for it).
+/// when it has one (one workspace per chat; the others don't exist for it).
 /// Images stays for every model: a chat's history may call readImageText after a switch to one that
 /// sees images.
 @MainActor
@@ -462,7 +472,7 @@ func makePlugins(files: URL, workspace: String?) -> [any ToolPlugin] {
     // With any workspace saved, the Files plug-in stays, over scratch alone when the chat has none:
     // switching a chat to no workspace mid-conversation mustn't take away a tool its history calls
     // (the model calls it again and the turn fails to parse).
-    // The open tools package's Calendar, Reminders and Contacts (option groups), with Core's other plug-ins (docs/57).
+    // The open tools package's Calendar, Reminders and Contacts (option groups), with Core's other plug-ins.
     return SystemTools.standard(files: files, workspaces: all.filter { $0.id == workspace }, defaultWorkspace: workspace,
                                 filesPlugin: !all.isEmpty, readsImages: true,
                                 looker: AppSettings.imageLooker ? ImagesPlugin.onDeviceLooker() : nil)

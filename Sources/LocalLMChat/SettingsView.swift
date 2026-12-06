@@ -121,7 +121,7 @@ private struct CustomInstructionsSection: View {
     }
 }
 
-/// Files (docs/36): each chat's own folder (scratch), and the user's folders the assistant may use,
+/// Files: each chat's own folder (scratch), and the user's folders the assistant may use,
 /// each with an access level.
 private struct FilesFolderSection: View {
     @ObservedObject var chat: ChatModel
@@ -458,7 +458,9 @@ private struct PrivacySettings: View {
                 }
             }
             .task { await readStored() }
-            // docs/31 §9.1: one switch for every way the app could run a program on this Mac.
+            // One switch for every way the app could run a program on this Mac. It's permission to run programs at
+            // all, not trust in any one of them: each still runs in its own sandbox profile, with its own approval
+            // per call.
             Section("External programs") {
                 Toggle("Allow external programs", isOn: Binding(
                     get: { externalPrograms },
@@ -546,7 +548,8 @@ private struct PluginList: View {
     }
 }
 
-/// Images: whether Apple's on-device model looks at photos (docs/39 §4.4).
+/// Images: whether Apple's on-device model looks at photos. It does so as a tool and returns what it saw as text,
+/// so the MLX chat model never sees pixels and the chat history stays text.
 private struct ImageLookerToggle: View {
     @AppStorage(AppSettings.imageLookerKey) private var look = true
 
@@ -647,7 +650,7 @@ extension ChatModel {
     }
 }
 
-/// Settings › Tool Sources › Commands: the user's commands (docs/31 §5), a changed script to review,
+/// Settings › Tool Sources › Commands: the user's commands, a changed script to review,
 /// and a form to add one.
 private struct CommandList: View {
     @ObservedObject var chat: ChatModel

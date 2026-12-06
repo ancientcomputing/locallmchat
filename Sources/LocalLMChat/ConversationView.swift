@@ -3,8 +3,8 @@ import LocalLMLabSDKCore
 import LocalLMLabSDKMCPAppsHost
 import SwiftUI
 
-// The transcript and the composer: the SDK's shared chat views (Components, docs/38 §12), with this
-// app's parts in their slots: its starter suggestions, the MCP Apps widget, its add-command card,
+// The transcript and the composer: the SDK's shared chat views (Components), so apps built on the SDK don't drift
+// on the chat itself, with this app's parts in their slots: its starter suggestions, the MCP Apps widget, its add-command card,
 // the status lights and the MLX model's name under the message box.
 
 struct ConversationView: View {

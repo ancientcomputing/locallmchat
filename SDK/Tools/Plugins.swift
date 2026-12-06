@@ -14,7 +14,8 @@ struct ClockPlugin: ToolPlugin {
         summary: "The current date and time, here or in another time zone or city.",
         keywords: ["time", "date", "today", "now", "day of the week", "time zone"], namedByRequests: true,
         deciderTopic: "the current time or date, here or somewhere else, or how long until or since a date")
-        // Jev's way, tuned on Qwen3-4B (docs/57 §7.18, tool-matcher-eval --tune-topics).
+        // Asked as the decider (OpenJev) reads best, tuned on Qwen3-4B: the best of four candidate
+        // questions on a labelled set of tool requests (tool-matcher-eval --tune-topics).
         .asking("Does the text ask what time or date it is, here or in another place?")
             .choosing("the time or date now, here or in another place")
     public init() {}
@@ -30,7 +31,8 @@ struct WeatherPlugin: ToolPlugin {
         summary: "Current weather and forecast for a named place.",
         keywords: ["weather", "forecast", "temperature", "rain", "wind"], namedByRequests: true,
         deciderTopic: "the weather or forecast somewhere: temperature, rain, snow or wind")
-        // Jev's way, tuned on Qwen3-4B (docs/57 §7.18, tool-matcher-eval --tune-topics).
+        // Asked as the decider (OpenJev) reads best, tuned on Qwen3-4B: the best of four candidate
+        // questions on a labelled set of tool requests (tool-matcher-eval --tune-topics).
         .asking("Does the text ask about the weather or a forecast?")
             .choosing("the weather or a forecast")
     /// Hourly: `hours` on getWeather, once a message asks about a time of day.
@@ -54,7 +56,8 @@ struct CalendarPlugin: ToolPlugin {
         essentialTools: ["getUpcomingEvents", "addCalendarEvent", "updateCalendarEvent", "deleteCalendarEvent"],
         namedByRequests: true,
         deciderTopic: "the user's calendar: events, meetings or appointments, what's scheduled when, or adding, moving or cancelling one")
-        // Jev's way, tuned on Qwen3-4B (docs/57 §7.18, tool-matcher-eval --tune-topics).
+        // Asked as the decider (OpenJev) reads best, tuned on Qwen3-4B: the best of four candidate
+        // questions on a labelled set of tool requests (tool-matcher-eval --tune-topics).
         .asking("Is the text about the user's calendar: events, meetings or appointments, what's scheduled when, or adding, moving or cancelling one?")
             .choosing("the user's calendar: schedule, events, meetings or appointments")
     public let requiredPermissions: Set<PluginPermission> = [.calendar]
@@ -118,7 +121,8 @@ struct RemindersPlugin: ToolPlugin {
             names: listNames.map { "\($0) list" },
             namedByRequests: true,
             deciderTopic: "the user's reminders, to-dos, tasks or checklists: adding, finding or completing them, or what's due, done or still open")
-        // Jev's way, tuned on Qwen3-4B (docs/57 §7.18, tool-matcher-eval --tune-topics).
+        // Asked as the decider (OpenJev) reads best, tuned on Qwen3-4B: the best of four candidate
+        // questions on a labelled set of tool requests (tool-matcher-eval --tune-topics).
         .asking("Is the text about the user's reminders, to-dos, tasks or checklists: adding, finding or completing them, or what's due, done or still open?")
             .choosing("the user's reminders, to-dos or lists, such as a shopping list")
     }
@@ -144,7 +148,8 @@ struct ContactsPlugin: ToolPlugin {
         essentialTools: ["searchContacts", "listContacts", "addContact", "updateContact", "deleteContact"],
         namedByRequests: true,
         deciderTopic: "looking up, adding or changing a person: their name, phone number, email, address or workplace")
-        // Jev's way, tuned on Qwen3-4B (docs/57 §7.18, tool-matcher-eval --tune-topics).
+        // Asked as the decider (OpenJev) reads best, tuned on Qwen3-4B: the best of four candidate
+        // questions on a labelled set of tool requests (tool-matcher-eval --tune-topics).
         .asking("Is the text about looking up, adding or changing a person: their name, phone number, email, address or workplace?")
             .choosing("a person in the user's contacts: phone, email, address, birthday or job")
     public let requiredPermissions: Set<PluginPermission> = [.contacts]
@@ -174,7 +179,8 @@ struct LocationPlugin: ToolPlugin {
         keywords: ["where I am", "where am I", "my location", "location", "near me", "nearby", "here", "local", "current city"],
         namedByRequests: true,
         deciderTopic: "where the user is right now, or places near them")
-        // Jev's way, tuned on Qwen3-4B (docs/57 §7.18, tool-matcher-eval --tune-topics).
+        // Asked as the decider (OpenJev) reads best, tuned on Qwen3-4B: the best of four candidate
+        // questions on a labelled set of tool requests (tool-matcher-eval --tune-topics).
         .asking("Does the text ask where the user is?")
             .choosing("where the user is, or what is near them")
     public let requiredPermissions: Set<PluginPermission> = [.location]

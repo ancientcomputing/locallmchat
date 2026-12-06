@@ -8,7 +8,8 @@ import SwiftUI
 // Lab-specific sync concern, not something every consumer has), no window-chrome assumptions.
 // Consumers wanting persistence across launches save `manager.core.snapshot()` and call
 // `manager.core.restore(from:)` with it at launch: that keeps cached tools, trust, approvals,
-// exclusions and pending drift (docs/33 findings 1–2).
+// exclusions and pending drift, so a relaunch neither drops the user's settings nor accepts a
+// pending change unreviewed.
 @available(macOS 26.0, *)
 public struct MCPServerPickerView: View {
     @ObservedObject private var manager: MCPServerManagerObservable
@@ -29,7 +30,7 @@ public struct MCPServerPickerView: View {
     @State private var busyServerIDs: Set<MCPServerID> = []
     /// Dynamic tools: the last "Check connection" result per server, in words, and whether it failed.
     @State private var checks: [MCPServerID: (text: String, failed: Bool)] = [:]
-    /// A server at a web address, or a local program speaking MCP over stdio (docs/31 §6).
+    /// A server at a web address, or a local program speaking MCP over stdio.
     @State private var newServerIsLocal = false
     @State private var newServerCommand = ""
     @State private var newServerSecret = ""
@@ -43,11 +44,11 @@ public struct MCPServerPickerView: View {
     private let toolsMode: ToolsMode
     private let allowsLocalPrograms: Bool
     /// `.plain`: everyday words for people who aren't developers (no tool names, prefixes, token counts or export);
-    /// `.detailed` (the default): everything (docs/46 §5). Both chat apps keep the sheet detailed whatever their chat's
+    /// `.detailed` (the default): everything. Both chat apps keep the sheet detailed whatever their chat's
     /// switch: whoever opens Tool Sources wants the details; Plain is for the chat stream.
     private let detail: ChatToolDetail
 
-    /// Which of the SDK's two tool systems the app uses (docs/30, "Dynamic tools").
+    /// Which of the SDK's two tool systems the app uses.
     public enum ToolsMode: Sendable {
         /// Static tools: a tool is offered when it's ticked and its server is connected.
         case `static`
@@ -179,7 +180,8 @@ public struct MCPServerPickerView: View {
                     .foregroundStyle(.red)
             }
         }
-        // A server's JSON setup pasted into either field fills the form (docs/31 §6.2).
+        // A server's JSON setup as READMEs publish it (Claude Desktop's or VS Code's format), pasted into either field,
+        // fills the form.
         .onChange(of: newServerURL) { _, text in if MCPServerConfigPaste.looksLikeConfiguration(text) { applyPaste(text) } }
         .onChange(of: newServerCommand) { _, text in if MCPServerConfigPaste.looksLikeConfiguration(text) { applyPaste(text) } }
     }
@@ -333,7 +335,7 @@ public struct MCPServerPickerView: View {
             }
 
             if !server.prompts.isEmpty {
-                // Prompts are the user's to pick (docs/46 §4): listed, nothing to switch on.
+                // Prompts are the user's to pick: listed, nothing to switch on.
                 VStack(alignment: .leading, spacing: 6) {
                     // "Prompts", not "Commands": LocalLM Chat's Commands tab is its shell commands (2026-10-28).
                     Text("Prompts").font(.system(size: 13, weight: .semibold))
@@ -369,7 +371,7 @@ public struct MCPServerPickerView: View {
         openChoices = ServerSummary.encode(choices)
     }
 
-    /// Dynamic tools: content the server shares, which the assistant can read when a question needs it (docs/46 §3.1).
+    /// Dynamic tools: content the server shares, which the assistant can read when a question needs it.
     /// Checked unless the user unchecks it, like a tool; MCP Apps views aren't listed.
     @ViewBuilder private func dynamicContentList(_ server: MCPServerState) -> some View {
         let shared = server.resources.filter { !$0.isMCPAppResource }
@@ -474,7 +476,7 @@ public struct MCPServerPickerView: View {
         }
     }
 
-    // MARK: trust and approval (docs/sdk-authority-model.md §9)
+    // MARK: trust and approval
 
     /// The approvals offered here. An approval decided by the app's policy (`by: .policy`) is the
     /// app's setting, shown but not offered.
@@ -565,7 +567,7 @@ public struct MCPServerPickerView: View {
                 .foregroundStyle(.orange)
         }
 
-        // Drift (docs/30 §8), in both modes: what changed since the user last accepted the tools.
+        // Drift, in both modes: what changed since the user last accepted the tools.
         // Accepting is the confirmation; it replaces the old "changed since you trusted it" banner.
         if let drift = server.pendingDrift {
             VStack(alignment: .leading, spacing: 4) {
@@ -818,8 +820,9 @@ public struct MCPServerPickerView: View {
     }
 }
 
-/// The server's tool-name prefix (docs/30 item 17): what the model sees before each of its tools'
-/// names (`github_list_issues`). Applied on Return; a prefix another server has is refused.
+/// The server's tool-name prefix: what the model sees before each of its tools' names
+/// (`github_list_issues`). Every MCP tool has one, so two servers' tools can't share a name.
+/// Applied on Return; a prefix another server has is refused.
 private struct ToolPrefixField: View {
     let server: MCPServerState
     let manager: MCPServerManager
@@ -918,7 +921,7 @@ enum DriftWording {
         return "\(what) changed. They still work, and you're asked before them as you were, until you accept the change."
     }
 
-    /// What changed: the tools, what the server shares (docs/68 §4), or both.
+    /// What changed: the tools, what the server shares, or both.
     private static func subject(_ drift: ToolDrift) -> String {
         let resources = drift.changes.contains { $0.resource != nil }
         let tools = drift.changes.contains { $0.resource == nil }

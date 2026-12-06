@@ -4,8 +4,7 @@ import Foundation
 import LocalLMLabSDKCore
 
 // Reminders connector — second permission-gated connector, following the
-// exact pattern Calendar established (see CalendarAccess.swift and
-// docs/requirements-connectors.md's "Phase 3" roadmap). Same EventKit
+// exact pattern Calendar established (see CalendarAccess.swift). Same EventKit
 // framework, separate entity type (.reminder vs .event) and separate
 // full-access API.
 @available(macOS 26.0, *)

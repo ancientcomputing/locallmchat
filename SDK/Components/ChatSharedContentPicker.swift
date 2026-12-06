@@ -1,7 +1,7 @@
 import LocalLMLabSDKCore
 import SwiftUI
 
-/// "Attach Shared Content…" in the message box's paperclip menu (docs/46 §3.2): content the user's MCP servers share, by
+/// "Attach Shared Content…" in the message box's paperclip menu: content the user's MCP servers share, by
 /// server, searchable; an address with parts to fill in asks for them. The chosen content is read and saved as a
 /// file, then attached like any file: what was read when the message is sent is what the model sees.
 struct ChatSharedContentPicker: View {

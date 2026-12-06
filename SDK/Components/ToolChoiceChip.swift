@@ -2,7 +2,7 @@ import LocalLMLabSDKCore
 import SwiftUI
 
 /// "Why these tools": under each reply, which sources were picked, how sure the matcher was, and
-/// how long it took; tapped, the whole record (`TurnInfo`). From LocalLM Chat (docs/38 §8).
+/// how long it took; tapped, the whole record (`TurnInfo`). From LocalLM Chat.
 public struct ToolChoiceChip: View {
     let info: TurnInfo
     let developer: Bool

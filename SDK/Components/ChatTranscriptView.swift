@@ -2,10 +2,10 @@ import AppKit
 import LocalLMLabSDKCore
 import SwiftUI
 
-// A chat's transcript (docs/38 §12): one view for every SDK chat app, over a `ChatController`. The
+// A chat's transcript: one view for every SDK chat app, over a `ChatController`. The
 // replies, reasoning, tool calls with their source and impact, the cards a turn ends with, files the
 // tools wrote, the "why these tools" chip, Copy / Retry / Edit, and links from content confirmed
-// before they open (docs/37 G7). What an app does differently comes in through slots: the empty
+// before they open. What an app does differently comes in through slots: the empty
 // chat, extra controls under a reply, the inline widget for a tool's view (MCPAppsHost's
 // `MCPAppWidgetSlot`, which Components doesn't link) and the app's own cards.
 
@@ -176,7 +176,8 @@ public struct ChatTranscriptView<Empty: View, ReplyExtras: View, Widget: View, C
                 }
             }
         }
-        // A link that came only from a page or file is confirmed before it opens (docs/37 G7).
+        // A link that came only from a page or file is confirmed before it opens: a page can tell the model to pass
+        // on a link (a fake "renew your license" one), and the reply can't always be kept clean.
         .environment(\.openURL, OpenURLAction { url in
             guard meta?.isContentLink(url) == true else { return .systemAction }
             linkToConfirm = url
@@ -304,7 +305,7 @@ public struct ChatTranscriptView<Empty: View, ReplyExtras: View, Widget: View, C
 
     /// How a step that ended in a failure reads: the model often recovers in the same turn (a refused argument
     /// corrected, another tool tried), and "Something went wrong" for each of those alarmed the user over a reply that
-    /// came out right (docs/58-runs 2026-11-03, F7).
+    /// came out right.
     private func failureShown(after last: Int, _ entries: [HostTranscript.Entry]) -> ChatPlainToolRow<Widget>.Failure {
         let turn = entries[last].turn
         let later = entries[(last + 1)...].prefix { $0.turn == turn }
@@ -329,7 +330,7 @@ public struct ChatTranscriptView<Empty: View, ReplyExtras: View, Widget: View, C
     }
 
     /// An assistant entry with no text: a model that calls tools in a row can leave one between the
-    /// calls, which showed as an empty gap (docs/40 B4).
+    /// calls, which showed as an empty gap.
     private func isBlankReply(_ entry: HostTranscript.Entry) -> Bool {
         guard case .assistant(let text) = entry.content else { return false }
         return text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -436,7 +437,7 @@ private struct ChatTurnFooter<Extras: View>: View {
 }
 
 /// An icon-only action under a reply, with its tooltip.
-/// The note under a reply whose links came only from content the assistant read (docs/37 G7). Hosts once each;
+/// The note under a reply whose links came only from content the assistant read. Hosts once each;
 /// past two, a general sentence: a list of models on hf.co named the host once per link (2026-10-25).
 enum ContentLinksNote {
     static func text(_ links: [String]) -> String {
@@ -585,8 +586,8 @@ private struct ReplyInProgressView: View {
                 }
             } else {
                 // Laid out to a limit while it streams: each update parses what's shown again, and a reply that ran on
-                // (a counting loop's 273,608 characters) held the main thread laying it out, so Stop couldn't be pressed
-                // (docs/73 issue 14). Past the limit the start stays, with the rest a tap away once it ends.
+                // (a counting loop's 273,608 characters) held the main thread laying it out, so Stop couldn't be
+                // pressed. Past the limit the start stays, with the rest a tap away once it ends.
                 MarkdownView(text: reply.text, limit: Self.streamingLimit)
             }
             // The model is still at work but nothing new shows: it's writing a tool call (a whole
@@ -622,7 +623,7 @@ private struct ReasoningDisclosure: View {
     }
 }
 
-/// A tool call, with where it came from and what it may do (docs/30 §11.1: source, impact, and
+/// A tool call, with where it came from and what it may do (source, impact, and
 /// "unverified" for an MCP server whose annotations aren't trusted), and its inline view when it has one.
 private struct ChatToolCallView<Widget: View>: View {
     let record: ToolCallRecord
@@ -770,8 +771,7 @@ private struct ChatPlainToolRow<Widget: View>: View {
                     Text(label.doing + "…")
                 } else if case .failed(let reason)? = records.last?.state, reason.hasPrefix("Not run:") {
                     // Refused before it ran, as designed: a permission or sign-in the user is asked for after the reply,
-                    // a declined or repeated call. "Something went wrong" for these read as a fault (docs/58-runs
-                    // 2026-11-03).
+                    // a declined or repeated call. "Something went wrong" for these read as a fault.
                     if reason.contains("permission") {
                         Image(systemName: "hand.raised")
                         Text("Needs your permission: " + ChatToolCallText.lowercasedFirst(label.doing))
@@ -817,7 +817,7 @@ private struct ChatPlainToolRow<Widget: View>: View {
     }
 }
 
-/// Images a tool returned (an MCP result's `image` content, docs/47 §2), shown under its row; the model gets a note.
+/// Images a tool returned (an MCP result's `image` content), shown under its row; the model gets a note.
 struct ChatToolImages: View {
     let record: ToolCallRecord
 
@@ -849,7 +849,7 @@ struct ChatToolImages: View {
 /// Text for a tool call's row.
 enum ChatToolCallText {
     /// A call in everyday words, as it runs and once done ("Reading contract.pdf", "Read contract.pdf"), for `.plain`.
-    /// A tool's own words come first (`ToolCallRecord.statusText`, docs/57 §7.13); the names below are for calls saved
+    /// A tool's own words come first (`ToolCallRecord.statusText`); the names below are for calls saved
     /// before records kept them, and for the file and web tools, whose text names the file or page. An MCP tool reads
     /// as its server ("Used Hugging Face"); a raw tool name never shows. Calls with the same `done` in a row are one step.
     static func plain(_ record: ToolCallRecord) -> (doing: String, done: String) {
@@ -921,7 +921,8 @@ enum ChatToolCallText {
     }
 
     /// For readImageText: whether Apple's on-device model looked at the image or only its text was
-    /// read (the result's first line says which; docs/39 §4.4).
+    /// read (the result's first line says which). A screenshot or code gets its text only: there the model
+    /// made up an error.
     static func imageReading(_ record: ToolCallRecord) -> String? {
         guard record.tool.name == "readImageText", record.state == .finished, let output = record.output else { return nil }
         let first = output.prefix { $0 != "\n" }

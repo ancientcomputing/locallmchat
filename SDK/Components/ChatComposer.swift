@@ -4,7 +4,7 @@ import LocalLMLabSDKCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-// The message box under a chat (docs/38 §12): text, attachments (picked, dropped, pasted, or
+// The message box under a chat: text, attachments (picked, dropped, pasted, or
 // imported from an iPhone), editing the last message, Send and Stop. An app fills its slots: a
 // banner above the box (DoomChat's quota), the row under it (the model's name, LocalLM Chat's status
 // lights), and the attachment types it accepts.
@@ -23,9 +23,9 @@ public struct ChatComposer<Banner: View, Leading: View, ModelLabel: View>: View 
     /// Files that couldn't be attached, and why (`ChatAttachments.unreadable`), until dismissed or the next attach.
     @State private var refused: [String] = []
     @State private var picking = false
-    /// The "Attach Shared Content…" picker: content an MCP server shares (docs/46 §3.2).
+    /// The "Attach Shared Content…" picker: content an MCP server shares.
     @State private var choosingShared = false
-    /// "Use a Prompt…", and the prompt whose arguments are being filled in (docs/46 §4).
+    /// "Use a Prompt…", and the prompt whose arguments are being filled in.
     @State private var choosingPrompt = false
     @State private var fillingPrompt: ChatPromptChoice?
     /// The prompt the message box was filled from, for the message's "From …" line, until it's sent or cleared.
@@ -122,7 +122,7 @@ public struct ChatComposer<Banner: View, Leading: View, ModelLabel: View>: View 
                         }
                     }
                 }
-                // `/` at the start of the box: the sources' prompts, filtered by what follows (docs/46 §4.1).
+                // `/` at the start of the box: the sources' prompts, filtered by what follows.
                 if text.hasPrefix("/"), !text.contains("\n") {
                     ChatPromptMatches(manager: controller.lab.mcp, query: String(text.dropFirst())) { choice in
                         text = ""
@@ -144,7 +144,7 @@ public struct ChatComposer<Banner: View, Leading: View, ModelLabel: View>: View 
                         .accessibilityLabel("Attach files")
                     } else {
                         // A source shares content or prompts: files, or those, under a heading that says where they
-                        // come from (docs/46 §3.2). "Tool sources" is what both apps call MCP servers.
+                        // come from. "Tool sources" is what both apps call MCP servers.
                         Menu {
                             Button("Files…") { picking = true }
                             Section("From Your Tool Sources") {

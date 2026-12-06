@@ -3,10 +3,11 @@ import LocalLMLabSDKCore
 
 /// Widget HTML kept on disk by content hash, so a widget can be shown again — after scrolling back
 /// past the live-widget limit, after a relaunch, or offline — without fetching it, and so a host can
-/// tell when a server's widget changed (docs/19-mcp-apps-host.md, Phase 5; prototype P3).
+/// tell when a server's widget changed: by the content hash, since some servers keep the same
+/// `ui://` address from one version to the next.
 ///
-/// One file per widget **version** (SHA-256 of its HTML), not per call: a widget is 1.6–3.2 MB
-/// (P2), and many calls render the same version. The cache also remembers which version each tool
+/// One file per widget **version** (SHA-256 of its HTML), not per call: a widget is 1.6–3.2 MB,
+/// and many calls render the same version. The cache also remembers which version each tool
 /// call was rendered with (`bind(recordID:sha256:)`), because a record alone does not say. Least
 /// recently used versions are evicted past `maxBytes`.
 @MainActor

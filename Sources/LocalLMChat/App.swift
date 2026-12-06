@@ -65,7 +65,7 @@ struct LocalLMChatApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("New Chat") { chat.newConversation() }.keyboardShortcut("n")
             }
-            // View › Speed: the chat model's tok/s while it replies (docs/81).
+            // View › Speed: the chat model's tok/s while it replies.
             CommandGroup(after: .toolbar) {
                 SpeedPanelCommand()
             }
@@ -90,7 +90,7 @@ struct LocalLMChatApp: App {
             }
         }
 
-        // A small floating window: the chat model's speed while it replies (docs/81).
+        // A small floating window: the chat model's speed while it replies.
         Window("Speed", id: SpeedPanel.windowID) {
             SpeedPanel(chat: chat)
         }

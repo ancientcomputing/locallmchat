@@ -3,7 +3,7 @@ import LocalLMLabSDKCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-// The inline cards of a chat with dynamic tools (docs/30 §6.1, docs/38 §8): a turn that can't start
+// The inline cards of a chat with dynamic tools: a turn that can't start
 // until the user acts ends with one of these instead of an answer. Their text is fixed here; nothing
 // the model wrote appears in them. Each card takes what it shows and what its buttons do, so any app
 // can drive them; put one inside `ChatCardFrame`. From LocalLM Chat.
@@ -210,7 +210,7 @@ public struct NewToolSource: Sendable {
     public var headers: [String: String] = [:]
 }
 
-/// The add-tool widget (docs/30 §6.2): URL, name, and how it signs in. A token goes only in here,
+/// The add-tool widget: URL, name, and how it signs in. A token goes only in here,
 /// then to `add`, which hands it to the SDK and the Keychain; never to the transcript or the model.
 public struct AddToolSourceCardView: View {
     let add: (NewToolSource) async -> Void
@@ -303,7 +303,8 @@ public struct AddToolSourceCardView: View {
     }
 }
 
-/// "Use ~/Code/project as a workspace?" with its access level (docs/36 §10).
+/// "Use ~/Code/project as a workspace?" with its access level, offered when a message names a folder.
+/// Only the user's tap adds it.
 public struct AddWorkspaceCardView: View {
     let path: String
     let add: (Workspace.Access) -> Void
@@ -446,7 +447,8 @@ public struct EmptyReplyCardView: View {
 }
 
 /// After a reply: a server held back that fits the message ("GitHub could help with this").
-/// `ToolSelectionExplanation.suggested` (docs/30 §13).
+/// `ToolSelectionExplanation.suggested`. Offered after the reply, not asked before it, so a misread message
+/// isn't interrupted.
 public struct ServerSuggestionView: View {
     let name: String
     let checking: Bool
@@ -548,7 +550,7 @@ public struct FileCardView: View {
 // MARK: - A ChatController's cards
 
 /// Any `ChatCard` of `controller`, drawn with the views above and wired to the controller's card
-/// actions (docs/38 §8). The app supplies what needs it: adding a workspace (a folder picker, since
+/// actions. The app supplies what needs it: adding a workspace (a folder picker, since
 /// a sandboxed app needs the user's pick) and its own `.custom` cards.
 public struct ChatCardView<Custom: View>: View {
     let card: ChatCard

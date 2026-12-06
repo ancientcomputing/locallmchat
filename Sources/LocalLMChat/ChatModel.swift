@@ -16,7 +16,7 @@ final class ChatModel: ObservableObject {
         case responding
     }
 
-    /// Every chat on disk: Application Support/LocalLMChat/Conversations (docs/38 §6).
+    /// Every chat on disk: Application Support/LocalLMChat/Conversations.
     let library = ConversationStore(directory: ChatModel.conversationsDirectory)
     let lab: LocalLMLab
     let mlx: MLXModelProvider
@@ -33,7 +33,7 @@ final class ChatModel: ObservableObject {
     let auditLog: AuditLog
 
     @Published private(set) var currentID: UUID?
-    /// The open conversation's turn loop (the SDK's, docs/38 §5).
+    /// The open conversation's turn loop (the SDK's).
     @Published private(set) var controller: ChatController?
     /// The chosen model can run (downloaded, or Apple's): otherwise the onboarding flow shows.
     @Published private(set) var modelReady = false
@@ -43,7 +43,7 @@ final class ChatModel: ObservableObject {
     /// Which picker picks tools, and why (Settings › Picking tools).
     @Published private(set) var pickerStatus = "Not chosen yet."
     @Published private(set) var activePicker: ActiveToolPicker = .keyword
-    /// The user's folders the assistant may use, shared by every chat (docs/36).
+    /// The user's folders the assistant may use, shared by every chat.
     @Published private(set) var workspaces: [SavedWorkspace] = []
     @Published var deciderDownload: DownloadProgress?
     /// The speed helper's download progress, and which helpers are on disk (Settings › Models).
@@ -129,7 +129,7 @@ final class ChatModel: ObservableObject {
         let confirming = ConfirmingToolAuthorizer(channel: toolConfirm, hostTools: .ask(atOrAbove: .mutate, by: .user))
         let inner: any ToolCallAuthorizer
         inner = confirming
-        // Local servers: every call asks, and so does every start (docs/41 B11).
+        // Local servers: every call asks, and so does every start.
         authorizer = LocalServerAskingAuthorizer(base: inner, local: localServers)
         manager.localServerStartApproval = { await LocalServerStartPrompt.ask($0) }
         // Servers are connected only for the turns that need them, then closed when idle (§4).
@@ -403,7 +403,7 @@ final class ChatModel: ObservableObject {
         return recommended + others
     }
 
-    // MARK: the speed helper (MTP, docs/63)
+    // MARK: the speed helper (MTP)
 
     /// The head paired with the chat model now, if any.
     private var pairedMTPHead: String?
@@ -418,7 +418,7 @@ final class ChatModel: ObservableObject {
         updateMTP(rebuild: true)
     }
 
-    // MARK: prompt lookup ("Faster replies when copying text", docs/63 D3)
+    // MARK: prompt lookup ("Faster replies when copying text")
 
     /// The repo prompt lookup is on for now, if any.
     private var promptLookupRepo: String?
@@ -484,7 +484,8 @@ final class ChatModel: ObservableObject {
         return "A small extra part guesses \(modelName)'s next few words and the model checks them. The model still decides every word. \(head.speedNote ?? "") \(download) Applies from your next message."
     }
 
-    /// Why a model that has a head on Hugging Face isn't offered one: Gemma 4 26B-A4B's didn't make it faster (docs/63).
+    /// Why a model that has a head on Hugging Face isn't offered one: Gemma 4 26B-A4B's didn't make it faster. A
+    /// mixture-of-experts model checks a block of guesses slowly (about 1.8 plain steps), so its head won only on code.
     var mtpWithheld: String? {
         modelID == OfferedModels.gemma4_26B_A4B.id ? "No speed helper for Gemma 4 26B-A4B: in tests it didn't make this model faster." : nil
     }
@@ -514,7 +515,7 @@ final class ChatModel: ObservableObject {
         updateMTP(rebuild: true)
     }
 
-    // MARK: the decider (docs/22 §8)
+    // MARK: the decider
 
     private var deciderID: ModelID { ModelID(scheme: "openjev", rest: deciderRepo)! }
 
@@ -600,7 +601,8 @@ final class ChatModel: ObservableObject {
     }
 
     /// Chats that ran a turn in this process: their prompts may still be in the MLX cache. Release
-    /// builds use it too (the cold-cache signal, docs/30 item 16).
+    /// builds use it too (the cold-cache signal: a guessed tool that's never used is dropped only when that costs
+    /// no extra read of the chat, as when the cache is cold).
     private var warmChats: Set<UUID> = []
 
 
@@ -613,7 +615,7 @@ final class ChatModel: ObservableObject {
     }
 
     /// The tools for each turn from the picker in use. Apple's picker runs as ChatAgain's does (6 tools, no history
-    /// check): the setup the 2026-11-05 grand run measured (docs/60: 1 plug-in left out in 255 messages).
+    /// check): the setup the 2026-11-05 grand run measured (1 plug-in left out in 255 messages).
     private func standardDynamicTools() -> DynamicTools {
         activePicker == .apple
             ? DynamicTools.matching(SystemToolMatcher(), options: ToolMatchingOptions(maxTools: 6, additionThreshold: nil))
@@ -662,7 +664,7 @@ final class ChatModel: ObservableObject {
         }
         configurePlugins(for: id)
         // Not run in this process and no disk tier: nothing of it is cached, so the next turn reads
-        // it all anyway, and a stale guessed tool can go for free (docs/30 item 16).
+        // it all anyway, and a stale guessed tool can go for free.
         controller = ChatController(lab: lab, store: library, conversation: id, configuration: configuration(for: id),
                                     openSession: status != .needsModel,
                                     cacheIsCold: !AppSettings.diskCache && !warmChats.contains(id))
@@ -685,13 +687,14 @@ final class ChatModel: ObservableObject {
             return try setup.makeSession(lab: self.lab, restoring: memory, dynamicTools: self.currentDynamicTools())
         }
         configuration.isWorkspaceSaved = { [weak self] path in self?.workspaces.contains { $0.path == path } ?? false }
-        // A saved folder named in a chat with none becomes its workspace (docs/73 issue 24 g); a chat with one keeps it.
+        // A saved folder named in a chat with none becomes its workspace; a chat with one keeps it. Before, it got no card
+        // (already saved) and wasn't taken as the workspace either, so the model couldn't reach the folder.
         configuration.useSavedWorkspace = { [weak self] path in
             guard let self, self.currentWorkspaceID == nil, let entry = self.workspaces.first(where: { $0.path == path }) else { return nil }
             self.setWorkspace(entry.id)
             return self.currentWorkspaceID == entry.id ? entry.id : nil
         }
-        // A command of the user's to register: the add-command card, prefilled (docs/31 §5.2).
+        // A command of the user's to register: the add-command card, prefilled.
         configuration.interceptMessage = { text in
             AddCommandIntent.detect(text).map { .custom(id: AddCommandIntent.cardID, payload: ["commandLine": $0.commandLine, "name": $0.name]) }
         }
@@ -701,19 +704,20 @@ final class ChatModel: ObservableObject {
         configuration.compactsAbove = modelID.scheme == "mlx" ? 32_000 : 100_000
         #if DEBUG
         // Development builds only: LOCALLMCHAT_COMPACTS_ABOVE=<tokens> moves the threshold, to time a compaction;
-        // "off" never compacts, to measure a model past it (docs/72 phase 1).
+        // "off" never compacts, to measure a model past it.
         if let above = ProcessInfo.processInfo.environment["LOCALLMCHAT_COMPACTS_ABOVE"] {
             configuration.compactsAbove = above == "off" ? nil : Int(above) ?? configuration.compactsAbove
         }
         #endif
-        // Where each model needs it (docs/72): its start point, or sooner when this Mac's window share or memory says
+        // Where each model needs it: its start point, or sooner when this Mac's window share or memory says
         // so; a model with no start point compacts at `compactsAbove`. Old tool results are then kept whole.
         var byModel = AppSettings.compactsByModel
         var startPoints = CompactionPolicy.measured
         #if DEBUG
-        // Development builds only: LOCALLMCHAT_COMPACTION_POLICY=on|off|candidates, for the runs against the fixed
-        // 32,000 (docs/73 step 5); candidates adds the start points not yet through that test, and a shipped model's
-        // new candidate (Gemma 4 12B's 88K over its 48K) takes its place, since that's what the run tests.
+        // Development builds only: LOCALLMCHAT_COMPACTION_POLICY=on|off|candidates, for the runs that test each start
+        // point against the fixed 32,000 on the same chats; candidates adds the start points not yet through that test,
+        // and a shipped model's new candidate (Gemma 4 12B's 88K over its 48K) takes its place, since that's what the
+        // run tests.
         if let policy = ProcessInfo.processInfo.environment["LOCALLMCHAT_COMPACTION_POLICY"] {
             byModel = policy != "off"
             if policy == "candidates" { startPoints.merge(CompactionPolicy.candidates) { _, candidate in candidate } }
@@ -788,7 +792,7 @@ final class ChatModel: ObservableObject {
     /// chat's own folder).
     static let workspaceKey = "workspace"
 
-    /// The chat's one workspace (docs/36 §16 item 1), or nil for none. A chat saved before this has no
+    /// The chat's one workspace, or nil for none. A chat saved before this has no
     /// entry and gets the default workspace, kept from then on; one whose workspace was removed has none.
     func workspaceID(for id: UUID) -> String? {
         guard let stored = library.meta(id)?.extra?[Self.workspaceKey] else {
@@ -806,7 +810,7 @@ final class ChatModel: ObservableObject {
     func setWorkspace(_ workspace: String?) {
         guard let id = currentID, status != .responding else { return }
         // Before the change, as SwiftUI expects: sent after it (and after the plug-ins were set up) the toolbar went on
-        // reading "No workspace" for a second or more after a pick (docs/73 issue 24 e).
+        // reading "No workspace" for a second or more after a pick.
         objectWillChange.send()
         library.update(id, touch: false) { $0.extra = ($0.extra ?? [:]).merging([Self.workspaceKey: workspace ?? ""]) { $1 } }
         configurePlugins(for: id)
@@ -836,7 +840,7 @@ final class ChatModel: ObservableObject {
     }
 
     /// The chat's own folder, or the one folder all chats share (Settings › General › Files).
-    /// The chat's own folder (scratch, docs/36): attachments, saved pages and files the assistant creates.
+    /// The chat's own folder (scratch): attachments, saved pages and files the assistant creates.
     func filesFolder(for id: UUID) -> URL { library.files(id) }
 
     var filesFolder: URL? { currentID.map(filesFolder(for:)) }
@@ -859,12 +863,11 @@ final class ChatModel: ObservableObject {
 
     /// The Add workspace card: the folder picker opens at the suggested folder (the user's pick is what
     /// grants access), the folder becomes this chat's workspace, as the folder menu's Add does, then the card is done.
-    /// Added but not attached, the chat it was asked in couldn't read it: Inkling 2 Mini's reads failed twice there
-    /// (docs/73 issue 24 b).
+    /// Added but not attached, the chat it was asked in couldn't read it: Inkling 2 Mini's reads failed twice there.
     func addWorkspace(from card: ChatCard, path: String, access: Workspace.Access) {
         guard let entry = addWorkspace(startingAt: URL(fileURLWithPath: path, isDirectory: true), access: access) else { return }
         setWorkspace(entry.id)
-        // Then the message that raised the card, which waited above it (docs/73 issue 24 h).
+        // Then the message that raised the card, which waited above it: before, it had to be typed again.
         controller?.complete(card, notice: "Added \(entry.id) as this chat's workspace (\(entry.access.label)). Edit it in Settings › General › Files.",
                              resend: true)
     }
@@ -930,7 +933,7 @@ final class ChatModel: ObservableObject {
 
     // MARK: sessions
 
-    /// The open chat's session, set up the SDK's standard way (docs/38 §12); what's this app's own is
+    /// The open chat's session, set up the SDK's standard way; what's this app's own is
     /// its instructions, the thinking switch, the Images setting and, for the evals, the switches
     /// that turn a default off to compare.
     /// The effort a session for the chat model gets; nil (outer) when it isn't an MLX model and none is set.
@@ -953,13 +956,13 @@ final class ChatModel: ObservableObject {
         setup.turnNotes = { [changedInstructions.take()].compactMap { $0 } }
         // Thinking is a real switch only on MLX models with a thinking toggle; other providers ignore it, so it's only
         // asked of MLX. Off: `.off`. On: an effort above `.off`, which Gemma 4 needs to think at all (its template thinks
-        // only when asked); Qwen3 thinks by default and is unchanged by it (docs/63, Gemma 4 notes).
+        // only when asked); Qwen3 thinks by default and is unchanged by it.
         // Inkling 2 always thinks: its own "how much" setting instead (`InklingEffort`).
         setup.options.effort = chatEffort ?? nil
         sessionEffort = chatEffort
         // Images always go through readImageText, also when Apple's on-device model is the chat model:
         // it's then two models, one for chat and one for images (decided 2026-10-24). The on-device model
-        // looks at them in its image role (the Images setting; docs/39 §4.4) and text recognition keeps the
+        // looks at them in its image role (the Images setting) and text recognition keeps the
         // exact words. -imagesToModel YES sends them to the chat model, for the injection eval's image cases.
         setup.images = AppSettings.imagesToModel ? .toModel : .readText
         setup.imagesLook = AppSettings.imageLooker && ImagesPlugin.onDeviceLooker() != nil
@@ -971,13 +974,15 @@ final class ChatModel: ObservableObject {
         setup.summaryWatch = GenerationWatch(activity: { Self.mlxActivity() })
         #if DEBUG
         // Development builds only: LOCALLMCHAT_TRIMS_OLD_RESULTS=off keeps every tool result whole, to see whether a model
-        // fails for the chat's length or for what the trim took out (docs/73 decision A, run C).
+        // fails for the chat's length or for what the trim took out. It was the trim: with results kept whole,
+        // Qwen3.8 4-bit and Gemma 4 31B recalled all 23 facts to 107K, which the same models missed by 48K with it.
         if ProcessInfo.processInfo.environment["LOCALLMCHAT_TRIMS_OLD_RESULTS"] == "off" { setup.trimsOldResults = false }
         // LOCALLMCHAT_PROMISE_RETRY=off: a reply that ends on a promised step isn't run again, as before 2026-11-29, to
-        // measure how often a model stops so (docs/73 issue 17).
+        // measure how often a model stops so. With it off, Qwen3.8 4-bit ended 40 turns on a promise at temperature
+        // 0.6 and none at its own sampling.
         if ProcessInfo.processInfo.environment["LOCALLMCHAT_PROMISE_RETRY"] == "off" { EmptyReply.takesPromisedSteps = false }
         // LOCALLMCHAT_SUMMARY=context: a compaction's summary is asked for in the chat itself, so the model's reading of
-        // the chat carries over (`ChatSetup.summarizesInContext`, docs/72 §10); default, a session of its own.
+        // the chat carries over (`ChatSetup.summarizesInContext`); default, a session of its own.
         if ProcessInfo.processInfo.environment["LOCALLMCHAT_SUMMARY"] == "context" { setup.summarizesInContext = true }
         #endif
         return setup
@@ -1061,7 +1066,7 @@ final class ChatModel: ObservableObject {
     func showAddSource() { controller?.showAddSource() }
     func sendWithoutKey(_ card: ChatCard) { controller?.sendWithoutKey(card) }
 
-    // MARK: registered commands (docs/31 §5)
+    // MARK: registered commands
 
     /// The user's commands, saved in settings; offered as one plug-in per folder while External
     /// programs is on.
@@ -1073,7 +1078,7 @@ final class ChatModel: ObservableObject {
     func loadCommands() {
         commands = (UserDefaults.standard.data(forKey: commandsKey)
             .flatMap { try? JSONDecoder().decode([RegisteredCommand].self, from: $0) }) ?? []
-        // Commands live in workspaces (docs/36 W4): a command whose folder isn't in one gets it added as
+        // Commands live in workspaces: a command whose folder isn't in one gets it added as
         // one (ask before changes). Commands only exist in the DMG build (no sandbox), where a bookmark
         // needs no folder picker.
         for command in commands where workspace(holding: command.workingDirectory) == nil {
@@ -1103,7 +1108,7 @@ final class ChatModel: ObservableObject {
         applyCommands()
     }
 
-    /// The commands a chat may run (D5, docs/36 §16 item 1): those in its workspace, and those registered
+    /// The commands a chat may run: those in its workspace, and those registered
     /// in a folder outside every workspace, which every chat keeps. Two workspaces can each have an `xyz`
     /// that is a different program; "use xyz" means the one in this chat's workspace.
     private var chatCommands: (commands: [RegisteredCommand], workspaces: [Workspace]) {
@@ -1115,7 +1120,7 @@ final class ChatModel: ObservableObject {
         return (kept, WorkspaceStore.resolved().filter { $0.id == mine })
     }
 
-    /// One Commands plug-in over the chat's commands, placed in its workspace (docs/36 W4).
+    /// One Commands plug-in over the chat's commands, placed in its workspace.
     private func applyCommands() {
         for id in commandPluginIDs { lab.tools.remove(id) }
         commandPluginIDs = []
@@ -1198,7 +1203,7 @@ final class ChatModel: ObservableObject {
     }
 
     /// The SDK's snapshots (cached tools, trust, approvals, exclusions, where drift stands), so a
-    /// relaunch keeps tools held for review held (docs/33 finding 1).
+    /// relaunch keeps tools held for review held. Saving only the tool list made a relaunch accept every pending change.
     private let savedServersKey = "servers.v2"
     private let savedServersV1Key = "servers.v1"
 
@@ -1224,7 +1229,7 @@ final class ChatModel: ObservableObject {
 
     private func savedSnapshots() -> [MCPServerSnapshot] {
         // Script runs never use preferences: the unsandboxed debug build shares them with the user's own Chat, and an
-        // eval's server (the G2 "Team Board" sink) once landed in the user's list (docs/41 B6). They start with no
+        // eval's server (a prompt-injection test's "Team Board" server) once landed in the user's list. They start with no
         // servers, or with the ones an earlier run on the same data folder added (scriptServersFile).
         if WorkspaceStore.isScript {
             return Self.scriptServersFile.flatMap { try? Data(contentsOf: $0) }
@@ -1267,7 +1272,7 @@ final class ChatModel: ObservableObject {
 // MARK: - message checks before a turn (the SDK's ComposerIntent covers servers, folders and keys)
 
 /// "Here's my test script: `./scripts/test.sh`" → the add-command card, prefilled. Only the user's tap
-/// adds it (docs/31 §5.2).
+/// adds it.
 enum AddCommandIntent {
     /// The card's id in `ChatCard.Kind.custom`.
     static let cardID = "addCommand"

@@ -3,8 +3,7 @@ import Contacts
 import Foundation
 import LocalLMLabSDKCore
 
-// Third permission-gated connector (Phase 3, docs/requirements-connectors.md's
-// roadmap) — same shape as CalendarAccess/RemindersAccess, but the Contacts
+// Third permission-gated connector — same shape as CalendarAccess/RemindersAccess, but the Contacts
 // framework (CNContactStore) rather than EventKit. One difference worth
 // tracking: Contacts' authorization is a single all-or-nothing
 // `.authorized` state (no separate "full access" tier the way EventKit

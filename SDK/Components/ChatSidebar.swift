@@ -1,7 +1,7 @@
 import LocalLMLabSDKCore
 import SwiftUI
 
-// The chat list beside a conversation (docs/38 §12): search, rename, delete, and a slot under the
+// The chat list beside a conversation: search, rename, delete, and a slot under the
 // list for the app's own hint (DoomChat Free: "More chats with DoomChat Pro").
 
 public struct ChatSidebar<Footer: View>: View {
@@ -18,8 +18,8 @@ public struct ChatSidebar<Footer: View>: View {
     @State private var shown: UUID?
     @State private var query = ""
     /// The chats the last search found, by Return (nil: every chat). Run off the main thread (`searchInBackground`):
-    /// run in the list's body on every keystroke, it read every chat's saved messages and could stall the window
-    /// (docs/73 issue 17).
+    /// run in the list's body on every keystroke, it read every chat's saved messages (5.6 MB for one long chat) and
+    /// could stall the window.
     @State private var found: [UUID]?
     @State private var searching: Task<Void, Never>?
     @State private var renaming: UUID?
@@ -203,13 +203,13 @@ public struct ChatEmptyStateView: View {
 }
 
 public extension ToolConfirmationPresenter {
-    /// The confirmation sheet's extras for an MCP call (docs/30, layer 2): why it asks, "Always allow
+    /// The confirmation sheet's extras for an MCP call: why it asks, "Always allow
     /// this tool", and for an untrusted server "Trust this server…" with what that unlocks.
     /// `appName` goes in the note ("LocalLM Chat can't tell whether…").
     func useStandardMCPExtras(manager: MCPServerManager, appName: String) {
         extras = { call in
             guard case .mcp(let id, let name) = call.origin, let state = manager.servers[id] else { return ToolConfirmationExtras() }
-            // A check that asks every time (a copied tool call, an unread image; docs/37): neither trust nor
+            // A check that asks every time (a copied tool call, an unread image): neither trust nor
             // Always Allow would stop the question, so neither is offered. The sheet's impact reason says what
             // was found.
             if call.requiresUser {

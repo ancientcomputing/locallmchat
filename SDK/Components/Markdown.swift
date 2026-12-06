@@ -4,7 +4,7 @@ import SwiftUI
 // Markdown for a chat's replies, block by block: headings, paragraphs, lists, block quotes, rules,
 // fenced code (with Copy) and pipe tables. Inline syntax (bold, italic, code, links) goes through
 // AttributedString. Streaming text re-parses each update; an unclosed fence renders as code so
-// far. From LocalLM Chat (docs/38 §8); sizes and colours come from `MarkdownStyle`.
+// far. From LocalLM Chat; sizes and colours come from `MarkdownStyle`.
 
 /// One block of a Markdown text, as `MarkdownParser.parse` reads it.
 public enum MarkdownBlock: Equatable, Sendable {

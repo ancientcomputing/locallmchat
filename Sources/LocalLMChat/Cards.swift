@@ -4,7 +4,7 @@ import LocalLMLabSDKCore
 import SwiftUI
 
 /// The add-command card (this app's `.custom` card in the shared transcript, ConversationView.swift)
-/// and Settings form (docs/31 §5): name, command line (`{param}` makes an
+/// and Settings form: name, command line (`{param}` makes an
 /// argument, `{param?}` an optional one), folder, what it does, network. Submitting is the approval.
 struct AddCommandForm: View {
     @ObservedObject var chat: ChatModel

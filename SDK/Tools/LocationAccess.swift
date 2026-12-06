@@ -5,10 +5,9 @@ import LocalLMLabSDKCore
 import MapKit
 import os
 
-// Fourth permission-gated connector overall, first of Phase 4
-// (docs/requirements-connectors.md's roadmap). One-shot only — no
-// continuous tracking, no background updates, matching the roadmap's
-// explicit constraint. Same TCC-grant-tied-to-bundle-identity shape as
+// Fourth permission-gated connector. One-shot only — no continuous
+// tracking, no background updates: a question needs where the Mac is now,
+// and nothing more is collected. Same TCC-grant-tied-to-bundle-identity shape as
 // Calendar/Reminders/Contacts, but CoreLocation's consent flow is tied to an
 // actual location request rather than a standalone "may I" call — see
 // requestAccess() below for why that matters.
@@ -100,7 +99,7 @@ final class LocationAccess: NSObject, CLLocationManagerDelegate, @unchecked Send
         public var placeName: String?
     }
 
-    // One-shot only, per the Phase 4 roadmap constraint — requestLocation()
+    // One-shot only — requestLocation()
     // (see fetchOneLocationUpdate() below) is CoreLocation's own one-shot
     // primitive, not a subscription. No internal isAuthorized gate:
     // requestAccess() deliberately calls this
@@ -176,8 +175,8 @@ final class LocationAccess: NSObject, CLLocationManagerDelegate, @unchecked Send
     // gating isn't specific to the newer liveUpdates surface — it (or
     // something equivalent) applies to CLLocationManager as a whole on this
     // macOS version, tied to this chooser process's `.accessory` activation
-    // policy (no Dock icon, background satellite — see
-    // docs/architecture.md's persistent-process writeup). Apple's documented
+    // policy (no Dock icon, a background
+    // process). Apple's documented
     // fix for "background app needs location" is CLServiceSession, but its
     // header marks it API_UNAVAILABLE(macos) — doesn't exist on this
     // platform. The only working fix found: briefly become a `.regular`,

@@ -2,7 +2,7 @@ import AppKit
 import LocalLMLabSDKCore
 import SwiftUI
 
-// A tool call's MCP App widget, inline under the call in a chat (docs/19, Phases 4–5; docs/38 §8).
+// A tool call's MCP App widget, inline under the call in a chat.
 // From mcp-chat by way of LocalLM Chat.
 //
 // - First showing: the widget is fetched from the server, cached by hash and bound to the call.

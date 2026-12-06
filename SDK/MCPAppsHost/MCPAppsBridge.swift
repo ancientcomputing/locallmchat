@@ -80,8 +80,8 @@ public struct MCPAppsHostActions {
 
 /// The JSON-RPC state machine between ONE view (a `ui://` widget) and the host — pure Swift, no
 /// WebKit. A web-view layer feeds it raw messages via `receive(_:)` and ships whatever it emits
-/// through `send`. Shape A (no model) uses it as-is; hosted-model shapes wire the opt-in policy
-/// methods.
+/// through `send`. A host with no model uses it as-is; a host with a model in the loop wires the opt-in
+/// policy methods.
 ///
 /// Guarantees (each covered by tests):
 /// - nothing is sent to the view before it sends `ui/notifications/initialized` (spec); host

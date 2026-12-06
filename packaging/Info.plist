@@ -15,7 +15,7 @@
 	<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 	<key>LSMinimumSystemVersion</key><string>27.0</string>
 	<key>NSHighResolutionCapable</key><true/>
-	<!-- Shown by the system when a plug-in's permission card is tapped (docs/30 §6.1). -->
+	<!-- Shown by the system when a plug-in's permission card is tapped. -->
 	<key>NSCalendarsFullAccessUsageDescription</key><string>LocalLM Chat reads and changes your calendar when you ask it to.</string>
 	<key>NSRemindersFullAccessUsageDescription</key><string>LocalLM Chat reads and changes your reminders when you ask it to.</string>
 	<key>NSContactsUsageDescription</key><string>LocalLM Chat looks up and changes your contacts when you ask it to.</string>

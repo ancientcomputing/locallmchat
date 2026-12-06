@@ -2,10 +2,10 @@ import Foundation
 import FoundationModels
 import LocalLMLabSDKCore
 
-// Re-creating a widget from a stored tool call (docs/19-mcp-apps-host.md, Phase 5; prototype P3):
-// show the cached version at once, then check the server in the background and decide what to do
-// if its widget changed in between. The decision is a pure function, so it is tested without
-// WebKit or a server.
+// Re-creating a widget from a stored tool call: show the cached version at once (reconnecting to
+// the server took 1.6 s in testing, too long to hold up scrolling back or a relaunch), then check
+// the server in the background and decide what to do if its widget changed in between. The
+// decision is a pure function, so it is tested without WebKit or a server.
 
 /// What a host should show for a re-created widget.
 public enum MCPAppRecreationDecision: Sendable, Equatable {
@@ -34,7 +34,7 @@ public enum MCPAppRecreation {
         public var widgetChanged: Bool
     }
 
-    /// Decides what to show. Rules (P3):
+    /// Decides what to show. Rules:
     /// - server reachable, same version → the current widget;
     /// - server reachable, newer version, tool output schema unchanged → the current widget (it
     ///   carries the vendor's fixes) with the stored result;

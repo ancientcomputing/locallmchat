@@ -1,9 +1,9 @@
 import LocalLMLabSDKCore
 import SwiftUI
 
-// MCP prompts in the message box (docs/46 §4): ready-made requests a source offers, picked by the user from a `/` menu
-// or "Use a Prompt…", their arguments filled in a small form with the source's suggestions, the result put in the box to
-// read, edit and send. The model never picks prompts.
+// MCP prompts in the message box: ready-made requests a source offers, picked by the user from a `/` menu or "Use a
+// Prompt…", their arguments filled in a small form with the source's suggestions, the result put in the box to read,
+// edit and send, so nothing a server wrote is sent unseen. The model never picks prompts.
 
 /// A prompt the user picked, with its source.
 struct ChatPromptChoice: Identifiable {
