@@ -6,7 +6,7 @@ when needed**: the Mac's own apps (Calendar, Reminders, Contacts, Location, Weat
 folders, web pages, and any MCP servers you add.
 
 Models run through MLX, sized by the Mac's memory: Qwen3.8 (and Ternary Bonsai 2.5, its 2-bit build, on 16 GB),
-Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini and, on 64 GB Macs, Qwen4 35B-A3B.
+Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini, Liquid's LFM3 and LFM2.5 and, on 64 GB Macs, Qwen4 35B-A3B.
 
 ## What it does
 
@@ -48,9 +48,17 @@ The first launch downloads two models, each pinned to a reviewed revision: the t
 | 32 GB | Qwen3.8 27B 4-bit | Gemma 4 26B-A4B (14 GB), Nemotron 3.5 Lightning 30B-A3B 4-bit (17 GB), Inkling 2 Mini 4-bit (17.3 GB) |
 | 48 GB and up | Qwen3.8 27B 8-bit (30 GB) | Gemma 4 31B (18.4 GB), Nemotron 3.5 Lightning 30B-A3B 4-bit, Inkling 2 Mini 4-bit |
 
-Settings › Models › Recommended lists every tested model that fits the Mac, these and more: on 64 GB Macs it adds
-**Qwen4 35B-A3B** (30 GB), a mixture of experts with a 1,048,576-token window, which is never selected at first
-launch. Settings › Models can also add any other MLX model from Hugging Face.
+Settings › Models › Recommended lists every tested model that fits the Mac, these and more, none of them selected at
+first launch:
+
+| Model | Size | Fits |
+|---|---|---|
+| LFM3 1.7B (bf16) | 3.5 GB | 16 GB Macs and up |
+| LFM2.5 24B-A2B (8-bit), which always thinks | 25.5 GB | 48 GB Macs and up |
+| Qwen4 35B-A3B (4-bit), a mixture of experts with a 1,048,576-token window | 30 GB | 64 GB Macs |
+
+The LFM models are under Liquid AI's LFM Open License (see each model's page on Hugging Face). Settings › Models can
+also add any other MLX model from Hugging Face.
 
 ## Build and run
 

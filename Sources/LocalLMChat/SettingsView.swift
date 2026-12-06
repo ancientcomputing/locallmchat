@@ -187,6 +187,9 @@ private struct ModelSettings: View {
                     }
                     Text("Inkling always thinks before it answers. Less gives shorter thinking and slightly less careful answers. Applies from your next message.")
                         .font(.caption).foregroundStyle(.secondary)
+                } else if ModelID(model) == OfferedModels.lfm25_24B.id {
+                    Text("LFM2.5 24B always thinks before it answers, so there's no switch for it.")
+                        .font(.caption).foregroundStyle(.secondary)
                 } else {
                 Toggle("Let the model think before answering", isOn: $thinking)
                 Text("Qwen3.8, Gemma 4, Nemotron and similar models reason first (\"Thinking…\"), which helps with harder questions. Off, they answer straight away: faster, but less careful. Applies from your next message. Models without a switch, such as Apple's, ignore it.")

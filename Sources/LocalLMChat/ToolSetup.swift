@@ -242,7 +242,18 @@ enum OfferedModels {
                                     revision: "8f55c0174eea7d6ee46ccaefdc1b59b219800209", size: "30 GB",
                                     tested: "Pinned 2026-12-05. 64 GB Mac Studio, bench builds: its ladder to 540,853 tokens (53 of 53 facts recalled), its run compacting at 360,000 (431 turns, 3 compactions, none of 66 turns from 288K to 360K strained, 135 of 135 facts); decode 80 tok/s on a short prompt, 45-49 on a 50,000-token one. Not run on a smaller Mac.",
                                     fit: "needs a 64 GB Mac")
-    static let all = [decider, qwen3_8B, qwen3_8_27B_4bit, qwen3_8_27B_8bit, bonsai] + gemma4 + [nemotron, inkling2Mini, qwen4]
+    // Liquid's LFM models (docs/72 §10, docs/73 issues 30 and 31; the user's call to offer them, 2026-12-06). Offered in
+    // Settings › Models › Recommended, never selected at first launch. The two LFM2.5 8B-A1B didn't pass (they forgot
+    // the user's facts and their summaries invented some) and aren't offered.
+    static let lfm3 = OfferedModel(name: "LFM3 1.7B", repo: "LiquidAI/LFM3-1.7B-MLX-bf16",
+                                   revision: "52041852d5b5c59bfe120c075d2744ab97959d91", size: "3.5 GB",
+                                   tested: "Pinned 2026-12-06 (measured 2026-12-04). 64 GB Mac Studio, bench builds: ladder clean to 215K (22 of 23 facts), decode 129 to 74 tok/s; compacts at 80,000, the highest band clean in both 200K pair runs (134 of 135 facts in the rerun). Not run on a smaller Mac.",
+                                   fit: "fits a 16 GB Mac")
+    static let lfm25_24B = OfferedModel(name: "LFM2.5 24B-A2B (8-bit)", repo: "LiquidAI/LFM2.5-24B-A2B-MLX-8bit",
+                                        revision: "67ab417dd02d0c9545802a726df668620eae049d", size: "25.5 GB",
+                                        tested: "Pinned 2026-12-06 (measured 2026-12-03/04). 64 GB Mac Studio, bench builds: no strained turn to 104K, facts held to 55K; decode 115 to 79 tok/s, first word 1.5-6 s; 41.6 GB peak at 104K; compacts at 40,000. Always thinks. Not run on a smaller Mac.",
+                                        fit: "needs a 48 GB Mac or more")
+    static let all = [decider, qwen3_8B, qwen3_8_27B_4bit, qwen3_8_27B_8bit, bonsai] + gemma4 + [nemotron, inkling2Mini, qwen4, lfm3, lfm25_24B]
 
     /// The speed helpers (MTP heads, docs/63): a small part that drafts its model's next words from the model's
     /// own state. Each matches its base's bits. Opt-in only (Settings › Models).
@@ -323,6 +334,7 @@ enum OfferedModels {
     static let minimumMemoryGB: [String: Int] = [
         gemma4_E4B.repo: 16, bonsai.repo: 16, qwen3_8_27B_4bit.repo: 24, gemma4_12B.repo: 24, gemma4_26B_A4B.repo: 32,
         nemotron.repo: 32, inkling2Mini.repo: 32, qwen3_8_27B_8bit.repo: 48, gemma4_31B.repo: 48, qwen4.repo: 64,
+        lfm3.repo: 16, lfm25_24B.repo: 48,
     ]
 
     /// Repos that only help another model: the speed helpers (pinned ones, and any other MTP head or Gemma
@@ -336,7 +348,7 @@ enum OfferedModels {
     /// Settings › Models' "Recommended for this Mac": every tested chat model that fits this Mac's memory, the
     /// selected default (`chatChoices`) first and then the rest in family order (the user's call, 2026-11-16).
     static func recommended(memoryGB: Int = memoryGB) -> [OfferedModel] {
-        let tested = [qwen3_8_27B_4bit, qwen3_8_27B_8bit, bonsai] + gemma4 + [nemotron, inkling2Mini, qwen4]
+        let tested = [qwen3_8_27B_4bit, qwen3_8_27B_8bit, bonsai] + gemma4 + [nemotron, inkling2Mini, qwen4, lfm3, lfm25_24B]
         let fitting = tested.filter { (minimumMemoryGB[$0.repo] ?? .max) <= max(memoryGB, 16) }
         let first = chatChoices(memoryGB: memoryGB)
         return first + fitting.filter { model in !first.contains { $0.repo == model.repo } }
