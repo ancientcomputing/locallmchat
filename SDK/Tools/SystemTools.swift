@@ -6,7 +6,7 @@ import LocalLMLabSDKCore
 /// permissions carry over. Calendar, Reminders and Contacts cover most of what Apple's frameworks offer, in option
 /// groups sent to the model only when the conversation needs them.
 ///
-/// Use one copy of a plug-in: these, or Core's deprecated 3.0 ones, not both.
+/// Use one copy of a plug-in: these, or Core's 3.0 ones, not both.
 public enum SystemTools {
     /// Calendar. `calendarNames`: the user's calendars, which pick the calendar group ("Family calendar"); by default
     /// read from Calendar when access is already granted (never asks).
