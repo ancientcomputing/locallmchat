@@ -95,7 +95,8 @@ open --env LOCALLMCHAT_MODEL_CACHE="$HOME/.cache/huggingface/hub" "dist/LocalLM 
 
 The development hooks (`LOCALLMCHAT_MODEL_CACHE`, `LOCALLMCHAT_DATA_DIR`) are compiled only into debug builds, and
 the build script refuses a release binary that still contains them. Quit the app before rebuilding: the script
-replaces `dist/LocalLM Chat.app`. `CLEAN=1` builds from scratch.
+replaces `dist/LocalLM Chat.app`. Every build starts from scratch, downloading the SDK's binaries again, so an SDK
+release re-published under the same version is picked up rather than refused.
 
 ### A signed, notarized DMG
 

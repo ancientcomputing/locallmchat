@@ -26,7 +26,7 @@ set -euo pipefail
 #   LocalLM-Chat-<VERSION>-arm64.dmg      signed, notarized and stapled
 #   LocalLM-Chat-<VERSION>-arm64.dmg.sha256
 #
-# It builds from scratch with packaging/build-and-sign.sh (CLEAN=1 CONFIG=release SANDBOX=0 HARDENED=1), which
+# It builds from scratch with packaging/build-and-sign.sh (CONFIG=release SANDBOX=0 HARDENED=1), which
 # also compiles the app icon and refuses a release binary that still contains development hooks. The Mac App
 # Store build is separate (sandboxed). Quit LocalLM Chat first: the build replaces dist/LocalLM Chat.app.
 
@@ -110,7 +110,7 @@ rm -rf "$BUILD_DIR" "$DMG_PATH" "$DMG_PATH.sha256"
 mkdir -p "$BUILD_DIR" "$DIST_DIR"
 
 step "Building and signing $APP_NAME $VERSION (Developer ID, hardened runtime, no App Sandbox)"
-CLEAN=1 CONFIG=release SANDBOX=0 HARDENED=1 VERSION="$VERSION" APP_IDENTITY="$APP_IDENTITY" \
+CONFIG=release SANDBOX=0 HARDENED=1 VERSION="$VERSION" APP_IDENTITY="$APP_IDENTITY" \
   "$REPO_ROOT/packaging/build-and-sign.sh"
 
 step "Checking the app"

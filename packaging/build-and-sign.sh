@@ -20,8 +20,6 @@ set -euo pipefail
 #   HARDENED      0 (default) | 1 — the hardened runtime and secure timestamps on every signature, as
 #                 notarization needs; with SANDBOX=0 it signs with the DMG entitlements
 #                 (packaging/make-dmg.sh sets both)
-#   CLEAN         0 (default) | 1 — build from scratch (the cache is also cleared on its own when the
-#                 Metal Toolchain has moved since the last build)
 #   VERSION       the version to stamp into the built app's Info.plist (CFBundleShortVersionString and
 #                 CFBundleVersion); default: packaging/Info.plist's (scripts/release-macos.sh sets it)
 
@@ -44,26 +42,6 @@ if ! METAL="$(xcrun -f metal 2>/dev/null)" || [[ ! -x "$METAL" ]]; then
   echo "  xcodebuild -downloadComponent MetalToolchain" >&2
   exit 1
 fi
-# The toolchain is mounted at a path that changes after a restart or an Xcode update, and the
-# incremental build cache records the old one ("unable to spawn process …/metal"). Drop the cached
-# build products when a recorded toolchain path is gone (package checkouts are kept). CLEAN=1
-# always builds from scratch, as release-macos.sh in locallmlab does.
-CACHE_OUT="$BUILD_DIR/swift/out"
-if [[ "${CLEAN:-0}" == "1" ]]; then
-  echo "CLEAN=1: building from scratch"
-  rm -rf "$CACHE_OUT"
-elif [[ -d "$CACHE_OUT" ]]; then
-  while IFS= read -r toolchain; do
-    if [[ ! -d "$toolchain" ]]; then
-      echo "The Metal Toolchain moved since the last build ($toolchain is gone): clearing the build cache"
-      rm -rf "$CACHE_OUT"
-      break
-    fi
-  done < <(find "$CACHE_OUT" -path '*XCBuildData*' -name manifest.json -exec grep -ohE '/[^":]*/Metal\.xctoolchain' {} + 2>/dev/null | sort -u)
-fi
-
-rm -rf "$APP_DIR"
-mkdir -p "$BUILD_DIR" "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 
 SWIFT_CONFIG="$CONFIG"
 EXTRA_FLAGS=()
@@ -74,8 +52,21 @@ if [[ "$CONFIG" == "bench" ]]; then
   EXTRA_FLAGS=(-Xswiftc -DDEBUG -Xswiftc -DSCRIPT_MODE)
   BUILD_DIR="$BUILD_DIR/bench"
 fi
-swift build --package-path "$APP_ROOT" -c "$SWIFT_CONFIG" --arch arm64 --build-path "$BUILD_DIR/swift" ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}
-BIN_DIR="$(swift build --package-path "$APP_ROOT" -c "$SWIFT_CONFIG" --arch arm64 --build-path "$BUILD_DIR/swift" ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"} --show-bin-path)"
+
+# Every build starts from scratch: the build folder is deleted, and nothing comes from SwiftPM's shared cache
+# (--disable-dependency-cache). An SDK release re-published under the same version has new checksums, and a
+# build folder or shared cache that kept the old zip refuses it ("artifact of binary target … has changed
+# checksum"); a cleared build folder alone isn't enough when the shared cache still has the old zip. The build
+# cache also records the Metal Toolchain's path, which changes after a restart or an Xcode update.
+rm -rf "$BUILD_DIR/swift"
+SWIFT_FLAGS=(--package-path "$APP_ROOT" -c "$SWIFT_CONFIG" --arch arm64 --build-path "$BUILD_DIR/swift"
+             --disable-dependency-cache)
+
+rm -rf "$APP_DIR"
+mkdir -p "$BUILD_DIR" "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
+
+swift build "${SWIFT_FLAGS[@]}" ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}
+BIN_DIR="$(swift build "${SWIFT_FLAGS[@]}" ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"} --show-bin-path)"
 
 # A release build is what ships (DMG, Mac App Store): it must not contain script mode or the other
 # development hooks, which are compiled only into debug builds (#if DEBUG). Refuse one that does.
