@@ -38,7 +38,7 @@ let package = Package(
         .binaryTarget(
             name: "LocalLMLabSDKCore",
             url: "\(releaseURL)/LocalLMLabSDKCore-\(sdkVersion).xcframework.zip",
-            checksum: "084b86c718354c3f02fb84c92597c3b30b99ff8be4b22e507960bd1e776842bb"
+            checksum: "30cc9f3c9357e65db7448cc11df15c24626c6434ee04ef520ab3a77c4e73df78"
         ),
         .binaryTarget(
             name: "LocalLMLabSDKInference",
