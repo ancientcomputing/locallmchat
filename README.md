@@ -34,7 +34,7 @@ Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini, Liquid's LFM3 and LFM2.5 and, o
   show in the chat. Web search works through a hosted search MCP server you add.
 - **Speed:** a prompt cache (follow-ups don't re-read the chat); replies that repeat pasted text, such as proofreading
   or editing, written several words at a time (Qwen3.8, and Gemma 4 E4B, 26B and 31B); an optional speed helper for
-  Qwen3.8, Qwen4, Gemma 4 and Ternary Bonsai 2.5 (Settings › Models); and a live speed panel (View › Speed).
+  Qwen3.8, Qwen4, Gemma 4 and Ternary Bonsai 2.5 (Settings › Models); and a live Speedometer (View › Speedometer).
 - **Quick resume** (Settings › Privacy, off by default): an encrypted on-disk copy of the prompt cache, so a chat
   reopened after a relaunch doesn't re-read everything.
 

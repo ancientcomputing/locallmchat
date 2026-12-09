@@ -3,7 +3,7 @@ import LocalLMLabSDKCore
 import LocalLMLabSDKInference
 import SwiftUI
 
-/// View › Speed: a small floating window with the chat model's speed while it replies, and its last
+/// View › Speedometer: a small floating window with the chat model's speed while it replies, and its last
 /// call's numbers after. The SDK meters calls only while this is open (`MLXSpeedMeter.isLive`).
 struct SpeedPanel: View {
     @ObservedObject var chat: ChatModel
@@ -26,12 +26,12 @@ struct SpeedPanel: View {
     }
 }
 
-/// View › Speed, ⌥⌘S.
+/// View › Speedometer, ⌥⌘S.
 struct SpeedPanelCommand: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("Speed") { openWindow(id: SpeedPanel.windowID) }
+        Button("Speedometer") { openWindow(id: SpeedPanel.windowID) }
             .keyboardShortcut("s", modifiers: [.command, .option])
     }
 }
