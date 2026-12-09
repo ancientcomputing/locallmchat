@@ -208,7 +208,7 @@ final class ChatModel: ObservableObject {
         }
     }
 
-    /// First launch: the chosen chat model and the decider are downloaded; use that chat model.
+    /// First launch: the chosen chat model is downloaded (and the decider, when it picks tools); use that chat model.
     func useDownloadedModel(_ model: ModelID) {
         UserDefaults.standard.set(model.description, forKey: AppSettings.modelKey)
         settingsChanged()

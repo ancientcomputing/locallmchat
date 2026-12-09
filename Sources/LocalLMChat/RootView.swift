@@ -114,8 +114,10 @@ struct RootView: View {
 }
 
 /// First launch, in two steps:
-/// 1. The tool picker (the decider) is part of the product: the user is told what it is and what it
-///    costs, and one OK downloads it.
+/// 1. The tool picker (the decider), only when it would pick: Apple's on-device model picks tools by default
+///    (2026-12-09), so the decider is downloaded here only when Apple Intelligence isn't available or another picker
+///    was chosen. The user is told what it is and what it costs, and one OK downloads it. Otherwise this step is
+///    left out, and Settings › Picking tools still offers the decider's download.
 /// 2. The chat models offered on this Mac, by its memory (OfferedModels.chatChoices): Qwen3.8, Gemma 4,
 ///    Nemotron and Inkling 2 Mini, one size each, with the first selected; OK downloads it, or the user picks another. (Apple's on-device model isn't offered as a chat model.)
 /// Each download is checked and pinned to a reviewed version. The app moves on once both are done, so
@@ -131,19 +133,25 @@ private struct OnboardingView: View {
 
     private let recommended = OfferedModels.chat()
     private var chatModel: OfferedModel { OfferedModels.all.first { $0.repo == choice } ?? recommended }
-    private var deciderReady: Bool { chat.deciderDownloaded || decider?.isFinished == true }
-    private var deciderAcknowledged: Bool { chat.deciderDownloaded || decider != nil }
+    /// Whether the decider would pick tools: when Apple's on-device model is the picker and can run, it's left out.
+    private var needsDecider: Bool { AppSettings.toolPicker != .apple || !chat.applePickerAvailable }
+    private var deciderReady: Bool { !needsDecider || chat.deciderDownloaded || decider?.isFinished == true }
+    private var deciderAcknowledged: Bool { !needsDecider || chat.deciderDownloaded || decider != nil }
     private var downloading: Bool { decider?.isRunning == true || chatDownload?.isRunning == true }
 
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: "bubble.left.and.text.bubble.right").font(.system(size: 40)).foregroundStyle(.tint)
             Text("Welcome to LocalLM Chat").font(.title.weight(.semibold))
-            Text("The assistant runs on this Mac, with two models downloaded once, each checked and pinned to a reviewed version.")
+            Text(needsDecider
+                 ? "The assistant runs on this Mac, with two models downloaded once, each checked and pinned to a reviewed version."
+                 : "The assistant runs on this Mac. Apple's on-device model picks the tools for each message, and the chat model is downloaded once, checked and pinned to a reviewed version.")
                 .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460)
-            step(1, "Tool picker", systemImage: "checklist") { toolPicker }
+            if needsDecider {
+                step(1, "Tool picker", systemImage: "checklist") { toolPicker }
+            }
             if deciderAcknowledged {
-                step(2, "Chat model", systemImage: "bubble.left.and.text.bubble.right") { chatModelStep }
+                step(needsDecider ? 2 : 1, "Chat model", systemImage: "bubble.left.and.text.bubble.right") { chatModelStep }
             }
             if let pending, !deciderReady {
                 Label("Finishing the tool picker, then \(chatModel.name) is ready.",
@@ -156,7 +164,7 @@ private struct OnboardingView: View {
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // LocalLM Chat can't work without both models, so cancelling quits the app.
+        // LocalLM Chat can't work without its models, so cancelling quits the app.
         .confirmationDialog(downloading ? "Cancel the download?" : "Quit LocalLM Chat?", isPresented: $confirmCancel) {
             Button(downloading ? "Cancel Download and Quit" : "Quit", role: .destructive) {
                 decider?.cancel()
@@ -169,7 +177,8 @@ private struct OnboardingView: View {
             }
             Button(downloading ? "Keep Downloading" : "Continue Setup", role: .cancel) {}
         } message: {
-            Text("LocalLM Chat needs both models to work, so it quits. Open it again to start over.")
+            Text(needsDecider ? "LocalLM Chat needs both models to work, so it quits. Open it again to start over."
+                              : "LocalLM Chat needs a chat model to work, so it quits. Open it again to start over.")
         }
         .onChange(of: deciderReady) { _, _ in finishIfReady() }
         .onChange(of: chatDownload?.isFinished ?? false) { _, done in

@@ -39,8 +39,9 @@ Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini, Liquid's LFM3 and LFM2.5 and, o
 
 ## Models
 
-The first launch downloads two models, each pinned to a reviewed revision: the tool picker (Qwen3 4B, about
-2.3 GB), then the chat model. Up to four are offered, one size each for the Mac's memory, the first selected:
+The first launch downloads the chat model, pinned to a reviewed revision; Apple's on-device model picks the tools.
+When Apple Intelligence isn't available, the tool picker (Qwen3 4B, about 2.3 GB) is downloaded first. Up to four chat
+models are offered, one size each for the Mac's memory, the first selected:
 
 | Memory | Selected | Also offered |
 |---|---|---|
