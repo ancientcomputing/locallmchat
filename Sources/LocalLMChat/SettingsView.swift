@@ -429,7 +429,7 @@ private struct PrivacySettings: View {
     var body: some View {
         Form {
             Section("Quick resume") {
-                Toggle("Quick resume: pick up chats instantly after reopening the app (stored encrypted on this Mac)", isOn: $diskCache)
+                Toggle("Quick resume: chats you reopen after a relaunch start sooner (stored encrypted on this Mac)", isOn: $diskCache)
                 Text("The model doesn't have to re-read a long chat when you come back to it. What's stored is encrypted with a key in your Keychain. Takes effect the next time the app opens.")
                     .font(.caption).foregroundStyle(.secondary)
                 Picker("Use up to", selection: $budgetGB) {

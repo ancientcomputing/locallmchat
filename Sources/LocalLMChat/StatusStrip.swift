@@ -3,11 +3,17 @@ import LocalLMLabSDKInference
 import SwiftUI
 
 // The status lights under the message box, for everyone (it's part of the fun: the model runs
-// green on your Mac): memory, how much of the chat the last reply could reuse, and Quick resume
-// (the prompt cache's disk tier) when it's on. Each light opens a popover that says what it means in plain words, then the
-// numbers. The SDK reports facts (`MLXModelProvider.memoryStatus()`, `promptCacheStats`); what
-// counts as green, amber or grey, and the wording, are decided here. Developer mode adds token
-// counts.
+// green on your Mac): memory, and how much of the chat the last reply could reuse. Each light opens a popover that
+// says what it means in plain words, then the numbers. The SDK reports facts (`MLXModelProvider.memoryStatus()`,
+// `promptCacheStats`); what counts as green, amber or grey, and the wording, are decided here. Developer mode adds
+// token counts.
+//
+// Wording (2026-12-09): amber only when something is actually held back (memory pressure), never for a normal state
+// such as a new chat or a partly reused one; grey isn't "off". The reused chat is "already read", never "remembered":
+// "remember" reads as the assistant keeping facts about the user, and Settings' "Remember conversations" is the chat
+// history. Quick resume (the prompt cache's disk tier) has no light of its own: it was green whenever the setting
+// was on, which says nothing about this chat; the Faster replies popover says when it's on and when a reply was
+// picked up from it.
 
 /// Polls the SDK's memory and prompt-cache facts while the strip is on screen, and measures the
 /// prompt reuse of each reply from the cache's counters before and after it.
@@ -15,8 +21,9 @@ import SwiftUI
 final class StatusMonitor: ObservableObject {
     @Published private(set) var memory: MLXMemoryStatus?
     @Published private(set) var cache = MLXModelProvider.promptCacheStats
-    /// The last reply's prompt tokens: restored from the cache, and computed (prefilled).
-    @Published private(set) var lastReply: (restored: Int, computed: Int)?
+    /// The last reply's prompt tokens: restored from the cache, and computed (prefilled); and whether the cache read
+    /// part of it back from Quick resume's copy on disk.
+    @Published private(set) var lastReply: (restored: Int, computed: Int, fromDisk: Bool)?
     private var beforeReply: MLXPromptCacheStats?
 
     func poll() async {
@@ -36,7 +43,8 @@ final class StatusMonitor: ObservableObject {
     func replyEnded() {
         guard let before = beforeReply else { return }
         let after = MLXModelProvider.promptCacheStats
-        lastReply = (after.restoredTokens - before.restoredTokens, after.processedTokens - before.processedTokens)
+        lastReply = (after.restoredTokens - before.restoredTokens, after.processedTokens - before.processedTokens,
+                     after.diskLoads > before.diskLoads)
         cache = after
         beforeReply = nil
     }
@@ -58,10 +66,6 @@ struct StatusStrip: View {
                 StatusLight(title: "Faster replies", state: reuse) {
                     ReuseDetail(state: reuse, lastReply: monitor.lastReply, cache: monitor.cache,
                                 summary: chat.promptCacheSummary, developer: developer)
-                }
-                if monitor.cache.diskBudgetBytes > 0 {
-                    let disk = diskState
-                    StatusLight(title: "Quick resume", state: disk) { DiskDetail(state: disk, cache: monitor.cache, developer: developer) }
                 }
             }
         }
@@ -86,23 +90,19 @@ struct StatusStrip: View {
         }
     }
 
-    /// Green when the last reply reused at least 80% of the conversation from the cache, amber
-    /// when some of it, grey when none (a new conversation), before any reply, or while paused.
+    /// Green when the last reply reused any of the conversation from the cache (a partly reused one is normal: the
+    /// tools offered changed, or the chat was edited); grey before any reply and when it read the whole chat (a new
+    /// chat, or one the cache no longer held), which isn't a fault; amber only while memory pressure pauses it.
     private var reuseState: StatusState {
-        if monitor.cache.memoryPressure == .critical { return StatusState(.unknown, "Paused while memory is tight") }
+        if monitor.cache.memoryPressure == .critical { return StatusState(.caution, "Paused while your Mac is short on memory") }
         guard let reply = monitor.lastReply, reply.restored + reply.computed > 0 else {
-            return StatusState(.unknown, "Send a message to see this")
+            return StatusState(.unknown, "Gets faster as you chat")
         }
-        let fraction = Double(reply.restored) / Double(reply.restored + reply.computed)
-        if fraction >= 0.8 { return StatusState(.good, "Remembering this chat: replies start faster") }
-        if fraction > 0 { return StatusState(.caution, "Remembered part of this chat") }
-        return StatusState(.unknown, "A new chat: nothing to remember yet")
-    }
-
-    /// Green normally; amber while critical memory pressure pauses it.
-    private var diskState: StatusState {
-        monitor.cache.memoryPressure == .critical ? StatusState(.caution, "Paused while your Mac is short on memory.")
-            : StatusState(.good, "On: your chats pick up instantly, even after you reopen the app.")
+        if reply.restored > 0 {
+            return StatusState(.good, reply.fromDisk ? "Picked up from the saved copy: this reply started sooner"
+                                                     : "Already read this chat: replies start sooner")
+        }
+        return StatusState(.unknown, "Read the whole chat this time; the next reply starts sooner")
     }
 }
 
@@ -179,7 +179,7 @@ private struct MemoryDetail: View {
             Text("Using \(gigabytes(memory.activeBytes + memory.bufferCacheBytes)) of the \(gigabytes(memory.gpuLimitBytes)) of memory this Mac lets the model use (\(Int(memory.usedFraction * 100))%)")
                 .fixedSize(horizontal: false, vertical: true)
             Text("Most memory during the last reply: \(gigabytes(memory.peakBytes))").foregroundStyle(.secondary)
-            Text("Remembered chats in memory: \(gigabytes(memory.promptCacheBytes)) of \(gigabytes(memory.promptCacheBudgetBytes))").foregroundStyle(.secondary)
+            Text("Chats already read, kept in memory: \(gigabytes(memory.promptCacheBytes)) of \(gigabytes(memory.promptCacheBudgetBytes))").foregroundStyle(.secondary)
             if !memory.loadedModels.isEmpty {
                 Text("Loaded: \(memory.loadedModels.map { $0.split(separator: "/").last.map(String.init) ?? $0 }.joined(separator: ", "))")
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -189,9 +189,9 @@ private struct MemoryDetail: View {
 
     private func explanation(_ pressure: MLXMemoryPressure) -> String {
         switch pressure {
-        case .normal: "The model and the chats it remembers fit comfortably in memory."
+        case .normal: "The model and the chats it has already read fit comfortably in memory."
         case .warning: "Other apps need memory too, so the app has let go of the chats it kept in memory. Replies still work; the next one may take a little longer to start."
-        case .critical: "Your Mac is short of memory. Remembering chats is paused until it eases; closing other apps helps."
+        case .critical: "Your Mac is short of memory. Keeping chats already read is paused until it eases; closing other apps helps."
         @unknown default: "macOS memory pressure: \(pressure.rawValue)."
         }
     }
@@ -199,7 +199,7 @@ private struct MemoryDetail: View {
 
 private struct ReuseDetail: View {
     let state: StatusState
-    let lastReply: (restored: Int, computed: Int)?
+    let lastReply: (restored: Int, computed: Int, fromDisk: Bool)?
     let cache: MLXPromptCacheStats
     let summary: String
     let developer: Bool
@@ -222,20 +222,18 @@ private struct ReuseDetail: View {
             Text("\(cache.evictions) saved prompts dropped to stay within the budget").foregroundStyle(.secondary)
         }
         Text(summary).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-private struct DiskDetail: View {
-    let state: StatusState
-    let cache: MLXPromptCacheStats
-    let developer: Bool
-
-    var body: some View {
-        Divider()
-        Text("Using \(String(format: "%.1f", Double(cache.diskBytes) / 1e9)) of \(Double(cache.diskBudgetBytes / 100_000_000) / 10, format: .number) GB of disk space on this Mac, encrypted. Clear it in Settings › Privacy.")
-            .fixedSize(horizontal: false, vertical: true)
-        if developer {
-            Text("\(cache.diskEntries) saved · since launch \(cache.diskLoads) read back, \(cache.diskWrites) written").foregroundStyle(.secondary)
+        if cache.diskBudgetBytes > 0 {
+            Divider()
+            Text("Quick resume is on: an encrypted copy is saved on this Mac, so a chat you reopen after a relaunch starts sooner.")
+                .fixedSize(horizontal: false, vertical: true)
+            if let reply = lastReply, reply.fromDisk {
+                Text("The last reply was picked up from that copy.").foregroundStyle(.secondary)
+            }
+            Text("Using \(String(format: "%.1f", Double(cache.diskBytes) / 1e9)) of \(Double(cache.diskBudgetBytes / 100_000_000) / 10, format: .number) GB of disk space. Clear it in Settings › Privacy.")
+                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if developer {
+                Text("\(cache.diskEntries) saved · since launch \(cache.diskLoads) read back, \(cache.diskWrites) written").foregroundStyle(.secondary)
+            }
         }
     }
 }
