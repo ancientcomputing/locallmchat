@@ -5,7 +5,7 @@
   --bg-card: #ffffff;
   --text: #1a1a1e;
   --text-muted: #666670;
-  --accent: #2f6fed;
+  --accent: #6c4cf0;  /* the app icon's violet */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -15,6 +15,7 @@
     --bg-card: #1e1e22;
     --text: #eaeaef;
     --text-muted: #a0a0aa;
+    --accent: #a594ff;  /* a lighter violet, readable on the dark card */
   }
 }
 
