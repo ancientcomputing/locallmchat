@@ -471,10 +471,19 @@
       <h3 id="web-search">Adding web search (Tavily or Exa)</h3>
       <p>
         The assistant can search the web once you add a search service's MCP server. Tavily and Exa both have one,
-        and both have free plans to start with. The simplest way is to sign in with an account; if you'd rather
-        use an API key, here's how.
+        and both have free plans to start with.
       </p>
-      <p><strong>Exa</strong> takes its API key in an <code>x-api-key</code> header:</p>
+      <p><strong>Tavily</strong>, by signing in:</p>
+      <ol class="steps">
+        <li>Choose <strong>Chat › Add Tool Source…</strong> (<span class="kbd">⇧⌘K</span>), or open
+          <strong>Tool Sources › MCP Servers</strong>.</li>
+        <li>Server URL: <code>https://mcp.tavily.com/mcp/</code>. Display name: <code>Tavily</code>.</li>
+        <li>Auth type: <strong>None</strong>. Click <strong>Add</strong>.</li>
+        <li>Your browser opens: sign in to Tavily, or create a free account, and allow access. Back in LocalLM
+          Chat, the server is added.</li>
+        <li>Ask something that needs the web: "What's the latest on the Artemis mission? Search the web."</li>
+      </ol>
+      <p><strong>Exa</strong>, with an API key in an <code>x-api-key</code> header:</p>
       <ol class="steps">
         <li>Get an API key from your Exa dashboard (<a href="https://dashboard.exa.ai/api-keys">dashboard.exa.ai/api-keys</a>).</li>
         <li>Choose <strong>Chat › Add Tool Source…</strong> (<span class="kbd">⇧⌘K</span>), or open
@@ -482,18 +491,11 @@
         <li>Server URL: <code>https://mcp.exa.ai/mcp</code>. Display name: <code>Exa</code>.</li>
         <li>Auth type: <strong>None</strong>.</li>
         <li>Under <strong>Headers</strong>, name <code>x-api-key</code>, value: your key.</li>
-        <li>Click <strong>Add</strong>. Then ask something that needs the web: "What's the latest on the Artemis
-          mission? Search the web."</li>
-      </ol>
-      <p><strong>Tavily</strong> takes its API key in the <code>Authorization</code> header:</p>
-      <ol class="steps">
-        <li>Get an API key from <a href="https://app.tavily.com">app.tavily.com</a> (it starts with
-          <code>tvly-</code>).</li>
-        <li>Add a tool source with the server URL <code>https://mcp.tavily.com/mcp/</code> and the display name
-          <code>Tavily</code>.</li>
-        <li>Auth type: <strong>Personal Access Token</strong>, and paste your key.</li>
         <li>Click <strong>Add</strong>.</li>
       </ol>
+      <p>
+        The same header steps work for any service whose instructions say to send an API key in a header.
+      </p>
       <p>
         Header values and tokens are kept in your Keychain. They're never shown again, never written to logs, and
         if a server repeats your key back, it's removed before the assistant sees it. To change a key later, open the
@@ -530,9 +532,10 @@
           <strong>Headers in detail.</strong> A server can have up to 16 custom headers. Headers the connection sets
           itself (<code>Content-Type</code>, <code>Accept</code>, <code>Host</code>, any <code>Mcp-…</code>) can't be
           replaced. An <code>Authorization</code> header works only with Auth type None, and turns browser sign-in
-          off for that server: a rejected key then shows as an error rather than opening a sign-in. Both Tavily and
-          Exa also offer sign-in with your account (Auth type None, no headers), and Tavily accepts the key in the URL
-          (<code>?tavilyApiKey=…</code>); a header keeps it out of the address, which is shown in Settings.
+          off for that server: a rejected key then shows as an error rather than opening a sign-in. Exa also
+          offers sign-in with your account (Auth type None, no headers). Tavily also takes an API key, in the
+          <code>Authorization</code> header or in the URL (<code>?tavilyApiKey=…</code>); a header keeps it out of
+          the address, which is shown in Settings.
         </p>
         <p>
           <strong>Change policy</strong> (Settings › Tool Sources › MCP Servers, separately for trusted and
