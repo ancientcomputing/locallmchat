@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LocalLM Chat - A chat assistant that runs on your Mac</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="application-name" content="LocalLM Chat">
+  <meta name="theme-color" content="#f6f8fb">
+  <link rel="canonical" href="https://thisbrain.ai/locallmchat/">
+  <meta name="description" content="LocalLM Chat is a free, open-source chat assistant that runs AI models on your own Mac. It reads your files and web pages and, when you allow it, uses your calendar, reminders and contacts.">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .hero { text-align: center; }
+    .hero img { margin: 8px auto 4px; display: block; }
+    .hero .lead { font-size: 17px; max-width: 560px; margin: 12px auto; }
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 20px 0 6px; }
+    .button {
+      display: inline-block;
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .button.primary { background: var(--accent); color: #ffffff; }
+    .fine { font-size: 13px; color: var(--text-muted); }
+    h2 {
+      scroll-margin-top: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 16px 0; }
+    .feature {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+    .feature h3 { font-size: 15px; margin: 0 0 4px; }
+    .feature p { margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="" class="brand-icon" width="24" height="24" />LocalLM Chat</a>
+    <nav aria-label="Primary navigation">
+      <a href="guide.html">User Guide</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#support">Support</a>
+      <a href="https://github.com/ancientcomputing/locallmchat/releases">Download</a>
+      <a href="https://github.com/ancientcomputing/locallmchat">Source</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <article class="card">
+      <section class="hero">
+        <img src="favicon.svg" alt="LocalLM Chat app icon" width="96" height="96">
+        <h1>LocalLM Chat</h1>
+        <p class="lead">
+          A chat assistant that runs on your Mac. The AI model is downloaded once and then works on your Mac
+          itself, so your conversations aren't sent to an AI company.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/ancientcomputing/locallmchat/releases">Download for Mac</a>
+          <a class="button" href="guide.html">Read the User Guide</a>
+          <a class="button" href="https://github.com/ancientcomputing/locallmchat">View on GitHub</a>
+        </div>
+        <p class="fine">Free and open source. No account, no subscription. A Mac with Apple silicon and macOS 27.</p>
+      </section>
+
+      <h2 id="what">What it does</h2>
+      <div class="features">
+        <div class="feature">
+          <h3>Chat with a model on your Mac</h3>
+          <p>Qwen, Gemma, Nemotron, Inkling, LFM and more, chosen to fit your Mac's memory, each tested with the app.</p>
+        </div>
+        <div class="feature">
+          <h3>Your documents and pictures</h3>
+          <p>Ask about a PDF, a Word file, a spreadsheet (CSV), notes, code or a screenshot. Or let it work in a folder you choose.</p>
+        </div>
+        <div class="feature">
+          <h3>Your calendar, reminders and contacts</h3>
+          <p>"What's on tomorrow?" "Remind me to call Sam at 5." Only when you allow it, and it asks before it changes anything.</p>
+        </div>
+        <div class="feature">
+          <h3>Web pages and web search</h3>
+          <p>Paste a link to ask about a page. Add a search service such as Exa or Tavily and it can search the web.</p>
+        </div>
+        <div class="feature">
+          <h3>Your own tools</h3>
+          <p>Connect MCP servers, the open standard for giving assistants tools. Each one asks before its tools run unless you trust it.</p>
+        </div>
+        <div class="feature">
+          <h3>Quick, and it shows you</h3>
+          <p>Follow-ups don't re-read the whole chat. Status lights and a Speedometer show how the model is doing.</p>
+        </div>
+      </div>
+      <p>
+        See the <a href="guide.html">User Guide</a> for everything it can do, step by step.
+      </p>
+
+      <h2 id="built-on">Built on the LocalLM SDK</h2>
+      <p>
+        LocalLM Chat is built on the <a href="https://thisbrain.ai/locallm/">LocalLM SDK</a>, for Mac apps that run AI
+        models on the Mac and give them tools safely. The app is open source
+        (<a href="https://github.com/ancientcomputing/locallmchat">github.com/ancientcomputing/locallmchat</a>, Apache
+        License 2.0), and a reference for how an app uses the SDK: tool picking, approvals, MCP servers and the audit
+        trail. The SDK release it builds on is
+        <a href="https://github.com/ancientcomputing/locallm/tree/3.1.0-RC">3.1.0-RC</a>.
+      </p>
+
+      <h2 id="privacy">Privacy</h2>
+      <ul>
+        <li><strong>Your chats stay on your Mac.</strong> The model that writes the answers runs on your Mac, and your
+          conversations, files and settings are stored there.</li>
+        <li><strong>No account, no analytics, no tracking.</strong> The app doesn't collect usage data or send crash
+          reports.</li>
+        <li><strong>It goes online only for what you ask of it:</strong> downloading models (from Hugging Face), reading
+          a web page you link, the weather, and tool sources you add. A tool source such as a search service gets what
+          the assistant sends it, under that service's own terms.</li>
+        <li><strong>You decide what it can use.</strong> Your calendar, reminders, contacts and location are read only
+          after macOS asks you, and only when a message needs them. It asks before changing anything.</li>
+        <li><strong>Sign-ins and keys stay in your Keychain.</strong> An API key you paste into a message is taken out
+          before the model sees it.</li>
+        <li><strong>Everything can be deleted.</strong> Delete a chat and its files go with it. Settings › Privacy ›
+          Clear All deletes every chat, the saved model state and your tool sources with their sign-ins.</li>
+      </ul>
+      <p>
+        More in the guide: <a href="guide.html#privacy">Privacy and your data</a>.
+      </p>
+
+      <h2 id="support">Support</h2>
+      <ul>
+        <li><strong>How do I…?</strong> The <a href="guide.html">User Guide</a> covers every part of the app, and its
+          <a href="guide.html#troubleshooting">Troubleshooting</a> section the common problems. In the app: Help ›
+          LocalLM Chat Help (⌘?).</li>
+        <li><strong>Found a bug, or have an idea?</strong> Open an issue on
+          <a href="https://github.com/ancientcomputing/locallmchat/issues">GitHub</a>. Say which Mac and how much memory
+          it has, the model you used, and what you expected. For a model that misbehaves, <em>Chat › Test Selected
+          Model…</em> makes a report you can attach.</li>
+        <li><strong>Talk to other users</strong> on the <a href="https://discord.gg/dydVBTe9Jq">LocalLM Discord</a>.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 ThisBrainAI LLC. LocalLM Chat is open source under the Apache License 2.0.</p>
+    <p><a href="https://thisbrain.ai/">ThisBrain</a> · <a href="https://thisbrain.ai/locallm/">LocalLM SDK</a> · <a href="https://github.com/ancientcomputing/locallmchat">Source</a> · <a href="guide.html">User Guide</a></p>
+  </footer>
+</body>
+</html>
