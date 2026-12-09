@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Render LocalLM Chat's app icon PNGs from Resources/app-icon.svg.
 
-The same blue tile and SF Pro Bold "L" as LocalLM Lab (locallmlab/static/favicon.svg), with the L in the front one of
-two white speech bubbles (like the bubble.left.and.text.bubble.right symbol). Writes the macOS sizes into Resources/Assets.xcassets/AppIcon.appiconset;
+A violet tile with two speech bubbles (like the bubble.left.and.text.bubble.right symbol): a teal one behind and a
+white one in front holding an SF Pro Bold "L" (violet and teal since 2026-12-09; it was LocalLM Lab's blue). Writes the macOS sizes into Resources/Assets.xcassets/AppIcon.appiconset;
 build-and-sign.sh compiles that with actool into Assets.car and AppIcon.icns. The PNGs are
 committed, so a build doesn't depend on Quick Look's rendering; run this after changing the SVG.
 """
