@@ -211,11 +211,26 @@
         the sidebar, where you can search them, rename them and delete them.
       </p>
 
-      <h3>Making it yours</h3>
+      <h3 id="custom-instructions">Making it yours: custom instructions</h3>
       <p>
-        In <strong>Settings › General › Custom instructions</strong>, tell the assistant about yourself and how you
-        like answers, for example "I'm a nurse; keep answers short; use metric units". New chats use them; a chat
-        you're already in keeps the instructions it started with, unless you click <strong>Use in This Chat</strong>.
+        <strong>Settings › General › Custom instructions</strong> is where you tell the assistant, once, what you'd
+        otherwise repeat in every chat: who you are, how you like answers, and which tools to reach for. A few
+        examples, one per line or all together:
+      </p>
+      <ul>
+        <li><em>Always answer in French.</em></li>
+        <li><em>I'm a nurse. Keep answers short and use metric units.</em></li>
+        <li><em>Explain things simply; I'm not technical.</em></li>
+        <li><em>When you write code, use Swift and explain each step.</em></li>
+        <li><em>Use Exa search to search the web if needed.</em> (after <a href="#web-search">adding web search</a>)</li>
+      </ul>
+      <p>
+        Naming a tool source, as in the last example, does more than remind the assistant: that source is offered
+        with every message, so it's there whenever a question needs it.
+      </p>
+      <p>
+        New chats use your instructions. A chat you're already in keeps the ones it started with; to switch it over,
+        click <strong>Use in This Chat</strong>.
       </p>
 
       <details class="advanced">
@@ -474,6 +489,18 @@
         The assistant can search the web once you add a search service's MCP server. Tavily and Exa both have one,
         and both have free plans to start with.
       </p>
+      <p><strong>Exa, with no account at all</strong> (the quickest way to try it):</p>
+      <ol class="steps">
+        <li>Choose <strong>Chat › Add Tool Source…</strong> (<span class="kbd">⇧⌘K</span>), or open
+          <strong>Tool Sources › MCP Servers</strong>.</li>
+        <li>Server URL: <code>https://mcp.exa.ai/mcp</code>. Display name: <code>Exa</code>. Auth type:
+          <strong>None</strong>. No headers.</li>
+        <li>Click <strong>Add</strong>.</li>
+      </ol>
+      <p>
+        Without a key, Exa's search and page-reading tools work at a free rate limit. If you search a lot, or want
+        Exa's other tools, add an API key (below).
+      </p>
       <p><strong>Tavily</strong>, by signing in:</p>
       <ol class="steps">
         <li>Choose <strong>Chat › Add Tool Source…</strong> (<span class="kbd">⇧⌘K</span>), or open
@@ -484,7 +511,9 @@
           Chat, the server is added.</li>
         <li>Ask something that needs the web: "What's the latest on the Artemis mission? Search the web."</li>
       </ol>
-      <p><strong>Exa</strong>, with an API key in an <code>x-api-key</code> header:</p>
+      <p><strong>Exa, with an API key</strong> in an <code>x-api-key</code> header, to go past the free rate limit
+        (new accounts get free credits). If you already added Exa without a key, open it in Tool Sources and use
+        <strong>Add Headers…</strong> instead of adding it again.</p>
       <ol class="steps">
         <li>Get an API key from your Exa dashboard (<a href="https://dashboard.exa.ai/api-keys">dashboard.exa.ai/api-keys</a>).</li>
         <li>Choose <strong>Chat › Add Tool Source…</strong> (<span class="kbd">⇧⌘K</span>), or open
@@ -497,6 +526,14 @@
       <p>
         The same header steps work for any service whose instructions say to send an API key in a header.
       </p>
+      <div class="callout">
+        <p>
+          <strong>Tip:</strong> once search is added, put a line in your <a href="#custom-instructions">custom
+          instructions</a> such as <em>Use Exa search to search the web if needed</em> (or Tavily). The search tools
+          are then offered with every message, so a question about recent news or prices is searched rather than
+          answered from what the model already knows, which stops at its training date.
+        </p>
+      </div>
       <p>
         Header values and tokens are kept in your Keychain. They're never shown again, never written to logs, and
         if a server repeats your key back, it's removed before the assistant sees it. To change a key later, open the
@@ -534,7 +571,8 @@
           itself (<code>Content-Type</code>, <code>Accept</code>, <code>Host</code>, any <code>Mcp-…</code>) can't be
           replaced. An <code>Authorization</code> header works only with Auth type None, and turns browser sign-in
           off for that server: a rejected key then shows as an error rather than opening a sign-in. Exa also
-          offers sign-in with your account (Auth type None, no headers). Tavily also takes an API key, in the
+          offers sign-in with your account: add <code>?login</code> to its address
+          (<code>https://mcp.exa.ai/mcp?login</code>); without it, and without a key, you get the keyless tier. Tavily also takes an API key, in the
           <code>Authorization</code> header or in the URL (<code>?tavilyApiKey=…</code>); a header keeps it out of
           the address, which is shown in Settings.
         </p>
