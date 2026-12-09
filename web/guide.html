@@ -296,15 +296,41 @@
 
       <h3>Attaching a file</h3>
       <p>
-        Drag a file into the chat, or use the attach button, then ask about it ("summarize this", "what's the
-        total in this table?"). You can attach PDFs, Markdown and text files, CSV tables, and pictures. On a Mac
-        with an iPhone nearby, <strong>File › Import from iPhone or iPad</strong> takes a photo or scans a document straight
-        into the message.
+        Attach with the paperclip, by dragging files into the window, or by pasting them. Then ask about them:
+        "summarize this report", "what's the total in this table?", "what does this error mean?". You can attach
+        several at once. On a Mac with an iPhone nearby, <strong>File › Import from iPhone or iPad</strong> takes a
+        photo or scans a paper document straight into the message.
+      </p>
+      <table>
+        <tr><th>What you have</th><th>What you can attach</th><th>Good for</th></tr>
+        <tr><td>Documents</td><td>PDF, Word (.docx), RTF</td><td>Summaries, questions about a report, contract or
+          manual, finding a passage</td></tr>
+        <tr><td>Text and notes</td><td>Plain text, Markdown, and any other text file: logs, code, config
+          files</td><td>Explaining code or an error log, proofreading, rewriting</td></tr>
+        <tr><td>Tables and data</td><td>CSV, TSV, JSON</td><td>Totals, averages, finding rows, comparing
+          columns</td></tr>
+        <tr><td>Web pages</td><td>A saved .html file, or just paste the link (below)</td><td>Summaries, questions
+          about an article or docs page</td></tr>
+        <tr><td>Pictures</td><td>Photos and screenshots: PNG, JPEG, HEIC, TIFF and other image types</td><td>Receipts,
+          screenshots of errors, signs and labels, scanned pages</td></tr>
+      </table>
+      <p>
+        <strong>Long pasted text</strong> becomes an attachment of its own ("Pasted text.txt"), so your message stays
+        readable and the assistant can still read all of it.
       </p>
       <p>
-        For pictures, the app reads the text in them (a receipt, a screenshot of an error). With
+        <strong>Not yet:</strong> older Word files (.doc), Excel, PowerPoint, Pages, Numbers and Keynote files, and
+        audio or video. Attaching one shows a note saying so. Save it as a PDF (or a spreadsheet as CSV) and attach
+        that. Pictures inside a Word file are left out. A folder can't be attached; add it as a
+        <a href="#workspaces">workspace</a> instead.
+      </p>
+
+      <h3>Pictures</h3>
+      <p>
+        The app reads the text in a picture: a receipt, a screenshot of an error, a sign. With
         <strong>Use Apple Intelligence to look at photos</strong> on (Settings › Tool Sources › Built-in, under
-        Images), Apple's on-device model also describes what's in a photo.
+        Images), Apple's on-device model also describes what's in it, which helps with photos that have little or
+        no text.
       </p>
 
       <h3>This chat's folder</h3>
@@ -313,7 +339,7 @@
         Open it from the toolbar's Files menu: <strong>Show This Chat's Folder</strong>. It's deleted with the chat.
       </p>
 
-      <h3>Your own folders (workspaces)</h3>
+      <h3 id="workspaces">Your own folders (workspaces)</h3>
       <p>
         To let the assistant work with a folder of yours, such as notes or a project, add it as a workspace: from
         the toolbar's Files menu (<strong>Add a Folder for This Chat…</strong>), in Settings › General › Files, or
@@ -325,13 +351,16 @@
         <li><strong>Read and write:</strong> it changes files without asking; anything it deletes goes to the Trash.</li>
       </ul>
       <p>
-        Private files such as <code>.env</code> files, keys and <code>.git</code> folders are never read.
+        The assistant can list, search and read the files there (the same kinds as attachments, above) and, as you
+        allow, create and change them. Private files such as <code>.env</code> files, keys and <code>.git</code>
+        folders are never read.
       </p>
 
       <h3>Web pages</h3>
       <p>
         Paste a link in your message and ask about it. The page is read and saved in the chat's folder, so
-        follow-up questions can use the rest of it.
+        follow-up questions can use the rest of it. The assistant doesn't search the web on its own; to give it a
+        search engine, see <a href="#web-search">Adding web search</a>.
       </p>
 
       <details class="advanced">
@@ -425,9 +454,54 @@
 
       <h3>MCP servers</h3>
       <p>
-        MCP is a common way for services to offer tools to AI assistants. Many services publish an MCP server; add
-        one with its address, or by pasting the setup text the service gives you. If it needs you to sign in, a
-        card walks you through it. Web search works this way: add a hosted search MCP server.
+        MCP is a common way for services to offer tools to AI assistants. Many services publish an MCP server: a
+        web address such as <code>https://mcp.example.com/mcp</code>. Add one with its address, or paste the setup
+        text (a JSON <code>mcpServers</code> block) the service gives you, and the fields fill in.
+      </p>
+      <p>Services sign you in in one of three ways, and the add form has a place for each:</p>
+      <ul>
+        <li><strong>Sign in with your account</strong> (most services): leave <strong>Auth type</strong> at
+          <strong>None</strong> and click <strong>Add</strong>. Your browser opens to sign in.</li>
+        <li><strong>An access token</strong> the service gives you: choose <strong>Personal Access Token</strong>
+          and paste it. It's sent as <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+        <li><strong>An API key in a header</strong> of the service's own, such as <code>x-api-key</code>: add it
+          under <strong>Headers</strong> (below).</li>
+      </ul>
+
+      <h3 id="web-search">Adding web search (Tavily or Exa)</h3>
+      <p>
+        The assistant can search the web once you add a search service's MCP server. Tavily and Exa both have one,
+        and both have free plans to start with. The simplest way is to sign in with an account; if you'd rather
+        use an API key, here's how.
+      </p>
+      <p><strong>Exa</strong> takes its API key in an <code>x-api-key</code> header:</p>
+      <ol class="steps">
+        <li>Get an API key from your Exa dashboard (<a href="https://dashboard.exa.ai/api-keys">dashboard.exa.ai/api-keys</a>).</li>
+        <li>Choose <strong>Chat › Add Tool Source…</strong> (<span class="kbd">⇧⌘K</span>), or open
+          <strong>Tool Sources › MCP Servers</strong>.</li>
+        <li>Server URL: <code>https://mcp.exa.ai/mcp</code>. Display name: <code>Exa</code>.</li>
+        <li>Auth type: <strong>None</strong>.</li>
+        <li>Under <strong>Headers</strong>, name <code>x-api-key</code>, value: your key.</li>
+        <li>Click <strong>Add</strong>. Then ask something that needs the web: "What's the latest on the Artemis
+          mission? Search the web."</li>
+      </ol>
+      <p><strong>Tavily</strong> takes its API key in the <code>Authorization</code> header:</p>
+      <ol class="steps">
+        <li>Get an API key from <a href="https://app.tavily.com">app.tavily.com</a> (it starts with
+          <code>tvly-</code>).</li>
+        <li>Add a tool source with the server URL <code>https://mcp.tavily.com/mcp/</code> and the display name
+          <code>Tavily</code>.</li>
+        <li>Auth type: <strong>Personal Access Token</strong>, and paste your key.</li>
+        <li>Click <strong>Add</strong>.</li>
+      </ol>
+      <p>
+        Header values and tokens are kept in your Keychain. They're never shown again, never written to logs, and
+        if a server repeats your key back, it's removed before the assistant sees it. To change a key later, open the
+        server in Tool Sources and choose <strong>Edit Headers…</strong>; saving checks the connection and keeps the
+        new value only if the server accepts it.
+      </p>
+      <p>
+        A search sends what the assistant searches for to the service you added, under that service's terms.
       </p>
       <p>
         A server is only contacted when the assistant actually uses one of its tools, and it's disconnected after a
@@ -452,6 +526,14 @@
 
       <details class="advanced">
         <summary>Going further</summary>
+        <p>
+          <strong>Headers in detail.</strong> A server can have up to 16 custom headers. Headers the connection sets
+          itself (<code>Content-Type</code>, <code>Accept</code>, <code>Host</code>, any <code>Mcp-…</code>) can't be
+          replaced. An <code>Authorization</code> header works only with Auth type None, and turns browser sign-in
+          off for that server: a rejected key then shows as an error rather than opening a sign-in. Both Tavily and
+          Exa also offer sign-in with your account (Auth type None, no headers), and Tavily accepts the key in the URL
+          (<code>?tavilyApiKey=…</code>); a header keeps it out of the address, which is shown in Settings.
+        </p>
         <p>
           <strong>Change policy</strong> (Settings › Tool Sources › MCP Servers, separately for trusted and
           untrusted servers): <em>Standard</em> asks about a tool whose description or permissions changed and accepts
