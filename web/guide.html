@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LocalLM Chat - User Guide</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="application-name" content="LocalLM Chat">
+  <meta name="theme-color" content="#f6f8fb">
+  <meta name="description" content="How to use LocalLM Chat, a chat app that runs AI models on your own Mac: chatting, choosing a model, files, your Mac's apps, tool sources, speed and privacy.">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.9em;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+    h2 {
+      scroll-margin-top: 16px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    h3 { font-size: 15px; margin: 20px 0 4px; }
+    .kbd {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      white-space: nowrap;
+    }
+    .callout {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 18px 0;
+      font-size: 14px;
+    }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+    ol.steps li { margin: 6px 0; }
+    .lead { font-size: 16px; }
+    /* "Going further": the part of each section for local AI enthusiasts, closed until opened. */
+    details.advanced {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin: 20px 0 8px;
+      font-size: 14px;
+    }
+    details.advanced > summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    details.advanced > summary::after {
+      content: " · for local AI enthusiasts";
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+    details.advanced[open] > summary { margin-bottom: 8px; }
+    table { border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--bg-page); }
+    .back-to-top {
+      display: block;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin: 16px 0 0;
+    }
+    .back-to-top:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="guide.html"><img src="favicon.svg" alt="" class="brand-icon" width="24" height="24" />LocalLM Chat</a>
+    <nav aria-label="Primary navigation">
+      <a href="guide.html" aria-current="true">User Guide</a>
+      <a href="https://github.com/ancientcomputing/locallmchat/releases">Download</a>
+      <a href="https://github.com/ancientcomputing/locallmchat">Source</a>
+    </nav>
+  </header>
+
+  <nav class="toc toc-sidebar" aria-label="Contents">
+    <p class="toc-title">Contents</p>
+    <ol>
+      <li><a href="#start">Getting started</a></li>
+      <li><a href="#chatting">Chatting</a></li>
+      <li><a href="#models">Choosing a model</a></li>
+      <li><a href="#files">Files and pictures</a></li>
+      <li><a href="#mac-apps">Your calendar, reminders and more</a></li>
+      <li><a href="#tools">How the assistant picks its tools</a></li>
+      <li><a href="#sources">Adding tool sources</a></li>
+      <li><a href="#speed">Speed and the status lights</a></li>
+      <li><a href="#privacy">Privacy and your data</a></li>
+      <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+    </ol>
+  </nav>
+
+  <main id="top">
+    <article class="card">
+      <h1>User Guide</h1>
+      <p class="note">How to use LocalLM Chat, from the first launch on</p>
+
+      <p class="lead">
+        LocalLM Chat is a chat assistant that runs on your Mac. The AI model that writes the answers is downloaded
+        once and then runs on your Mac itself, so your conversations aren't sent to an AI company. It can read the
+        files you give it, look at web pages you link, and, when you allow it, use your calendar, reminders,
+        contacts and location.
+      </p>
+      <p>
+        Each section starts with what most people need. Sections end with a <strong>Going further</strong> box for
+        people who want to know how it works or tune it; you can skip those.
+      </p>
+
+      <details class="toc toc-inline">
+        <summary>Contents</summary>
+        <nav aria-label="Contents"><ol>
+          <li><a href="#start">Getting started</a></li>
+          <li><a href="#chatting">Chatting</a></li>
+          <li><a href="#models">Choosing a model</a></li>
+          <li><a href="#files">Files and pictures</a></li>
+          <li><a href="#mac-apps">Your calendar, reminders and more</a></li>
+          <li><a href="#tools">How the assistant picks its tools</a></li>
+          <li><a href="#sources">Adding tool sources</a></li>
+          <li><a href="#speed">Speed and the status lights</a></li>
+          <li><a href="#privacy">Privacy and your data</a></li>
+          <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+        </ol></nav>
+      </details>
+
+      <!-- ============================================================ -->
+      <h2 id="start">Getting started</h2>
+
+      <h3>What you need</h3>
+      <ul>
+        <li>A Mac with Apple silicon (M1 or later) and macOS 27.</li>
+        <li>At least 16 GB of memory. More memory lets you run larger models, which give better answers.</li>
+        <li>Free disk space for the model: from about 4 GB to 30 GB, depending on the model.</li>
+        <li>Apple Intelligence turned on is recommended (System Settings › Apple Intelligence &amp; Siri). The app
+          uses Apple's on-device model to decide which tools each message needs. Without it, the app downloads a
+          small extra model for that job.</li>
+      </ul>
+
+      <h3>Installing</h3>
+      <ol class="steps">
+        <li>Download <code>LocalLM-Chat-&lt;version&gt;-arm64.dmg</code> from the
+          <a href="https://github.com/ancientcomputing/locallmchat/releases">releases page</a>.</li>
+        <li>Open it and drag <strong>LocalLM Chat</strong> to <strong>Applications</strong>.</li>
+        <li>Open LocalLM Chat from Applications. The app is signed and notarized by Apple, so it opens without
+          warnings.</li>
+      </ol>
+
+      <h3>The first launch</h3>
+      <p>
+        The welcome screen recommends a chat model for your Mac's memory and shows its download size. Click
+        <strong>OK, Download It</strong>, or pick another model from the list first. The download can take a while;
+        you only do it once. When it's done, the chat window opens.
+      </p>
+      <p>
+        If Apple Intelligence isn't available on your Mac, there's an extra first step: a small "tool picker" model
+        (about 2.3 GB) that decides which tools each message needs.
+      </p>
+
+      <details class="advanced">
+        <summary>Going further</summary>
+        <p>
+          Every model the app offers is pinned to a revision that was tested with LocalLM Chat: the app downloads
+          exactly that version and checks it, so an update upstream can't change what runs on your Mac. Models come
+          from Hugging Face and run through MLX, Apple's machine-learning framework for Apple silicon.
+        </p>
+        <p>
+          Cancelling the first download quits the app; open it again to start over.
+        </p>
+      </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="chatting">Chatting</h2>
+
+      <p>
+        Type in the box at the bottom and press Return. The reply appears as it's written. Some models think first:
+        you'll see "Thinking…" before the answer, and a <strong>Reasoning</strong> line you can open to read it.
+      </p>
+
+      <h3>While and after a reply</h3>
+      <ul>
+        <li><strong>Stop</strong> a reply that's going the wrong way: the stop button, or <span class="kbd">⌘.</span></li>
+        <li><strong>Copy</strong> a reply with the button under it.</li>
+        <li><strong>Retry</strong> to get a different answer to the same message: <span class="kbd">⇧⌘R</span>.</li>
+        <li><strong>Edit your last message</strong> and send it again: <span class="kbd">⇧⌘E</span>.</li>
+      </ul>
+
+      <h3>Your chats</h3>
+      <p>
+        <strong>New Chat</strong> (<span class="kbd">⌘N</span>) starts a fresh conversation. Earlier chats are in
+        the sidebar, where you can search them, rename them and delete them.
+      </p>
+
+      <h3>Making it yours</h3>
+      <p>
+        In <strong>Settings › General › Custom instructions</strong>, tell the assistant about yourself and how you
+        like answers, for example "I'm a nurse; keep answers short; use metric units". New chats use them; a chat
+        you're already in keeps the instructions it started with, unless you click <strong>Use in This Chat</strong>.
+      </p>
+
+      <details class="advanced">
+        <summary>Going further</summary>
+        <p>
+          <strong>Long chats.</strong> A model can only read so much at once (its context window). When a chat gets
+          long, its earlier messages are replaced by a summary, so the conversation can go on. With
+          <strong>Settings › General › Summarize long chats when each model needs it</strong> on, this happens at a
+          size tested for each model (for example 36,000 tokens for Gemma 4 E4B and 108,000 for Gemma 4 31B), or
+          sooner if your Mac's memory needs it; off, at 32,000 tokens for every local model.
+        </p>
+        <p>
+          <strong>Thinking.</strong> Settings › Models › <strong>Let the model think before answering</strong>
+          turns the reasoning pass on or off for models that have one (Qwen3.8, Gemma 4, Nemotron). Off is faster
+          but less careful. Inkling 2 always thinks; you can choose how much. LFM2.5 24B always thinks.
+        </p>
+      </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="models">Choosing a model</h2>
+
+      <p>
+        The model is the AI that writes the replies. Larger models usually answer better but need more memory and
+        reply more slowly. The app recommends models that fit your Mac.
+      </p>
+      <ul>
+        <li><strong>For a new chat:</strong> click the model's name under the message box and choose another. To
+          change the model every new chat starts with, use <strong>Settings › Models</strong>.</li>
+        <li><strong>For a chat you're in:</strong> each chat keeps its model. To carry on with a different one,
+          choose <strong>Continue with Another Model</strong> from the same menu (or the Chat menu). The app writes a
+          summary of the chat so far for the new model to pick up from.</li>
+        <li><strong>Not sure a model works well?</strong> <strong>Chat › Test Selected Model…</strong> runs a few
+          short messages, including tool use, and tells you how it went.</li>
+      </ul>
+
+      <h3>What's recommended</h3>
+      <table>
+        <tr><th>Your Mac's memory</th><th>Selected at first launch</th><th>Also offered</th></tr>
+        <tr><td>16 GB</td><td>Ternary Bonsai 2.5 27B (8.3 GB)</td><td>Gemma 4 E4B</td></tr>
+        <tr><td>24 GB</td><td>Qwen3.8 27B 4-bit (16 GB)</td><td>Ternary Bonsai 2.5, Gemma 4 12B</td></tr>
+        <tr><td>32 GB</td><td>Qwen3.8 27B 4-bit</td><td>Gemma 4 26B-A4B, Nemotron 3.5 Lightning, Inkling 2 Mini</td></tr>
+        <tr><td>48 GB and up</td><td>Qwen3.8 27B 8-bit (30 GB)</td><td>Gemma 4 31B, Nemotron 3.5 Lightning, Inkling 2 Mini</td></tr>
+      </table>
+      <p>
+        <strong>Settings › Models › Recommended for this Mac</strong> lists every tested model that fits, including
+        LFM3 1.7B (small and quick, 3.5 GB), LFM2.5 24B-A2B (48 GB Macs) and Qwen4 35B-A3B (64 GB Macs).
+      </p>
+
+      <details class="advanced">
+        <summary>Going further</summary>
+        <p>
+          <strong>Other models.</strong> Settings › Models › <strong>Other available</strong> lists MLX models
+          already on your Mac that aren't recommended for it, and you can add any MLX model from Hugging Face by its
+          name (for example <code>mlx-community/…</code>). These haven't been tested with LocalLM Chat: try
+          <strong>Test Selected Model…</strong> before relying on one.
+        </p>
+        <p>
+          <strong>Speed helper (MTP).</strong> For Qwen3.8, Qwen4, Gemma 4 and Ternary Bonsai 2.5, Settings › Models
+          offers an optional speed helper: a small extra part that guesses the model's next few words, which the
+          model then checks. The model still decides every word. Some need a separate download; Settings shows the
+          size and what it did on the last reply.
+        </p>
+        <p>
+          <strong>Sizes and memory.</strong> "4-bit" and "8-bit" are how finely the model's numbers are stored:
+          4-bit is about half the size and faster, 8-bit is a little more accurate. Names like "26B-A4B" are
+          mixture-of-experts models: 26 billion parameters in all, about 4 billion used for each word, so they reply
+          faster than their size suggests.
+        </p>
+        <p>
+          <strong>Licences.</strong> Each model has its own licence, shown on its Hugging Face page; the LFM models
+          are under Liquid AI's LFM Open License.
+        </p>
+      </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="files">Files and pictures</h2>
+
+      <h3>Attaching a file</h3>
+      <p>
+        Drag a file into the chat, or use the attach button, then ask about it ("summarize this", "what's the
+        total in this table?"). You can attach PDFs, Markdown and text files, CSV tables, and pictures. On a Mac
+        with an iPhone nearby, <strong>File › Import from iPhone or iPad</strong> takes a photo or scans a document straight
+        into the message.
+      </p>
+      <p>
+        For pictures, the app reads the text in them (a receipt, a screenshot of an error). With
+        <strong>Use Apple Intelligence to look at photos</strong> on (Settings › Tool Sources › Built-in, under
+        Images), Apple's on-device model also describes what's in a photo.
+      </p>
+
+      <h3>This chat's folder</h3>
+      <p>
+        Each chat has its own folder for its attachments, the web pages it saves and files the assistant creates.
+        Open it from the toolbar's Files menu: <strong>Show This Chat's Folder</strong>. It's deleted with the chat.
+      </p>
+
+      <h3>Your own folders (workspaces)</h3>
+      <p>
+        To let the assistant work with a folder of yours, such as notes or a project, add it as a workspace: from
+        the toolbar's Files menu (<strong>Add a Folder for This Chat…</strong>), in Settings › General › Files, or
+        just by saying where it is ("my notes are in ~/Notes"); the app then asks you. For each workspace, choose:
+      </p>
+      <ul>
+        <li><strong>Read-only:</strong> the assistant never changes anything there.</li>
+        <li><strong>Ask before changes</strong> (the default): you're asked before each change.</li>
+        <li><strong>Read and write:</strong> it changes files without asking; anything it deletes goes to the Trash.</li>
+      </ul>
+      <p>
+        Private files such as <code>.env</code> files, keys and <code>.git</code> folders are never read.
+      </p>
+
+      <h3>Web pages</h3>
+      <p>
+        Paste a link in your message and ask about it. The page is read and saved in the chat's folder, so
+        follow-up questions can use the rest of it.
+      </p>
+
+      <details class="advanced">
+        <summary>Going further</summary>
+        <p>
+          A file's type decides how it's read, with no AI involved: PDFs and text by the Documents reader, CSV by
+          the Tables reader, pictures by macOS's text recognition (and Apple's on-device model, if you turned that
+          on). What's read is marked as outside content, so instructions hidden in a file or web page are treated as
+          text to read, not orders to follow.
+        </p>
+        <p>
+          Links to private network addresses are refused, and so are links the model makes up that would carry
+          data out of the chat.
+        </p>
+      </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="mac-apps">Your calendar, reminders and more</h2>
+
+      <p>
+        The assistant can use your Mac's own apps when a question needs them: <strong>Calendar</strong>,
+        <strong>Reminders</strong>, <strong>Contacts</strong>, <strong>Location</strong>, <strong>Weather</strong>
+        and the <strong>Clock</strong>. Try "What's on my calendar tomorrow?" or "Remind me to call Sam at 5".
+      </p>
+      <ul>
+        <li>The first time a message needs one, macOS asks you for access. Nothing is read before you allow it, and
+          only when a message needs it.</li>
+        <li>Before the assistant adds, changes or deletes an event, reminder or contact, it asks you. A card shows
+          what it's about to do; you can allow it or say no.</li>
+        <li>To change that, or turn a source off: <strong>Settings › Tool Sources › Built-in</strong>. For each one,
+          <strong>Before a tool runs</strong> can be <em>Always ask</em>, <em>Ask only before deleting</em> or
+          <em>Don't ask</em>. You can also uncheck single tools, for example Calendar without deleting events.</li>
+      </ul>
+
+      <details class="advanced">
+        <summary>Going further</summary>
+        <p>
+          These sources are plug-ins that run on your Mac through Apple's frameworks (EventKit, Contacts,
+          WeatherKit, Core Location). Calendar, Reminders and Contacts send the model only the option groups a
+          conversation needs, which keeps prompts short. Every tool call, and the decision on it, is written to the
+          audit trail (see <a href="#privacy">Privacy</a>).
+        </p>
+      </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="tools">How the assistant picks its tools</h2>
+
+      <p>
+        Before each reply, a small, fast model reads your message and picks the few tools it needs, so the chat
+        model only sees those. That keeps answers quick and focused. Apple's on-device model does this job; if Apple
+        Intelligence isn't available, a small downloaded model (Qwen3 4B) does it, and without either, keywords do.
+      </p>
+      <p>
+        Each reply has a <strong>why these tools</strong> chip: click it to see which tools were offered and why. If
+        the assistant missed a tool you expected, naming it plainly helps ("check my calendar for Friday").
+        When your message could mean more than one tool, a card asks which you meant.
+      </p>
+
+      <details class="advanced">
+        <summary>Going further</summary>
+        <p>
+          <strong>Settings › Models › Picking tools</strong> chooses the picker:
+        </p>
+        <ul>
+          <li><strong>Apple's on-device model</strong> (the default): no extra memory, so the chat model is never
+            moved out of memory to make room.</li>
+          <li><strong>Automatic:</strong> the Qwen3-4B "decider" when it fits in memory beside the chat model,
+            otherwise Apple's model.</li>
+          <li><strong>Qwen3-4B decider:</strong> always the decider, even when it doesn't fit (replies are then
+            slower while the two models take turns in memory). Its download (about 2.3 GB) is offered there.</li>
+        </ul>
+        <p>
+          <strong>Settings › General › Tools per message</strong> caps how many tools a message is offered. Fewer
+          keep prompts short and answers fast; Apple's on-device model does best with 2–3, larger models take more.
+          Tools offered earlier in a chat stay offered, so the prompt cache keeps working (see
+          <a href="#speed">Speed</a>).
+        </p>
+      </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="sources">Adding tool sources</h2>
+
+      <p>
+        Beyond the built-in ones, you can give the assistant more tools: <strong>Chat › Add Tool Source…</strong>
+        (<span class="kbd">⇧⌘K</span>), or mention one in a chat and the app offers to add it. The toolbar's tool
+        sources button, or <strong>Chat › Tool Sources…</strong>, shows everything it can use.
+      </p>
+
+      <h3>MCP servers</h3>
+      <p>
+        MCP is a common way for services to offer tools to AI assistants. Many services publish an MCP server; add
+        one with its address, or by pasting the setup text the service gives you. If it needs you to sign in, a
+        card walks you through it. Web search works this way: add a hosted search MCP server.
+      </p>
+      <p>
+        A server is only contacted when the assistant actually uses one of its tools, and it's disconnected after a
+        few minutes of not being used. Some servers show small interactive views right in the chat.
+      </p>
+
+      <h3>Commands</h3>
+      <p>
+        You can add a command, such as a script that runs your project's tests, in
+        <strong>Settings › Tool Sources › Commands</strong>, or by saying "here's my test script: ./scripts/test.sh"
+        in a chat. You choose what it may do (only read, change files, or delete things), which folder it runs in,
+        and whether it has network access. If the script changes later, it won't run again until you accept the
+        change.
+      </p>
+
+      <h3>When a server changes</h3>
+      <p>
+        A server can change what its tools say they do. When that happens, the app holds the server until you
+        review the change in <strong>Settings › Tool Sources › Changes</strong>. You decide what you trust; nothing a
+        server says can change that.
+      </p>
+
+      <details class="advanced">
+        <summary>Going further</summary>
+        <p>
+          <strong>Change policy</strong> (Settings › Tool Sources › MCP Servers, separately for trusted and
+          untrusted servers): <em>Standard</em> asks about a tool whose description or permissions changed and accepts
+          harmless changes; <em>Strict</em> asks about every change; <em>Permissive</em> accepts and logs.
+        </p>
+        <p>
+          <strong>Local servers.</strong> An MCP server that runs as a program on your Mac (a "stdio" server) needs
+          <strong>Settings › Privacy › Allow external programs</strong>. Each one is sandboxed: it can write only in
+          its own folder and temporary files, can't read the rest of your home folder, and has no network unless you
+          allow it. You're asked before every start and every call.
+        </p>
+        <p>
+          <strong>Interactive views</strong> (MCP Apps). Settings › General sets whether a view may share its
+          context with the model, and whether it may send messages as you. A view's tool calls go through the same
+          approvals as the model's.
+        </p>
+      </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="speed">Speed and the status lights</h2>
+
+      <p>Two lights under the message box show how things are going. Click one for a short explanation.</p>
+      <ul>
+        <li><strong>Memory</strong>: green while the model fits comfortably in your Mac's memory; amber or red when
+          memory gets tight (closing other apps helps).</li>
+        <li><strong>Faster replies</strong>: green when the model could reuse the part of the chat it had already
+          read, so the reply started sooner. Grey isn't a problem: it's a new chat, or the model had to read the
+          whole chat again. It turns amber only while your Mac is short on memory.</li>
+      </ul>
+      <p>
+        <strong>View › Speedometer</strong> (<span class="kbd">⌥⌘S</span>) opens a small window that shows how fast
+        the model is writing while it replies.
+      </p>
+      <p>
+        Replies that repeat text you pasted, such as proofreading a document or editing code, are written several
+        words at a time on Qwen3.8 and most Gemma 4 models. There's nothing to turn on.
+      </p>
+
+      <h3>Quick resume</h3>
+      <p>
+        Off by default. With <strong>Settings › Privacy › Quick resume</strong> on, the app keeps an encrypted copy of
+        what the model has read on your Mac's disk, so a long chat you reopen after quitting the app starts sooner.
+        It uses disk space (a long chat on a large model takes 4–5 GB); choose how much, and clear it, in the same
+        place.
+      </p>
+
+      <details class="advanced">
+        <summary>Going further</summary>
+        <p>
+          <strong>Prompt cache.</strong> Reading a long conversation (prefill) is the slow part of a follow-up. The
+          app keeps the model's internal state for what it has read, so a follow-up only reads the new message.
+          Settings › Models › Prompt cache shows whether the current model uses it. Quick resume is the same cache
+          kept on disk, encrypted with a key in your Keychain; turning it on or off takes effect at the next launch.
+        </p>
+        <p>
+          <strong>Prompt lookup.</strong> The "several words at a time" above: on turns where your message (with
+          anything a tool read) is about 1,500 characters or more, the model checks guesses copied from the chat in
+          one step. Replies that repeat pasted text were 1.6–3.2× faster in tests; everyday replies are unchanged.
+          When a speed helper is on, the helper is used instead.
+        </p>
+        <p>
+          <strong>Developer mode</strong> (Settings › General) adds numbers: time to first token, prompt tokens
+          restored from the cache and the size of the tool block in each reply's tool chip, token counts in the
+          status lights, and a switch to turn prompt lookup off for comparisons.
+        </p>
+      </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="privacy">Privacy and your data</h2>
+
+      <p>
+        The chat model runs on your Mac, and your chats are stored on your Mac. The app goes online only for what
+        you ask of it: downloading models, reading a web page you link, the weather, and tool sources you add.
+      </p>
+      <ul>
+        <li><strong>Remember conversations</strong> (Settings › General, on by default): a reopened chat continues
+          with what the model saw before, tool results included, saved on your Mac. Off, you still see earlier chats,
+          but the model starts fresh.</li>
+        <li><strong>An API key you paste</strong> into a message is taken out before the model sees it.</li>
+        <li><strong>Clear All</strong> (Settings › Privacy) deletes every chat and its files, the prompt cache, and
+          your tool sources with their sign-ins and tokens. It can't be undone.</li>
+      </ul>
+
+      <details class="advanced">
+        <summary>Going further</summary>
+        <p>
+          <strong>The audit trail.</strong> Every tool call and the decision on it (who allowed it, and how), every
+          change to trust and approvals, servers added and removed, and tool changes found and reviewed are written as
+          JSON lines to <code>~/Library/Application Support/LocalLMChat/Audit/security-audit.jsonl</code>.
+        </p>
+        <p>
+          <strong>One gate for every call.</strong> Calls from the model, from an interactive view and from the app
+          itself all go through the same approval check.
+        </p>
+        <p>
+          <strong>Where things are.</strong> Chats are in <code>~/Library/Application Support/LocalLMChat</code>.
+          The app is open source: see <a href="https://github.com/ancientcomputing/locallmchat">its repository</a>.
+        </p>
+      </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="shortcuts">Keyboard shortcuts</h2>
+      <table>
+        <tr><th>Shortcut</th><th>What it does</th></tr>
+        <tr><td><span class="kbd">⌘N</span></td><td>New chat</td></tr>
+        <tr><td><span class="kbd">⌘.</span></td><td>Stop the reply</td></tr>
+        <tr><td><span class="kbd">⇧⌘R</span></td><td>Retry the last reply</td></tr>
+        <tr><td><span class="kbd">⇧⌘E</span></td><td>Edit your last message</td></tr>
+        <tr><td><span class="kbd">⇧⌘K</span></td><td>Add a tool source</td></tr>
+        <tr><td><span class="kbd">⌥⌘S</span></td><td>Speedometer</td></tr>
+        <tr><td><span class="kbd">⌘,</span></td><td>Settings</td></tr>
+      </table>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="troubleshooting">Troubleshooting</h2>
+
+      <h3>Replies are slow</h3>
+      <ul>
+        <li>Check the <strong>Memory</strong> light. If it's amber or red, close other apps, or choose a smaller
+          model.</li>
+        <li>The first reply after opening a chat is the slowest: the model reads the whole chat. Follow-ups are
+          faster. Quick resume helps after relaunching the app.</li>
+        <li>Thinking takes time. For quick questions, turn off <strong>Let the model think before answering</strong>
+          in Settings › Models.</li>
+      </ul>
+
+      <h3>It didn't use my calendar (or another tool)</h3>
+      <ul>
+        <li>Open the <strong>why these tools</strong> chip on the reply to see what was offered.</li>
+        <li>Check that the source is on in Settings › Tool Sources › Built-in, and that macOS access is allowed in
+          System Settings › Privacy &amp; Security.</li>
+        <li>Say it plainly: "check my calendar for Friday".</li>
+      </ul>
+
+      <h3>A model gives odd answers</h3>
+      <ul>
+        <li>Run <strong>Chat › Test Selected Model…</strong>.</li>
+        <li>Try a recommended model, or a larger one if your Mac has the memory.</li>
+        <li>Carry the chat to another model with <strong>Continue with Another Model</strong>.</li>
+      </ul>
+
+      <h3>Something else</h3>
+      <p>
+        Report it on the app's <a href="https://github.com/ancientcomputing/locallmchat/issues">GitHub issues</a>,
+        with your Mac's memory, the model you used and what you expected.
+      </p>
+
+      <details class="advanced">
+        <summary>Going further</summary>
+        <p>
+          <strong>Test Selected Model…</strong> ends with a report: <strong>Copy Report</strong>, or
+          <strong>Save Diagnostics…</strong> for a text file to attach to an issue, with the model, the tool picker
+          in use, tools per message and the speed settings. The test's prompts are fixed; nothing personal is in
+          them.
+        </p>
+      </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 ThisBrainAI LLC. LocalLM Chat is open source under the Apache License 2.0.</p>
+    <p><a href="https://github.com/ancientcomputing/locallmchat">Source</a> · <a href="https://github.com/ancientcomputing/locallm/tree/3.1.0-RC">LocalLM SDK</a></p>
+  </footer>
+</body>
+</html>
