@@ -25,6 +25,7 @@ private struct GeneralSettings: View {
     @AppStorage(AppSettings.developerKey) private var developer = false
     @AppStorage(AppSettings.widgetContextKey) private var widgetContext = true
     @AppStorage(AppSettings.widgetMessagesKey) private var widgetMessages = false
+    @AppStorage(SpeedPanel.onTopKey) private var speedometerOnTop = true
 
     var body: some View {
         Form {
@@ -46,6 +47,11 @@ private struct GeneralSettings: View {
             Section("Interactive views (MCP apps)") {
                 Toggle("Views may share context with the model", isOn: $widgetContext)
                 Toggle("Views may send messages as you", isOn: $widgetMessages)
+            }
+            Section("Speedometer") {
+                Toggle("Keep the Speedometer on top of other windows", isOn: $speedometerOnTop)
+                Text("Off, other windows can cover it. Open the Speedometer from View › Speedometer (⌥⌘S).")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section("Developer") {
                 Toggle("Developer mode", isOn: $developer)

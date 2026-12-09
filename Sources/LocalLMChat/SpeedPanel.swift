@@ -6,8 +6,8 @@ import SwiftUI
 
 /// View › Speedometer: a small window with the chat model's speed while it replies, and its last call's numbers
 /// after. The SDK meters calls only while this is open (`MLXSpeedMeter.isLive`). It floats above other windows
-/// unless Keep Speedometer on Top is off (View menu, or its right-click menu), when other windows can cover it
-/// (2026-12-09).
+/// unless that's turned off (Settings › General › Speedometer, or its right-click menu), when other windows can cover
+/// it (2026-12-09).
 struct SpeedPanel: View {
     @ObservedObject var chat: ChatModel
     @AppStorage(SpeedPanel.onTopKey) private var onTop = true
@@ -50,15 +50,13 @@ private struct WindowLevelSetter: NSViewRepresentable {
     }
 }
 
-/// View › Speedometer, ⌥⌘S, and View › Keep Speedometer on Top.
+/// View › Speedometer, ⌥⌘S: the one menu item for it (the Window menu's is removed, App.swift).
 struct SpeedPanelCommand: View {
     @Environment(\.openWindow) private var openWindow
-    @AppStorage(SpeedPanel.onTopKey) private var onTop = true
 
     var body: some View {
         Button("Speedometer") { openWindow(id: SpeedPanel.windowID) }
             .keyboardShortcut("s", modifiers: [.command, .option])
-        Toggle("Keep Speedometer on Top", isOn: $onTop)
     }
 }
 

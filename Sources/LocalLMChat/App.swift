@@ -90,11 +90,13 @@ struct LocalLMChatApp: App {
             }
         }
 
-        // A small window with the chat model's speed while it replies; it floats above other windows unless Keep
-        // Speedometer on Top is off (SpeedPanel sets its level, so a change applies while it's open).
+        // A small window with the chat model's speed while it replies; it floats above other windows unless that's
+        // turned off in Settings › General (SpeedPanel sets its level, so a change applies while it's open).
         Window("Speedometer", id: SpeedPanel.windowID) {
             SpeedPanel(chat: chat)
         }
+        // Opened from View › Speedometer only: without this, macOS also lists it in the Window menu (2026-12-09).
+        .commandsRemoved()
         // Its content keeps one size whatever the call shows (LiveSpeedView.minimumSize); the user can make it larger,
         // and macOS reopens it at the size and place it was left.
         .windowResizability(.contentMinSize)
