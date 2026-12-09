@@ -1,9 +1,9 @@
 # LocalLM Chat
 
 A chat app for the Mac that runs language models on the Mac itself, built on the
-[LocalLM SDK](https://github.com/ancientcomputing/locallm). Tools are **picked per message** and **connected only
-when needed**: the Mac's own apps (Calendar, Reminders, Contacts, Location, Weather, Clock), your documents and
-folders, web pages, and any MCP servers you add.
+[LocalLM SDK 3.1.0-RC](https://github.com/ancientcomputing/locallm/tree/3.1.0-RC). Tools are **picked per message**
+and **connected only when needed**: the Mac's own apps (Calendar, Reminders, Contacts, Location, Weather, Clock), your
+documents and folders, web pages, and any MCP servers you add.
 
 Models run through MLX, sized by the Mac's memory: Qwen3.8 (and Ternary Bonsai 2.5, its 2-bit build, on 16 GB),
 Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini, Liquid's LFM3 and LFM2.5 and, on 64 GB Macs, Qwen4 35B-A3B.
