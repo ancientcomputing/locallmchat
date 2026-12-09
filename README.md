@@ -44,24 +44,19 @@ Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini, Liquid's LFM3 and LFM2.5 and, o
 ## Models
 
 The first launch downloads the chat model, pinned to a reviewed revision; Apple's on-device model picks the tools.
-When Apple Intelligence isn't available, the tool picker (Qwen3 4B, about 2.3 GB) is downloaded first. Up to four chat
-models are offered, one size each for the Mac's memory, the first selected:
+When Apple Intelligence isn't available, the tool picker (Qwen3 4B, about 2.3 GB) is downloaded first.
 
-| Memory | Selected | Also offered |
-|---|---|---|
-| 16 GB | Ternary Bonsai 2.5 27B 2-bit (8.3 GB) | Gemma 4 E4B (4.5 GB) |
-| 24 GB | Qwen3.8 27B 4-bit (16 GB) | Ternary Bonsai 2.5 27B 2-bit, Gemma 4 12B (11 GB) |
-| 32 GB | Qwen3.8 27B 4-bit | Gemma 4 26B-A4B (14 GB), Nemotron 3.5 Lightning 30B-A3B 4-bit (17 GB), Inkling 2 Mini 4-bit (17.3 GB) |
-| 48 GB and up | Qwen3.8 27B 8-bit (30 GB) | Gemma 4 31B (18.4 GB), Nemotron 3.5 Lightning 30B-A3B 4-bit, Inkling 2 Mini 4-bit |
+Every model below was tested with LocalLM Chat. The first launch offers the first ones for the Mac's memory, the first
+selected. Settings › Models › Recommended for this Mac lists all of them that fit, and is where you pick a different
+model at any time.
 
-Settings › Models › Recommended lists every tested model that fits the Mac, these and more, none of them selected at
-first launch:
-
-| Model | Size | Fits |
-|---|---|---|
-| LFM3 1.7B (bf16) | 3.5 GB | 16 GB Macs and up |
-| LFM2.5 24B-A2B (8-bit), which always thinks | 25.5 GB | 48 GB Macs and up |
-| Qwen4 35B-A3B (4-bit), a mixture of experts with a 1,048,576-token window | 30 GB | 64 GB Macs |
+| Memory | Selected at first launch | Also offered at first launch | Also in Settings › Models |
+|---|---|---|---|
+| 16 GB | Ternary Bonsai 2.5 27B 2-bit (8.3 GB) | Gemma 4 E4B (4.5 GB) | LFM3 1.7B bf16 (3.5 GB) |
+| 24 GB | Qwen3.8 27B 4-bit (16 GB) | Ternary Bonsai 2.5, Gemma 4 12B (11 GB) | Gemma 4 E4B, LFM3 |
+| 32 and 36 GB | Qwen3.8 27B 4-bit | Gemma 4 26B-A4B (14 GB), Nemotron 3.5 Lightning 30B-A3B 4-bit (17 GB), Inkling 2 Mini 4-bit (17.3 GB) | Ternary Bonsai 2.5, Gemma 4 E4B and 12B, LFM3 |
+| 48 GB | Qwen3.8 27B 8-bit (30 GB) | Gemma 4 31B (18.4 GB), Nemotron 3.5 Lightning, Inkling 2 Mini | LFM2.5 24B-A2B 8-bit (25.5 GB, always thinks), and the smaller ones above |
+| 64 GB and up | Qwen3.8 27B 8-bit | Gemma 4 31B, Nemotron 3.5 Lightning, Inkling 2 Mini | Qwen4 35B-A3B 4-bit (30 GB, a mixture of experts with a 1,048,576-token window), LFM2.5 24B-A2B, and the smaller ones above |
 
 The LFM models are under Liquid AI's LFM Open License (see each model's page on Hugging Face). Settings › Models can
 also add any other MLX model from Hugging Face.
