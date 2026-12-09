@@ -169,7 +169,8 @@ private struct ModelSettings: View {
     @AppStorage(AppSettings.thinkingKey) private var thinking = true
     @AppStorage(AppSettings.inklingEffortKey) private var inklingEffort = InklingEffort.standard.rawValue
     @AppStorage(AppSettings.mtpKey) private var mtp = false
-    @AppStorage(AppSettings.promptLookupKey) private var promptLookup = false
+    @AppStorage(AppSettings.promptLookupKey) private var promptLookup = true
+    @AppStorage(AppSettings.developerKey) private var developer = false
 
     var body: some View {
         Form {
@@ -220,8 +221,9 @@ private struct ModelSettings: View {
                 } else if let withheld = chat.mtpWithheld {
                     Text(withheld).font(.caption).foregroundStyle(.secondary)
                 }
-                if chat.supportsPromptLookup {
-                    Toggle("Faster replies when copying text", isOn: $promptLookup)
+                // Prompt lookup is on for everyone; developer mode can turn it off to compare.
+                if developer, chat.supportsPromptLookup {
+                    Toggle("Prompt lookup (developer)", isOn: $promptLookup)
                     Text(chat.promptLookupCaption).font(.caption).foregroundStyle(.secondary)
                 }
             }

@@ -418,7 +418,7 @@ final class ChatModel: ObservableObject {
         updateMTP(rebuild: true)
     }
 
-    // MARK: prompt lookup ("Faster replies when copying text")
+    // MARK: prompt lookup (on for every model that supports it; a switch in developer mode)
 
     /// The repo prompt lookup is on for now, if any.
     private var promptLookupRepo: String?
@@ -426,7 +426,8 @@ final class ChatModel: ObservableObject {
     /// Whether the chat model can use prompt lookup (Qwen3.8; Gemma 4 E4B, 26B-A4B and 31B).
     var supportsPromptLookup: Bool { OfferedModels.supportsPromptLookup(modelID) }
 
-    /// Turns prompt lookup on for the chat model when the user chose it and the model supports it, off otherwise. A
+    /// Turns prompt lookup on for the chat model when it supports it (unless developer mode turned it off), off
+    /// otherwise. A
     /// change applies from the next session; `rebuild` builds the open chat's now, keeping it.
     private func updatePromptLookup(rebuild: Bool) {
         let repo = AppSettings.promptLookup && supportsPromptLookup ? modelID.rest : nil
@@ -439,7 +440,7 @@ final class ChatModel: ObservableObject {
 
     /// Settings' caption under the prompt lookup switch.
     var promptLookupCaption: String {
-        var text = "Speeds up replies that repeat text from the chat, such as proofreading a pasted document or editing pasted code: 1.6–3.2× faster in tests. It's only used when your message (with anything a tool read) is long, about 1,500 characters or more; other replies are unchanged. No download. Applies from your next message."
+        var text = "On for everyone outside developer mode. Speeds up replies that repeat text from the chat, such as proofreading a pasted document or editing pasted code: 1.6–3.2× faster in tests. It's only used when your message (with anything a tool read) is long, about 1,500 characters or more; other replies are unchanged. Applies from your next message."
         if mtpHead != nil, AppSettings.mtp, mtpHeadDownloaded { text += " While the speed helper is on, it's used instead." }
         return text
     }

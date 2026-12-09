@@ -32,8 +32,9 @@ Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini, Liquid's LFM3 and LFM2.5 and, o
 - **MCP servers** (Settings › Tool Sources): every tool of every added server can be picked for a message. A
   server is contacted only when the model calls one of its tools, and closed after 3 minutes idle. MCP App widgets
   show in the chat. Web search works through a hosted search MCP server you add.
-- **Speed:** a prompt cache (follow-ups don't re-read the chat), an optional speed helper for Qwen3.8, Qwen4,
-  Gemma 4 and Ternary Bonsai 2.5 (Settings › Models), and a live speed panel (View › Speed).
+- **Speed:** a prompt cache (follow-ups don't re-read the chat); replies that repeat pasted text, such as proofreading
+  or editing, written several words at a time (Qwen3.8, and Gemma 4 E4B, 26B and 31B); an optional speed helper for
+  Qwen3.8, Qwen4, Gemma 4 and Ternary Bonsai 2.5 (Settings › Models); and a live speed panel (View › Speed).
 - **Quick resume** (Settings › Privacy, off by default): an encrypted on-disk copy of the prompt cache, so a chat
   reopened after a relaunch doesn't re-read everything.
 

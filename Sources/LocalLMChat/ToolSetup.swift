@@ -19,8 +19,10 @@ enum AppSettings {
     static let inklingEffortKey = "inklingEffort"
     /// Settings › Models › Speed helper (MTP): off by default, the user's opt-in (2026-11-14).
     static let mtpKey = "mtpSpeedHelper"
-    /// "Faster replies when copying text": the SDK's prompt lookup, which guesses the reply's next words from text
-    /// already in the chat; off by default (the user's call).
+    /// Prompt lookup: the SDK's guesses of the reply's next words from text already in the chat. On for every model
+    /// that supports it, with no switch (2026-12-09): replies that repeat pasted text were 1.6–3.2× faster, everyday
+    /// turns the same (the 1,500-character gate), the only loss measured a Gemma summary of a long tool result
+    /// (0.90–0.95×), and the answers don't change. Developer mode shows a switch, for comparisons; this key is it.
     static let promptLookupKey = "promptLookup"
     /// Settings › General › Custom instructions: the user's own words for every new chat, as in ChatAgain. Smoke runs
     /// keep their own (set with -customInstructions.smoke "…"), so they never read the user's.
@@ -71,7 +73,7 @@ enum AppSettings {
             thinkingKey: true,
             inklingEffortKey: InklingEffort.standard.rawValue,
             mtpKey: false,
-            promptLookupKey: false,
+            promptLookupKey: true,
             maxToolsKey: 5,
             driftPolicyKey: "standard",
             untrustedDriftPolicyKey: "strict",
@@ -104,7 +106,8 @@ enum AppSettings {
         UserDefaults.standard.string(forKey: inklingEffortKey).flatMap(InklingEffort.init) ?? .standard
     }
     static var mtp: Bool { UserDefaults.standard.bool(forKey: mtpKey) }
-    static var promptLookup: Bool { UserDefaults.standard.bool(forKey: promptLookupKey) }
+    /// On outside developer mode, whatever was stored when it was a switch everyone saw.
+    static var promptLookup: Bool { !developer || UserDefaults.standard.bool(forKey: promptLookupKey) }
     /// The user's custom instructions, trimmed; empty when there are none.
     static var customInstructions: String {
         (UserDefaults.standard.string(forKey: customInstructionsKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
