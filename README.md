@@ -23,8 +23,9 @@ Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini, Liquid's LFM3 and LFM2.5 and, o
 - **Custom instructions** (Settings › General): your own words for every new chat.
 - **Web pages:** a link in a message is read and saved as Markdown in the chat's folder; follow-up questions read
   the rest of it. Private addresses, and links the model made up that carry data, are refused.
-- **Tools per message:** a small model (Qwen3 4B), Apple's on-device model, or keywords pick the tools each message
-  needs. A "why these tools" chip on each reply says what was offered and why.
+- **Tools per message:** Apple's on-device model picks the tools each message needs, or a small model (Qwen3 4B)
+  when Apple Intelligence isn't available, or keywords. A "why these tools" chip on each reply says what was offered
+  and why.
 - **Cards when it needs you:** which tool you meant, signing in to a server, access to Calendar, Reminders,
   Contacts or Location, reviewing a server whose tools changed, adding a workspace or a server you mentioned.
   A pasted API key is taken out of the message before the model sees it.

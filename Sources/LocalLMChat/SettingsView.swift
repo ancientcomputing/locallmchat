@@ -165,7 +165,7 @@ private struct FilesFolderSection: View {
 private struct ModelSettings: View {
     @ObservedObject var chat: ChatModel
     @AppStorage(AppSettings.modelKey) private var model = defaultModel.description
-    @AppStorage(AppSettings.toolPickerKey) private var toolPicker = ToolPickerChoice.automatic.rawValue
+    @AppStorage(AppSettings.toolPickerKey) private var toolPicker = ToolPickerChoice.apple.rawValue
     @AppStorage(AppSettings.thinkingKey) private var thinking = true
     @AppStorage(AppSettings.inklingEffortKey) private var inklingEffort = InklingEffort.standard.rawValue
     @AppStorage(AppSettings.mtpKey) private var mtp = false
@@ -238,7 +238,7 @@ private struct ModelSettings: View {
                         Button("Download the Decider (about 2.3 GB)") { Task { await chat.downloadDecider() } }
                     }
                 }
-                Text("A small model reads each message and picks the tool sources it needs, so the chat model sees only those. Automatic uses the decider (Qwen3-4B) when it fits beside the chat model, and Apple's on-device model when it doesn't. Without either, tools are picked by keyword.")
+                Text("A small model reads each message and picks the tool sources it needs, so the chat model sees only those. Apple's on-device model picks by default, and the decider (Qwen3-4B) when Apple Intelligence isn't available. Automatic uses the decider when it fits beside the chat model, and Apple's on-device model when it doesn't. Without either, tools are picked by keyword.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Prompt cache") {

@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 /// App settings, read where they are used, so a change applies from the next turn.
 enum AppSettings {
     static let modelKey = "model"
-    /// Which model picks the tools for each message (`ToolPickerChoice`); automatic by default.
+    /// Which model picks the tools for each message (`ToolPickerChoice`); Apple's on-device model by default.
     static let toolPickerKey = "toolPicker"
     static let thinkingKey = "thinking"
     /// How much Inkling 2 thinks ("default" or "less"): it always thinks, so the thinking switch doesn't apply to it.
@@ -67,7 +67,7 @@ enum AppSettings {
     static func register() {
         var defaults: [String: Any] = [
             modelKey: defaultModel.description,
-            toolPickerKey: ToolPickerChoice.automatic.rawValue,
+            toolPickerKey: ToolPickerChoice.apple.rawValue,
             thinkingKey: true,
             inklingEffortKey: InklingEffort.standard.rawValue,
             mtpKey: false,
@@ -94,7 +94,7 @@ enum AppSettings {
         UserDefaults.standard.string(forKey: modelKey).flatMap(ModelID.init) ?? defaultModel
     }
     static var toolPicker: ToolPickerChoice {
-        UserDefaults.standard.string(forKey: toolPickerKey).flatMap(ToolPickerChoice.init) ?? .automatic
+        UserDefaults.standard.string(forKey: toolPickerKey).flatMap(ToolPickerChoice.init) ?? .apple
     }
     static var externalPrograms: Bool { UserDefaults.standard.bool(forKey: externalProgramsKey) }
     /// Off: Qwen3 and similar MLX models answer without their thinking pass (`SessionOptions.effort
@@ -381,7 +381,10 @@ enum InklingEffort: String, CaseIterable, Identifiable {
 
 /// Settings › Picking tools. Automatic: the Qwen3-4B decider when it fits beside the chat model, else Apple's
 /// on-device model (ChatAgain's picker), else keywords. The other two ask for one picker; when it can't run, the
-/// next one in that order picks and Settings says why (2026-11-12).
+/// next one in that order picks and Settings says why (2026-11-12). Apple's on-device model is the default
+/// (2026-12-09): no memory beside the chat model, so the chat model is never swapped out to make room; the decider
+/// picks when Apple Intelligence isn't available. The default isn't stored, so it applies to everyone who hasn't
+/// chosen.
 enum ToolPickerChoice: String, CaseIterable, Identifiable {
     case automatic, decider, apple
     var id: String { rawValue }
