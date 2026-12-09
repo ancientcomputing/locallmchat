@@ -4,6 +4,9 @@ import LocalLMLabSDKCore
 import LocalLMLabSDKInference
 import SwiftUI
 
+/// The user guide, published from web/guide.html.
+let userGuideURL = URL(string: "https://thisbrain.ai/locallmchat/guide.html")!
+
 // OAuth callbacks arrive as a custom-scheme URL. Route them through the AppDelegate, not SwiftUI's
 // .onOpenURL: WindowGroup opens an extra window per open-URL event (see mcp-app-browser).
 private final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -61,6 +64,12 @@ struct LocalLMChatApp: App {
             // About: copyright, and what it's built with (AboutPanel).
             CommandGroup(replacing: .appInfo) {
                 Button("About LocalLM Chat") { AboutPanel.show() }
+            }
+            // Help › LocalLM Chat Help: the user guide online (web/guide.html, published there). Without this, macOS's
+            // own Help item said help isn't available.
+            CommandGroup(replacing: .help) {
+                Button("LocalLM Chat Help") { NSWorkspace.shared.open(userGuideURL) }
+                    .keyboardShortcut("?", modifiers: .command)
             }
             CommandGroup(replacing: .newItem) {
                 Button("New Chat") { chat.newConversation() }.keyboardShortcut("n")
