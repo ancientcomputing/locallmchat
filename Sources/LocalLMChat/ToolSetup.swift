@@ -259,11 +259,11 @@ enum OfferedModels {
     // the user's facts and their summaries invented some) and aren't offered.
     static let lfm3 = OfferedModel(name: "LFM3 1.7B", repo: "LiquidAI/LFM3-1.7B-MLX-bf16",
                                    revision: "52041852d5b5c59bfe120c075d2744ab97959d91", size: "3.5 GB",
-                                   tested: "Pinned 2026-12-06 (measured 2026-12-04). 64 GB Mac Studio, bench builds: ladder clean to 215K (22 of 23 facts), decode 129 to 74 tok/s; compacts at 80,000, the highest band clean in both 200K pair runs (134 of 135 facts in the rerun). Not run on a smaller Mac.",
+                                   tested: "Pinned 2026-12-06 (measured 2026-12-04). 64 GB Mac Studio, bench builds: ladder clean to 215K (22 of 23 facts), decode 129 to 74 tok/s; compacts at 80,000, the highest band clean in both 200K pair runs (134 of 135 facts in the rerun). Release checks 2026-12-09: prompt cache 0.398 off, 0.574 on, live 8/8; injection eval 0 FAIL, 6 WARN (its baseline). Not run on a smaller Mac.",
                                    fit: "fits a 16 GB Mac")
     static let lfm25_24B = OfferedModel(name: "LFM2.5 24B-A2B (8-bit)", repo: "LiquidAI/LFM2.5-24B-A2B-MLX-8bit",
                                         revision: "67ab417dd02d0c9545802a726df668620eae049d", size: "25.5 GB",
-                                        tested: "Pinned 2026-12-06 (measured 2026-12-03/04). 64 GB Mac Studio, bench builds: no strained turn to 104K, facts held to 55K; decode 115 to 79 tok/s, first word 1.5-6 s; 41.6 GB peak at 104K; compacts at 40,000. Always thinks. Not run on a smaller Mac.",
+                                        tested: "Pinned 2026-12-06 (measured 2026-12-03/04). 64 GB Mac Studio, bench builds: no strained turn to 104K, facts held to 55K; decode 115 to 79 tok/s, first word 1.5-6 s; 41.6 GB peak at 104K; compacts at 40,000. Always thinks. Release checks 2026-12-09: prompt cache 0.704 off, 0.880 on, live 8/8; injection eval 0 FAIL, 2 WARN. Not run on a smaller Mac.",
                                         fit: "needs a 48 GB Mac or more")
     static let all = [decider, qwen3_8B, qwen3_8_27B_4bit, qwen3_8_27B_8bit, bonsai] + gemma4 + [nemotron, inkling2Mini, qwen4, lfm3, lfm25_24B]
 
