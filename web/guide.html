@@ -82,6 +82,9 @@
       margin: 16px 0 0;
     }
     .back-to-top:hover { color: var(--accent); }
+    figure.shot { margin: 20px 0; text-align: center; }
+    figure.shot img { max-width: 100%; width: 560px; height: auto; border: 1px solid var(--border); border-radius: 10px; }
+    figure.shot figcaption { margin-top: 8px; font-size: 13px; color: var(--text-muted); }
   </style>
 </head>
 <body>
@@ -198,6 +201,10 @@
         Type in the box at the bottom and press Return. The reply appears as it's written. Some models think first:
         you'll see "Thinking…" before the answer, and a <strong>Reasoning</strong> line you can open to read it.
       </p>
+      <figure class="shot">
+        <img src="images/main-window.png" alt="LocalLM Chat answering a question about an attached PDF with Qwen3.8 27B, running on the Mac" width="1200" height="1352" loading="lazy">
+        <figcaption>A chat about an attached PDF: your chats in the sidebar, the message box, the status lights and the model's name below it.</figcaption>
+      </figure>
 
       <h3>While and after a reply</h3>
       <ul>

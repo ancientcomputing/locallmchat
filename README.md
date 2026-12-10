@@ -5,6 +5,8 @@ A chat app for the Mac that runs language models on the Mac itself, built on the
 and **connected only when needed**: the Mac's own apps (Calendar, Reminders, Contacts, Location, Weather, Clock), your
 documents and folders, web pages, and any MCP servers you add.
 
+<p align="center"><img src="web/images/main-window.png" width="600" alt="LocalLM Chat answering a question about an attached PDF with Qwen3.8 27B, running on the Mac"></p>
+
 **[User Guide](https://thisbrain.ai/locallmchat/guide.html)**: how to use the app, from the first launch on (also Help ›
 LocalLM Chat Help in the app). Its source is `web/guide.html`.
 
