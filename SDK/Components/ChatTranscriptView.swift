@@ -70,7 +70,12 @@ public struct ChatTranscriptView<Empty: View, ReplyExtras: View, Widget: View, C
     }
 
     private var entries: [HostTranscript.Entry] { controller.session?.hostTranscript.entries ?? [] }
-    private var replyInProgress: HostTranscript.ReplyInProgress? { controller.session?.hostTranscript.replyInProgress }
+    /// The reply streaming in, only while a turn runs: one left set after Stop (a last streamed update landing after the
+    /// stop cleared it) kept "Thinking…" spinning with the chat idle, and hid the last turn's Continue, Retry and Edit
+    /// (LocalLM Chat, 2026-12-10).
+    private var replyInProgress: HostTranscript.ReplyInProgress? {
+        controller.status == .responding ? controller.session?.hostTranscript.replyInProgress : nil
+    }
     private var meta: ConversationMeta? { controller.store.meta(controller.conversation) }
 
     public var body: some View {
