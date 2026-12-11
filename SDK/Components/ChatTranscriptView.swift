@@ -238,7 +238,7 @@ public struct ChatTranscriptView<Empty: View, ReplyExtras: View, Widget: View, C
                                            text: replyText(turn: entry.turn, entries), info: meta?.turns[entry.turn])
             ChatTurnFooter(controller: controller, files: meta?.files[entry.turn] ?? [], context: context,
                            developer: developer, showsChip: toolDetail == .detailed,
-                           offersContinue: context.isLast && ChatReplyContext.endsOnShortReply(turn: entry.turn, in: entries),
+                           offersContinue: context.isLast && ChatReplyContext.offersContinue(turn: entry.turn, in: entries),
                            changes: context.isLast ? ChatReplyContext.changes(turn: entry.turn, in: entries) : [],
                            extras: replyExtras)
         }
@@ -373,14 +373,21 @@ public extension ChatReplyContext {
     /// A reply longer than this is an answer, not a line said before a step (as `EmptyReply` judges it).
     internal static let shortReply = 300
 
-    /// Whether the turn ends on a short line of text that isn't a question: often a step announced and not taken
-    /// ("Now the journey. Let me write Chapter 3."), so the reply offers Continue. A finished short answer gets the
-    /// button too, which does nothing until pressed; unlike running the turn on its own, it can't write what the
-    /// user hasn't asked for (LocalLM Chat, 2026-12-10).
-    internal static func endsOnShortReply(turn: Int, in entries: [HostTranscript.Entry]) -> Bool {
-        guard let last = entries.last(where: { $0.turn == turn }), case .assistant(let text) = last.content else { return false }
-        let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !line.isEmpty && line.count <= shortReply && !line.hasSuffix("?") && !line.hasSuffix("？")
+    /// Whether the reply offers Continue: the turn ends on a short line of text that isn't a question, often a step
+    /// announced and not taken ("Now the journey. Let me write Chapter 3."), or with no answer at all, the model having
+    /// stopped after its reasoning or a tool call. A finished short answer gets the button too, which does nothing until
+    /// pressed; unlike running the turn on its own, it can't write what the user hasn't asked for (LocalLM Chat,
+    /// 2026-12-10). A stopped turn needs it most: Qwen4 35B-A3B rewrote a chapter, reasoned to "Let me write that now."
+    /// and stopped, and Retry, the only button, would have rewritten it again.
+    internal static func offersContinue(turn: Int, in entries: [HostTranscript.Entry]) -> Bool {
+        guard let last = entries.last(where: { $0.turn == turn }) else { return false }
+        switch last.content {
+        case .assistant(let text):
+            let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            return !line.isEmpty && line.count <= shortReply && !line.hasSuffix("?") && !line.hasSuffix("？")
+        case .reasoning, .toolCall: return true
+        default: return false
+        }
     }
 
     /// What the turn's tools changed, a step each ("Edited story_draft.md"): calls that ran and weren't rated as only
@@ -441,7 +448,7 @@ private struct ChatTurnFooter<Extras: View>: View {
     let context: ChatReplyContext
     let developer: Bool
     let showsChip: Bool
-    /// Continue under the last reply (`ChatReplyContext.endsOnShortReply`).
+    /// Continue under the last reply (`ChatReplyContext.offersContinue`).
     var offersContinue = false
     /// What the last turn changed (`ChatReplyContext.changes`); Retry asks first when there's any.
     var changes: [String] = []
