@@ -46,7 +46,39 @@ struct Composer: View {
             // The status lights (StatusStrip.swift).
             StatusStrip(chat: chat)
         } modelLabel: {
-            ChatModelMenu(chat: chat)
+            HStack(spacing: 12) {
+                ThinkingToggle(chat: chat)
+                ChatModelMenu(chat: chat)
+            }
+        }
+    }
+}
+
+/// Thinking on or off, beside the model under the message box: Settings' switch, where it's at hand. Long writing goes
+/// better with it off, reviews and plans with it on, and it was changed three times in one evening's story (2026-12-10).
+/// For Inkling, which always thinks, it's its "how much" setting; models with no switch (Apple's, LFM2.5 24B) show none.
+struct ThinkingToggle: View {
+    @ObservedObject var chat: ChatModel
+    @AppStorage(AppSettings.thinkingKey) private var thinking = true
+    @AppStorage(AppSettings.inklingEffortKey) private var inklingEffort = InklingEffort.standard.rawValue
+
+    var body: some View {
+        let model = chat.chatModelShown
+        if model.scheme == "mlx", model != OfferedModels.lfm25_24B.id {
+            let inkling = model == OfferedModels.inkling2Mini.id
+            let on = inkling ? inklingEffort == InklingEffort.standard.rawValue : thinking
+            Button {
+                if inkling { inklingEffort = (on ? InklingEffort.less : .standard).rawValue } else { thinking.toggle() }
+            } label: {
+                Label(inkling ? (on ? "Thinks fully" : "Thinks less") : (on ? "Thinking" : "No thinking"), systemImage: "brain")
+                    .font(.caption)
+                    .foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+            }
+            .buttonStyle(.borderless)
+            .disabled(chat.status == .responding)
+            .help(on ? "Thinks before answering: better for reviews and plans, slower for long writing. Click to turn off from the next message."
+                     : "Answers straight away: faster, and best for long writing. Click to think first from the next message.")
+            .accessibilityLabel(on ? "Thinking on" : "Thinking off")
         }
     }
 }

@@ -174,6 +174,7 @@ private struct ModelSettings: View {
     @AppStorage(AppSettings.toolPickerKey) private var toolPicker = ToolPickerChoice.apple.rawValue
     @AppStorage(AppSettings.thinkingKey) private var thinking = true
     @AppStorage(AppSettings.inklingEffortKey) private var inklingEffort = InklingEffort.standard.rawValue
+    @AppStorage(AppSettings.thinkingCapKey) private var thinkingCap = ThinkingCap.standard.rawValue
     @AppStorage(AppSettings.mtpKey) private var mtp = false
     @AppStorage(AppSettings.promptLookupKey) private var promptLookup = true
     @AppStorage(AppSettings.developerKey) private var developer = false
@@ -201,6 +202,14 @@ private struct ModelSettings: View {
                 Toggle("Let the model think before answering", isOn: $thinking)
                 Text("Qwen3.8, Gemma 4, Nemotron and similar models reason first (\"Thinking…\"), which helps with harder questions. Off, they answer straight away: faster, but less careful. Applies from your next message. Models without a switch, such as Apple's, ignore it.")
                     .font(.caption).foregroundStyle(.secondary)
+                }
+                let alwaysThinks = ModelID(model) == OfferedModels.inkling2Mini.id || ModelID(model) == OfferedModels.lfm25_24B.id
+                if thinking || alwaysThinks {
+                    Picker("How long it may think", selection: $thinkingCap) {
+                        ForEach(ThinkingCap.allCases) { Text($0.label).tag($0.rawValue) }
+                    }
+                    Text("At the limit it stops thinking and answers, or does the next step. Standard suits most work; Long gives hard problems more room. With No limit, long writing can go round in circles: the model drafts in its thinking and keeps redrafting.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 if ModelID(model) == OfferedModels.nemotron.id {
                     Text(thinking

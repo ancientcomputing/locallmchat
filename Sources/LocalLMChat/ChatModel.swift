@@ -218,6 +218,8 @@ final class ChatModel: ObservableObject {
 
     /// The effort the open session was built with (`chatEffort`), to rebuild it when Settings change it.
     private var sessionEffort: Effort?? = .none
+    /// The thinking cap the open session was built with (`chatThinkingBudget`), likewise.
+    private var sessionThinkingBudget: Int?? = .none
 
     private func settingsChanged() {
         manager.driftPolicy = AppSettings.driftPolicy(for: manager.servers)
@@ -228,7 +230,7 @@ final class ChatModel: ObservableObject {
         }
         applyPluginExclusions()
         // The thinking switch is set when a session is built: rebuild the open chat's, keeping it.
-        if chatEffort != sessionEffort, status == .ready { controller?.rebuildSession() }
+        if chatEffort != sessionEffort || chatThinkingBudget != sessionThinkingBudget, status == .ready { controller?.rebuildSession() }
         updateMTP(rebuild: true)
         updatePromptLookup(rebuild: true)
         // Settings' model is the one new chats start with. A chat keeps its model for all its replies (moving one to
@@ -944,6 +946,13 @@ final class ChatModel: ObservableObject {
         return .some(AppSettings.thinking ? .medium : .off)
     }
 
+    /// The thinking cap for the chat model (`ThinkingCap`): MLX models that think now, nil for the rest.
+    private var chatThinkingBudget: Int? {
+        guard modelID.scheme == "mlx" else { return nil }
+        let alwaysThinks = modelID == OfferedModels.inkling2Mini.id || modelID == OfferedModels.lfm25_24B.id
+        return alwaysThinks || AppSettings.thinking ? AppSettings.thinkingCap.tokens : nil
+    }
+
     private func chatSetup() -> ChatSetup {
         var setup = ChatSetup(route: .chat, instructions: chatInstructions, authorizer: authorizer)
         // An MCP server the custom instructions name ("Use exa to search the web") is offered on every message, as in
@@ -961,6 +970,8 @@ final class ChatModel: ObservableObject {
         // Inkling 2 always thinks: its own "how much" setting instead (`InklingEffort`).
         setup.options.effort = chatEffort ?? nil
         sessionEffort = chatEffort
+        setup.options.thinkingBudget = chatThinkingBudget
+        sessionThinkingBudget = .some(chatThinkingBudget)
         // Images always go through readImageText, also when Apple's on-device model is the chat model:
         // it's then two models, one for chat and one for images (decided 2026-10-24). The on-device model
         // looks at them in its image role (the Images setting) and text recognition keeps the

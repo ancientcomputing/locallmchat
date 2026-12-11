@@ -17,6 +17,10 @@ enum AppSettings {
     static let thinkingKey = "thinking"
     /// How much Inkling 2 thinks ("default" or "less"): it always thinks, so the thinking switch doesn't apply to it.
     static let inklingEffortKey = "inklingEffort"
+    /// How long a reply may think in one step (`ThinkingCap`), Standard by default: Qwen4 35B-A3B drafted a chapter in
+    /// its thinking, kept redrafting it, and was stopped for a loop on every try, the chapter never written (LocalLM
+    /// Chat, 2026-12-10; docs/83 part 1).
+    static let thinkingCapKey = "thinkingCap"
     /// Settings › Models › Speed helper (MTP): off by default, the user's opt-in (2026-11-14).
     static let mtpKey = "mtpSpeedHelper"
     /// Prompt lookup: the SDK's guesses of the reply's next words from text already in the chat. On for every model
@@ -72,6 +76,7 @@ enum AppSettings {
             toolPickerKey: ToolPickerChoice.apple.rawValue,
             thinkingKey: true,
             inklingEffortKey: InklingEffort.standard.rawValue,
+            thinkingCapKey: ThinkingCap.standard.rawValue,
             mtpKey: false,
             promptLookupKey: true,
             maxToolsKey: 5,
@@ -104,6 +109,9 @@ enum AppSettings {
     static var thinking: Bool { UserDefaults.standard.bool(forKey: thinkingKey) }
     static var inklingEffort: InklingEffort {
         UserDefaults.standard.string(forKey: inklingEffortKey).flatMap(InklingEffort.init) ?? .standard
+    }
+    static var thinkingCap: ThinkingCap {
+        UserDefaults.standard.string(forKey: thinkingCapKey).flatMap(ThinkingCap.init) ?? .standard
     }
     static var mtp: Bool { UserDefaults.standard.bool(forKey: mtpKey) }
     /// On outside developer mode, whatever was stored when it was a switch everyone saw.
@@ -380,6 +388,30 @@ enum InklingEffort: String, CaseIterable, Identifiable {
     /// The session's effort: nil leaves the template's default (0.9); `.off` is its `none`.
     var effort: Effort? { self == .standard ? nil : .off }
     var label: String { self == .standard ? "As much as it needs (best answers)" : "Less (about a quarter faster)" }
+}
+
+/// How long a reply may think in one step, in tokens (`SessionOptions.thinkingBudget`): at the cap the model's thinking
+/// is closed and it goes on to its answer or tool call. Per model call, so a turn that reads, edits and thinks again gets
+/// it each time. Standard is about two and a half minutes at 40 tokens a second.
+enum ThinkingCap: String, CaseIterable, Identifiable {
+    case short, standard, long, none
+    var id: String { rawValue }
+    var tokens: Int? {
+        switch self {
+        case .short: 2_000
+        case .standard: 6_000
+        case .long: 16_000
+        case .none: nil
+        }
+    }
+    var label: String {
+        switch self {
+        case .short: "Short"
+        case .standard: "Standard"
+        case .long: "Long"
+        case .none: "No limit"
+        }
+    }
 }
 
 /// Settings › Picking tools. Automatic: the Qwen3-4B decider when it fits beside the chat model, else Apple's
