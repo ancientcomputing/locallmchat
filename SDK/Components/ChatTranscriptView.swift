@@ -309,7 +309,7 @@ public struct ChatTranscriptView<Empty: View, ReplyExtras: View, Widget: View, C
     private func failureShown(after last: Int, _ entries: [HostTranscript.Entry]) -> ChatPlainToolRow<Widget>.Failure {
         let turn = entries[last].turn
         let later = entries[(last + 1)...].prefix { $0.turn == turn }
-        if later.contains(where: { if case .toolCall(let record) = $0.content { record.state == .finished } else { false } }) {
+        if later.contains(where: { if case .toolCall(let record) = $0.content { record.state == .finished && !ChatToolCallText.reportedError(record) } else { false } }) {
             return .recovered
         }
         let isLatest = entries.last?.turn == turn
@@ -782,7 +782,11 @@ private struct ChatPlainToolRow<Widget: View>: View {
                         Image(systemName: "nosign")
                         Text("Not run: " + ChatToolCallText.lowercasedFirst(label.doing))
                     }
-                } else if case .failed? = records.last?.state {
+                } else if let last = records.last, ChatToolCallText.didFail(last) {
+                    // A built-in tool reports a failure as its result ("Error: …") rather than failing the call: it read
+                    // "Found your location" when no location was found (ChatAgain, 2026-11-25). Such a failure the model
+                    // fixed in the turn reads as one too: an edit whose quote missed by a blank line, redone at once, read
+                    // "Something went wrong while using Files" twice (LocalLM Chat, 2026-12-10).
                     switch failure {
                     case .recovered:
                         Image(systemName: "arrow.uturn.right")
@@ -797,11 +801,6 @@ private struct ChatPlainToolRow<Widget: View>: View {
                 } else if records.contains(where: { if case .denied = $0.state { true } else { false } }) {
                     Image(systemName: "nosign")
                     Text("Not allowed: " + ChatToolCallText.lowercasedFirst(label.doing))
-                } else if let last = records.last, last.mcpResult == nil, last.output?.hasPrefix("Error:") == true {
-                    // A built-in tool reports a failure as its result ("Error: …") rather than failing the call: it read
-                    // "Found your location" when no location was found (ChatAgain, 2026-11-25).
-                    Image(systemName: "exclamationmark.circle")
-                    Text("Something went wrong while " + ChatToolCallText.lowercasedFirst(label.doing))
                 } else {
                     Text(label.done)
                 }
@@ -881,7 +880,15 @@ enum ChatToolCallText {
         case "writeDocument", "writeWorkspaceFile": return pair("Saving \(file ?? "a file")", "Saved \(file ?? "a file")")
         case "editWorkspaceFile", "applyPatch": return pair("Editing \(file ?? "a file")", "Edited \(file ?? "a file")")
         case "deleteWorkspaceFile": return pair("Deleting \(file ?? "a file")", "Deleted \(file ?? "a file")")
-        case "listWorkspaceFiles", "workspaceTree": return pair("Looking at your files", "Looked at your files")
+        case "readFile": return pair("Reading \(file ?? "a file")", "Read \(file ?? "a file")")
+        case "writeFile": return pair("Saving \(file ?? "a file")", "Saved \(file ?? "a file")")
+        case "editFile": return pair("Editing \(file ?? "a file")", "Edited \(file ?? "a file")")
+        case "deleteFile": return pair("Deleting \(file ?? "a file")", "Deleted \(file ?? "a file")")
+        case "copyFile":
+            let from = argument("fromPath", of: record).map { ($0 as NSString).lastPathComponent }.flatMap { $0.isEmpty ? nil : $0 }
+            return pair("Copying \(from ?? "a file")", "Copied \(from ?? "a file")")
+        case "searchFiles": return pair("Searching your files", "Searched your files")
+        case "listFiles", "listWorkspaceFiles", "workspaceTree": return pair("Looking at your files", "Looked at your files")
         case "searchWorkspace": return pair("Searching your files", "Searched your files")
         case "fetchWebPage", "readWebPage", "searchWebPage":
             let what = host ?? "a web page"
@@ -897,11 +904,27 @@ enum ChatToolCallText {
 
     static func lowercasedFirst(_ text: String) -> String { text.prefix(1).lowercased() + text.dropFirst() }
 
-    /// A string argument of the call, for its file or page.
+    /// A built-in tool's failure given as its result ("Error: …") rather than as a failed call.
+    static func reportedError(_ record: ToolCallRecord) -> Bool {
+        record.state == .finished && record.mcpResult == nil && record.output?.hasPrefix("Error:") == true
+    }
+
+    /// The call failed, either way, and not by being refused before it ran ("Not run: …", said as such).
+    static func didFail(_ record: ToolCallRecord) -> Bool {
+        if case .failed(let reason) = record.state { return !reason.hasPrefix("Not run:") }
+        return reportedError(record)
+    }
+
+    /// A string argument of the call, for its file or page. A saved chat keeps only the arguments' JSON
+    /// (`argumentsDescription`): a reopened chat's file calls read "Saved a file" without it.
     private static func argument(_ key: String, of record: ToolCallRecord) -> String? {
-        guard case .structure(let properties, _)? = record.arguments?.kind, case .string(let value)? = properties[key]?.kind
-        else { return nil }
-        return value
+        if case .structure(let properties, _)? = record.arguments?.kind {
+            guard case .string(let value)? = properties[key]?.kind else { return nil }
+            return value
+        }
+        guard let data = record.argumentsDescription.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return object[key] as? String
     }
 
     /// A source's name for a call saved before its record kept one, without reading live server state.
