@@ -237,7 +237,10 @@ public struct ChatTranscriptView<Empty: View, ReplyExtras: View, Widget: View, C
             let context = ChatReplyContext(turn: entry.turn, isLast: index == entries.count - 1,
                                            text: replyText(turn: entry.turn, entries), info: meta?.turns[entry.turn])
             ChatTurnFooter(controller: controller, files: meta?.files[entry.turn] ?? [], context: context,
-                           developer: developer, showsChip: toolDetail == .detailed, extras: replyExtras)
+                           developer: developer, showsChip: toolDetail == .detailed,
+                           offersContinue: context.isLast && ChatReplyContext.endsOnShortReply(turn: entry.turn, in: entries),
+                           changes: context.isLast ? ChatReplyContext.changes(turn: entry.turn, in: entries) : [],
+                           extras: replyExtras)
         }
         cards(after: index + 1)
     }
@@ -355,6 +358,42 @@ public extension ChatReplyContext {
         }
         .joined(separator: "\n\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
+
+    /// What Continue sends: a message the chat shows, as the user would type it. Just the word, so it fits whatever
+    /// the step was (the user's call, 2026-12-10).
+    internal static var continueMessage: String { "Continue." }
+
+    /// Why Retry asks: running the message again doesn't undo what the turn's tools did, and may do it again.
+    internal static func retryWarning(_ changes: [String]) -> String {
+        let listed = changes.prefix(3).joined(separator: ", ") + (changes.count > 3 ? ", and more" : "")
+        return "This reply already made changes (\(listed)). Retry runs your message again from the start: it doesn't "
+            + "undo those changes, and they may be made again."
+    }
+
+    /// A reply longer than this is an answer, not a line said before a step (as `EmptyReply` judges it).
+    internal static let shortReply = 300
+
+    /// Whether the turn ends on a short line of text that isn't a question: often a step announced and not taken
+    /// ("Now the journey. Let me write Chapter 3."), so the reply offers Continue. A finished short answer gets the
+    /// button too, which does nothing until pressed; unlike running the turn on its own, it can't write what the
+    /// user hasn't asked for (LocalLM Chat, 2026-12-10).
+    internal static func endsOnShortReply(turn: Int, in entries: [HostTranscript.Entry]) -> Bool {
+        guard let last = entries.last(where: { $0.turn == turn }), case .assistant(let text) = last.content else { return false }
+        let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !line.isEmpty && line.count <= shortReply && !line.hasSuffix("?") && !line.hasSuffix("？")
+    }
+
+    /// What the turn's tools changed, a step each ("Edited story_draft.md"): calls that ran and weren't rated as only
+    /// reading. A call with no rating counts, as `EmptyReply.changedSomething` counts it. Retry runs the turn again
+    /// without undoing these, so it asks first.
+    internal static func changes(turn: Int, in entries: [HostTranscript.Entry]) -> [String] {
+        entries.filter { $0.turn == turn }.reduce(into: [String]()) { steps, entry in
+            guard case .toolCall(let record) = entry.content, record.state == .finished, record.impact != .read,
+                  !ChatToolCallText.didFail(record) else { return }
+            let step = ChatToolCallText.plain(record).done
+            if !steps.contains(step) { steps.append(step) }
+        }
+    }
 }
 
 /// An empty chat: an icon, a heading, what the app can do, and a few messages to try.
@@ -402,8 +441,13 @@ private struct ChatTurnFooter<Extras: View>: View {
     let context: ChatReplyContext
     let developer: Bool
     let showsChip: Bool
+    /// Continue under the last reply (`ChatReplyContext.endsOnShortReply`).
+    var offersContinue = false
+    /// What the last turn changed (`ChatReplyContext.changes`); Retry asks first when there's any.
+    var changes: [String] = []
     let extras: (ChatReplyContext) -> Extras
     @State private var hovering = false
+    @State private var confirmingRetry = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -423,7 +467,12 @@ private struct ChatTurnFooter<Extras: View>: View {
             HStack(spacing: 12) {
                 if !context.text.isEmpty { ChatCopyButton(text: context.text).opacity(context.isLast || hovering ? 1 : 0) }
                 if context.isLast, controller.canRegenerate {
-                    ChatReplyActionButton(systemImage: "arrow.clockwise", help: "Retry") { controller.regenerate() }
+                    if offersContinue {
+                        ChatReplyActionButton(systemImage: "arrow.right.circle", help: "Continue") { controller.send(ChatReplyContext.continueMessage, attachments: []) }
+                    }
+                    ChatReplyActionButton(systemImage: "arrow.clockwise", help: "Retry") {
+                        if changes.isEmpty { controller.regenerate() } else { confirmingRetry = true }
+                    }
                     ChatReplyActionButton(systemImage: "pencil", help: "Edit your message") { controller.editLast() }
                 }
                 if showsChip, let info = context.info { ToolChoiceChip(info: info, developer: developer) }
@@ -432,6 +481,15 @@ private struct ChatTurnFooter<Extras: View>: View {
             }
             .contentShape(Rectangle())
             .onHover { hovering = $0 }
+            .confirmationDialog("Retry this reply?", isPresented: $confirmingRetry) {
+                if offersContinue {
+                    Button("Continue Instead") { controller.send(ChatReplyContext.continueMessage, attachments: []) }
+                }
+                Button("Retry Anyway") { controller.regenerate() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(ChatReplyContext.retryWarning(changes))
+            }
         }
     }
 }
