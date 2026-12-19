@@ -175,6 +175,7 @@ private struct ModelSettings: View {
     @AppStorage(AppSettings.thinkingKey) private var thinking = true
     @AppStorage(AppSettings.inklingEffortKey) private var inklingEffort = InklingEffort.standard.rawValue
     @AppStorage(AppSettings.thinkingCapKey) private var thinkingCap = ThinkingCap.standard.rawValue
+    @AppStorage(AppSettings.qwenThinkingKey) private var qwenThinking = AppSettings.qwenThinking.rawValue
     @AppStorage(AppSettings.mtpKey) private var mtp = false
     @AppStorage(AppSettings.promptLookupKey) private var promptLookup = true
     @AppStorage(AppSettings.developerKey) private var developer = false
@@ -195,6 +196,12 @@ private struct ModelSettings: View {
                     }
                     Text("Inkling always thinks before it answers. Less gives shorter thinking and slightly less careful answers. Applies from your next message.")
                         .font(.caption).foregroundStyle(.secondary)
+                } else if let id = ModelID(model), QwenThinking.applies(to: id) {
+                    Picker("How much Qwen4 thinks", selection: $qwenThinking) {
+                        ForEach(QwenThinking.allCases) { Text($0.label).tag($0.rawValue) }
+                    }
+                    Text("High suits reviews, plans and hard questions. Low plans briefly, then writes: good for long writing. Off answers straight away. Applies from your next message.")
+                        .font(.caption).foregroundStyle(.secondary)
                 } else if ModelID(model) == OfferedModels.lfm25_24B.id {
                     Text("LFM2.5 24B always thinks before it answers, so there's no switch for it.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -204,7 +211,8 @@ private struct ModelSettings: View {
                     .font(.caption).foregroundStyle(.secondary)
                 }
                 let alwaysThinks = ModelID(model) == OfferedModels.inkling2Mini.id || ModelID(model) == OfferedModels.lfm25_24B.id
-                if thinking || alwaysThinks {
+                let qwenThinks = ModelID(model).map { QwenThinking.applies(to: $0) } == true ? qwenThinking != QwenThinking.off.rawValue : thinking
+                if qwenThinks || alwaysThinks {
                     Picker("How long it may think", selection: $thinkingCap) {
                         ForEach(ThinkingCap.allCases) { Text($0.label).tag($0.rawValue) }
                     }

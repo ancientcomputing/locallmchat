@@ -943,6 +943,7 @@ final class ChatModel: ObservableObject {
     private var chatEffort: Effort?? {
         guard modelID.scheme == "mlx" else { return .none }
         if modelID == OfferedModels.inkling2Mini.id { return .some(AppSettings.inklingEffort.effort) }
+        if QwenThinking.applies(to: modelID) { return .some(AppSettings.qwenThinking.effort) }
         return .some(AppSettings.thinking ? .medium : .off)
     }
 
@@ -950,7 +951,8 @@ final class ChatModel: ObservableObject {
     private var chatThinkingBudget: Int? {
         guard modelID.scheme == "mlx" else { return nil }
         let alwaysThinks = modelID == OfferedModels.inkling2Mini.id || modelID == OfferedModels.lfm25_24B.id
-        return alwaysThinks || AppSettings.thinking ? AppSettings.thinkingCap.tokens : nil
+        let thinks = QwenThinking.applies(to: modelID) ? AppSettings.qwenThinking != .off : AppSettings.thinking
+        return alwaysThinks || thinks ? AppSettings.thinkingCap.tokens : nil
     }
 
     private func chatSetup() -> ChatSetup {

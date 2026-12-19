@@ -61,10 +61,29 @@ struct ThinkingToggle: View {
     @ObservedObject var chat: ChatModel
     @AppStorage(AppSettings.thinkingKey) private var thinking = true
     @AppStorage(AppSettings.inklingEffortKey) private var inklingEffort = InklingEffort.standard.rawValue
+    @AppStorage(AppSettings.qwenThinkingKey) private var qwenThinking = AppSettings.qwenThinking.rawValue
 
     var body: some View {
         let model = chat.chatModelShown
-        if model.scheme == "mlx", model != OfferedModels.lfm25_24B.id {
+        if QwenThinking.applies(to: model) {
+            // Qwen4 has three levels: a menu, as the model beside it.
+            let level = QwenThinking(rawValue: qwenThinking) ?? .high
+            Menu {
+                Picker("Thinking", selection: $qwenThinking) {
+                    ForEach(QwenThinking.allCases) { Text($0.label).tag($0.rawValue) }
+                }
+                .pickerStyle(.inline)
+            } label: {
+                Label("Thinking: \(level.label)", systemImage: "brain")
+                    .font(.caption)
+                    .foregroundStyle(level == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.visible)
+            .fixedSize()
+            .disabled(chat.status == .responding)
+            .help("How much Qwen4 thinks before answering. High: reviews, plans, hard questions. Low: a short plan, then it writes; good for long writing. Off: answers straight away. From the next message.")
+        } else if model.scheme == "mlx", model != OfferedModels.lfm25_24B.id {
             let inkling = model == OfferedModels.inkling2Mini.id
             let on = inkling ? inklingEffort == InklingEffort.standard.rawValue : thinking
             Button {

@@ -21,6 +21,9 @@ enum AppSettings {
     /// its thinking, kept redrafting it, and was stopped for a loop on every try, the chapter never written (LocalLM
     /// Chat, 2026-12-10; docs/83 part 1).
     static let thinkingCapKey = "thinkingCap"
+    /// How much Qwen4 thinks (`QwenThinking`): its template has levels, not on and off. Unset, it follows the thinking
+    /// switch (on is High, off is Off), so nothing changes for someone who never picks.
+    static let qwenThinkingKey = "qwenThinking"
     /// Settings › Models › Speed helper (MTP): off by default, the user's opt-in (2026-11-14).
     static let mtpKey = "mtpSpeedHelper"
     /// Prompt lookup: the SDK's guesses of the reply's next words from text already in the chat. On for every model
@@ -109,6 +112,9 @@ enum AppSettings {
     static var thinking: Bool { UserDefaults.standard.bool(forKey: thinkingKey) }
     static var inklingEffort: InklingEffort {
         UserDefaults.standard.string(forKey: inklingEffortKey).flatMap(InklingEffort.init) ?? .standard
+    }
+    static var qwenThinking: QwenThinking {
+        UserDefaults.standard.string(forKey: qwenThinkingKey).flatMap(QwenThinking.init) ?? (thinking ? .high : .off)
     }
     static var thinkingCap: ThinkingCap {
         UserDefaults.standard.string(forKey: thinkingCapKey).flatMap(ThinkingCap.init) ?? .standard
@@ -388,6 +394,32 @@ enum InklingEffort: String, CaseIterable, Identifiable {
     /// The session's effort: nil leaves the template's default (0.9); `.off` is its `none`.
     var effort: Effort? { self == .standard ? nil : .off }
     var label: String { self == .standard ? "As much as it needs (best answers)" : "Less (about a quarter faster)" }
+}
+
+/// How much Qwen4 thinks: its chat template's `reasoning_effort` (high is its default). Low suits long writing: a short
+/// plan, then the prose, where High drafted a chapter in its thinking and redrafted it until the loop check stopped it
+/// (2026-12-10). Needs Inference from 2026-12-19 on; before it, Low thinks as High.
+enum QwenThinking: String, CaseIterable, Identifiable {
+    case high, low, off
+    var id: String { rawValue }
+    /// The session's effort. Medium, not high, for High: the SDK sends it as the template's default, so a chat started
+    /// before the levels renders the same and keeps its prompt cache.
+    var effort: Effort {
+        switch self {
+        case .high: .medium
+        case .low: .low
+        case .off: .off
+        }
+    }
+    var label: String {
+        switch self {
+        case .high: "High"
+        case .low: "Low"
+        case .off: "Off"
+        }
+    }
+    /// A Qwen4 model, whose template has the levels.
+    static func applies(to model: ModelID) -> Bool { model.scheme == "mlx" && model.rest.lowercased().contains("qwen4") }
 }
 
 /// How long a reply may think in one step, in tokens (`SessionOptions.thinkingBudget`): at the cap the model's thinking
