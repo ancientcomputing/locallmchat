@@ -974,6 +974,11 @@ final class ChatModel: ObservableObject {
         sessionEffort = chatEffort
         setup.options.thinkingBudget = chatThinkingBudget
         sessionThinkingBudget = .some(chatThinkingBudget)
+        // A reply that stops (nothing to show, a step announced and not taken, a loop) isn't run again quietly: each
+        // quiet try started over and threw the thinking away, minutes a try, and the user watched the turn restart
+        // (Inkling 2 Mini, "The Broom", 2026-12-19: three tries of about 9,000 characters' thinking each). The card says
+        // so at once, with Continue and Retry.
+        setup.retriesEmptyReply = false
         // Images always go through readImageText, also when Apple's on-device model is the chat model:
         // it's then two models, one for chat and one for images (decided 2026-10-24). The on-device model
         // looks at them in its image role (the Images setting) and text recognition keeps the
