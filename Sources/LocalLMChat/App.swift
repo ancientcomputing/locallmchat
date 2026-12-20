@@ -23,6 +23,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     /// saves the conversation. The same for a compaction after a reply (2026-11-05: quitting while one ran crashed):
     /// it's dropped, and the chat stays as it was.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        // The Speedometer's window closing as the app quits isn't the user closing it: it opens again next launch.
+        SpeedPanel.quitting = true
         guard let chat else { return .terminateNow }
         let compacting = chat.controller?.isCompacting == true
         guard chat.status == .responding || compacting else { return .terminateNow }
@@ -55,6 +57,7 @@ struct LocalLMChatApp: App {
         WindowGroup("LocalLM Chat", id: "main") {
             RootView(chat: chat, library: chat.library)
                 .onAppear { appDelegate.chat = chat }
+                .modifier(SpeedPanelReopener())
         }
         .handlesExternalEvents(matching: [])
         .defaultSize(width: 1000, height: 760)

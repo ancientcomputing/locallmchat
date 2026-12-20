@@ -27,8 +27,14 @@ struct SpeedPanel: View {
         }
         .background(WindowLevelSetter(floating: onTop))
         .contextMenu { Toggle("Keep on Top", isOn: $onTop) }
-        .onAppear { MLXSpeedMeter.isLive = true }
-        .onDisappear { MLXSpeedMeter.isLive = false }
+        .onAppear {
+            MLXSpeedMeter.isLive = true
+            UserDefaults.standard.set(true, forKey: SpeedPanel.openKey)
+        }
+        .onDisappear {
+            MLXSpeedMeter.isLive = false
+            if !SpeedPanel.quitting { UserDefaults.standard.set(false, forKey: SpeedPanel.openKey) }
+        }
     }
 }
 
@@ -64,4 +70,23 @@ extension SpeedPanel {
     static let windowID = "speed"
     /// Whether the Speedometer floats above other windows; on by default.
     static let onTopKey = "speedometerOnTop"
+    /// Whether the Speedometer was open when the app quit: it opens again at launch, so the first message after a
+    /// relaunch is metered too (it meters only while open; 2026-12-20).
+    static let openKey = "speedometerOpen"
+    /// Set as the app quits (`applicationShouldTerminate`): its window closing then doesn't count as closed.
+    nonisolated(unsafe) static var quitting = false
+}
+
+/// Opens the Speedometer as the main window first appears, when it was open at the last quit.
+struct SpeedPanelReopener: ViewModifier {
+    @Environment(\.openWindow) private var openWindow
+    nonisolated(unsafe) private static var done = false
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            guard !Self.done else { return }
+            Self.done = true
+            if UserDefaults.standard.bool(forKey: SpeedPanel.openKey) { openWindow(id: SpeedPanel.windowID) }
+        }
+    }
 }
