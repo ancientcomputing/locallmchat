@@ -108,6 +108,12 @@ final class ChatModel: ObservableObject {
         // Development builds only: LOCALLMCHAT_PROMPT_CACHE=off reads every prompt in full, to tell a prompt-cache
         // fault from the model's own behavior (a replay with it on and off).
         if ProcessInfo.processInfo.environment["LOCALLMCHAT_PROMPT_CACHE"] == "off" { promptCache = .off }
+        // LOCALLMCHAT_PROMPT_CACHE_DIR=<folder>: quick resume on, in that folder, unencrypted, so a relaunch test keeps
+        // out of the user's cache and Keychain key (the first message after a relaunch read the whole chat,
+        // 2026-12-19).
+        if let dir = ProcessInfo.processInfo.environment["LOCALLMCHAT_PROMPT_CACHE_DIR"] {
+            promptCache = .tiered(disk: MLXPromptCacheDisk(directory: URL(fileURLWithPath: dir, isDirectory: true), sensitive: false))
+        }
         #endif
         var limits = MLXPreflightLimits()
         mlx = MLXModelProvider(
