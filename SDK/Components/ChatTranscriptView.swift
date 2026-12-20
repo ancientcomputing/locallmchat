@@ -368,6 +368,12 @@ public extension ChatReplyContext {
     /// the step was (the user's call, 2026-12-10).
     internal static var continueMessage: String { "Continue." }
 
+    /// A stopped-reply card's words when Continue can carry the turn on: what happened, and that Continue picks up.
+    internal static func stoppedMidStep(_ empty: EmptyReply) -> String {
+        (empty.announced ? "The model said what it would do next, then stopped." : "The model stopped before answering.")
+            + " Continue picks up where it left off."
+    }
+
     /// Why Retry asks: running the message again doesn't undo what the turn's tools did, and may do it again.
     internal static func retryWarning(_ changes: [String]) -> String {
         let listed = changes.prefix(3).joined(separator: ", ") + (changes.count > 3 ? ", and more" : "")
