@@ -116,10 +116,13 @@ final class ChatModel: ObservableObject {
         }
         #endif
         var limits = MLXPreflightLimits()
+        // No cap on model calls in a turn: a turn that worked through a list of edits (16 reads, searches and edits)
+        // reached the SDK's 16, failed, and was rolled out of what the model reads, its edits kept and the prompt
+        // cache no longer matching ("The Broom", 2026-12-20). A model that loops is stopped by the loop check, or Stop.
         mlx = MLXModelProvider(
             cacheDirectory: cacheDir, residentModelLimit: 2, preflightLimits: limits,
             pinnedRevisions: Dictionary(uniqueKeysWithValues: OfferedModels.pinned.map { ($0.repo, $0.revision) }),
-            promptCache: promptCache)
+            maxModelCallsPerTurn: .max, promptCache: promptCache)
         // Chat models are MLX only: Apple's on-device model isn't offered as a chat model (the user's call,
         // 2026-10-24). It still looks at images for readImageText (ImagesPlugin's looker, which uses it
         // directly). Script runs keep it as a provider, for the evals that run on it (-model system).
