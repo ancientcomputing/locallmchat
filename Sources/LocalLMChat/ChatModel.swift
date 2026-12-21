@@ -706,10 +706,11 @@ final class ChatModel: ObservableObject {
     }
 
     /// Settings › Models › Long chats, or General's switch, changed: the open chat takes it now, not when it's next
-    /// opened. The chat checks its size after each reply (`ChatController`), so it compacts after its next one when
-    /// it's past the new point. A point set on 2026-12-21 waited for a reopen, and a chat at 210K never compacted.
+    /// opened, and compacts at once when it's past the new point and idle (`ChatController.compactIfNeeded`); during
+    /// a reply, after it. A point set on 2026-12-21 waited for a reopen, and a chat at 210K never compacted.
     func compactionSettingsChanged() {
         controller?.configuration.compactionPolicy = compactionPolicy()
+        controller?.compactIfNeeded()
     }
 
     /// The open chat's turn loop, as this app sets it up.

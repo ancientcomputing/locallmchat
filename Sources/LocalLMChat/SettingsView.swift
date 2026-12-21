@@ -36,7 +36,7 @@ private struct GeneralSettings: View {
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Summarize long chats when each model needs it", isOn: $compactsByModel)
                     .onChange(of: compactsByModel) { _, _ in chat.compactionSettingsChanged() }
-                Text("A long chat's earlier messages become a summary at a size tested for each model, or sooner if this Mac's memory needs it, rather than at 32,000 tokens for every local model. Tested so far: Gemma 4 E4B, at 36,000, LFM2.5 24B, at 40,000, LFM3 1.7B, at 80,000, Gemma 4 12B, at 88,000, Gemma 4 31B, at 108,000, Gemma 4 26B, at 176,000, Nemotron 3.5 Lightning, Ternary Bonsai 2.5 and Qwen3.8 27B, at 200,000, Qwen4 35B, at 360,000, and Inkling 2 Mini, at 450,000, with earlier tool results kept whole. Other models summarize at 32,000 as before. Settings › Models sets your own point for a model. The open chat takes a change from its next reply.")
+                Text("A long chat's earlier messages become a summary at a size tested for each model, or sooner if this Mac's memory needs it, rather than at 32,000 tokens for every local model. Tested so far: Gemma 4 E4B, at 36,000, LFM2.5 24B, at 40,000, LFM3 1.7B, at 80,000, Gemma 4 12B, at 88,000, Gemma 4 31B, at 108,000, Gemma 4 26B, at 176,000, Nemotron 3.5 Lightning, Ternary Bonsai 2.5 and Qwen3.8 27B, at 200,000, Qwen4 35B, at 360,000, and Inkling 2 Mini, at 450,000, with earlier tool results kept whole. Other models summarize at 32,000 as before. Settings › Models sets your own point for a model. The open chat takes a change at once.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             FilesFolderSection(chat: chat)
@@ -311,7 +311,7 @@ private struct LongChatSection: View {
         return "When a chat passes this size, its earlier messages become a summary. Empty: \(empty). Smaller keeps the "
             + "model sharper in a long chat, with more summaries; the summary still comes sooner if this Mac's memory or "
             + "the model's context window needs it. At least \(AppSettings.minimumCompactionPoint.formatted()). "
-            + "The open chat takes a change at once: past the new size, it's summarized after its next reply."
+            + "The open chat takes a change at once: past the new size, it's summarized now, or after the reply in progress."
     }
 }
 
