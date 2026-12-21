@@ -107,8 +107,11 @@ public struct ChatTranscriptView<Empty: View, ReplyExtras: View, Widget: View, C
                     ForEach(Array(entries.enumerated().dropFirst(first)), id: \.element.id) { index, entry in
                         row(index, entry, entries, meta)
                     }
-                    if let reply = replyInProgress {
+                    if let reply = replyInProgress, !ChatReplyContext.isShownAlready(reply, in: entries) {
                         ReplyInProgressView(reply: reply)
+                    } else if replyInProgress != nil {
+                        // Its thinking and line are in the chat already; its tool is running.
+                        HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Working…").foregroundStyle(.secondary) }
                     } else if controller.isCompacting {
                         HStack(spacing: 8) {
                             ProgressView().controlSize(.small)
@@ -367,6 +370,22 @@ public extension ChatReplyContext {
     /// What Continue sends: a message the chat shows, as the user would type it. Just the word, so it fits whatever
     /// the step was (the user's call, 2026-12-10).
     internal static var continueMessage: String { "Continue." }
+
+    /// Whether the reply in progress is already in the chat: as a tool call starts, the turn's replies so far are added
+    /// in place (Core), while the reply in progress still holds the same call's thinking and line until the next model
+    /// call begins, so it showed twice (LocalLM Chat, 2026-12-20).
+    internal static func isShownAlready(_ reply: HostTranscript.ReplyInProgress, in entries: [HostTranscript.Entry]) -> Bool {
+        guard let turn = entries.last?.turn else { return false }
+        let ofTurn = entries.reversed().prefix { $0.turn == turn }
+        let answer = reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !answer.isEmpty {
+            for entry in ofTurn { if case .assistant(let text) = entry.content { return text.trimmingCharacters(in: .whitespacesAndNewlines) == answer } }
+            return false
+        }
+        guard let reasoning = reply.reasoning?.trimmingCharacters(in: .whitespacesAndNewlines), !reasoning.isEmpty else { return false }
+        for entry in ofTurn { if case .reasoning(let text) = entry.content { return text.trimmingCharacters(in: .whitespacesAndNewlines) == reasoning } }
+        return false
+    }
 
     /// A stopped-reply card's words when Continue can carry the turn on: what happened, and that Continue picks up.
     internal static func stoppedMidStep(_ empty: EmptyReply) -> String {
