@@ -285,33 +285,41 @@ private struct LongChatSection: View {
     @ObservedObject var chat: ChatModel
     let id: ModelID
     let compactsByModel: Bool
-    @State private var point: Int?
+    @State private var share = 100
 
     private var tested: Int? { CompactionPolicy.measured[id.rawValue] }
-    private var standard: Int { id.scheme == "mlx" ? 32_000 : 100_000 }
-    private var usual: Int { compactsByModel ? tested ?? standard : standard }
+    private var usual: Int { AppSettings.usualCompactionPoint(for: id.rawValue, byModel: compactsByModel) }
+    /// The shares that stay above the smallest point (a 32,000 model has no 25%), and the one saved, whatever it is.
+    private var choices: [Int] {
+        let fitting = AppSettings.compactionShareChoices.filter { $0 == 100 || usual * $0 / 100 >= AppSettings.minimumCompactionPoint }
+        return fitting.contains(share) ? fitting : (fitting + [share]).sorted(by: >)
+    }
 
     var body: some View {
         Section("Long chats") {
-            TextField("Summarize at (tokens)", value: Binding(get: { point }, set: { new in
-                AppSettings.setCompactionPoint(new, for: id)
-                point = AppSettings.compactionPoint(for: id)
+            Picker("Summarize at", selection: Binding(get: { share }, set: { new in
+                AppSettings.setCompactionShare(new, for: id)
+                share = new
                 chat.compactionSettingsChanged()
-            }), format: .number, prompt: Text(usual.formatted()))
+            })) {
+                ForEach(choices, id: \.self) { percent in
+                    Text("\(percent)% · \(AppSettings.compactionPoint(percent, of: usual).formatted()) tokens").tag(percent)
+                }
+            }
             Text(caption).font(.caption).foregroundStyle(.secondary)
         }
-        .onAppear { point = AppSettings.compactionPoint(for: id) }
-        .onChange(of: id) { _, new in point = AppSettings.compactionPoint(for: new) }
+        .onAppear { share = AppSettings.compactionShare(for: id) }
+        .onChange(of: id) { _, new in share = AppSettings.compactionShare(for: new) }
     }
 
     private var caption: String {
-        let empty = if compactsByModel, let tested { "\(tested.formatted()), where this model was tested" }
-            else if tested != nil { "\(standard.formatted()), as summarizing by model is off" }
-            else { "\(standard.formatted()); this model's own point hasn't been tested" }
-        return "When a chat passes this size, its earlier messages become a summary. Empty: \(empty). Smaller keeps the "
-            + "model sharper in a long chat, with more summaries; the summary still comes sooner if this Mac's memory or "
-            + "the model's context window needs it. At least \(AppSettings.minimumCompactionPoint.formatted()). "
-            + "The open chat takes a change at once: past the new size, it's summarized now, or after the reply in progress."
+        let full = if compactsByModel, tested != nil { "where this model was tested" }
+            else if tested != nil { "the standard size, as summarizing by model is off" }
+            else { "the standard size; this model's own point hasn't been tested" }
+        return "When a chat passes this size, its earlier messages become a summary. 100% is \(usual.formatted()), \(full). "
+            + "Smaller keeps the model sharper in a long chat, with more summaries; the summary still comes sooner if this "
+            + "Mac's memory or the model's context window needs it. The open chat takes a change at once: past the new "
+            + "size, it's summarized now, or after the reply in progress."
     }
 }
 

@@ -53,9 +53,14 @@ enum AppSettings {
     /// default since 2026-11-29: a model gets its own start point only after doing no worse than 32,000 on the same long
     /// chats (no more strained turns, fewer compactions).
     static let compactsByModelKey = "compactsByModel"
-    /// Settings › Models › Long chats: the user's own compaction point per model (`ModelID.rawValue` → tokens), over the
-    /// tested start point (`CompactionPolicy.measured`) and the fixed 32,000 (2026-12-21). Qwen4 35B-A3B read well to
-    /// about 104K and lost decisions past 160K in a 31-turn fiction chat, long before its tested 360K (2026-12-20).
+    /// Settings › Models › Long chats: where each model's chats compact, as a share of its usual point
+    /// (`ModelID.rawValue` → percent: 75, 50 or 25; 100 isn't stored), the tested start point
+    /// (`CompactionPolicy.measured`) or the fixed 32,000 (2026-12-21). Qwen4 35B-A3B read well to about 104K and lost
+    /// decisions past 160K in a 31-turn fiction chat, long before its tested 360K (2026-12-20). A share, not tokens: no
+    /// six-digit number to type, and it follows the usual point if that changes.
+    static let compactionSharesKey = "compactionShares"
+    static let compactionShareChoices = [100, 75, 50, 25]
+    /// The setting's first form, tokens (2026-12-21 morning): read once and turned into the nearest share.
     static let compactionPointsKey = "compactionPoints"
     /// The smallest point a user can set: below it a chat would be summarized every few messages.
     static let minimumCompactionPoint = 16_000
@@ -126,22 +131,49 @@ enum AppSettings {
         UserDefaults.standard.string(forKey: thinkingCapKey).flatMap(ThinkingCap.init) ?? .standard
     }
     static var mtp: Bool { UserDefaults.standard.bool(forKey: mtpKey) }
-    static var compactionPoints: [String: Int] {
-        // A number, or its text (a `-compactionPoints` launch argument gives text).
-        (UserDefaults.standard.dictionary(forKey: compactionPointsKey) ?? [:]).compactMapValues { value in
-            (value as? Int) ?? (value as? String).flatMap { Int($0) }
-        }
+    /// A model's usual compaction point: its tested start point when summarizing by model is on, else the fixed rule
+    /// (32,000 for a local model, 100,000 for a remote one, as `ChatModel` sets `compactsAbove`).
+    static func usualCompactionPoint(for model: String, byModel: Bool, tested: [String: Int] = CompactionPolicy.measured) -> Int {
+        if byModel, let point = tested[model] { return point }
+        return ModelID(model)?.scheme == "mlx" ? 32_000 : 100_000
     }
-    static func compactionPoint(for id: ModelID) -> Int? { compactionPoints[id.rawValue] }
-    /// Nil goes back to the default; a point under `minimumCompactionPoint` is raised to it.
-    static func setCompactionPoint(_ tokens: Int?, for id: ModelID) {
-        var points = compactionPoints
-        points[id.rawValue] = tokens.map { max(minimumCompactionPoint, $0) }
-        UserDefaults.standard.set(points, forKey: compactionPointsKey)
+    /// `share` percent of `usual`, at least `minimumCompactionPoint`.
+    static func compactionPoint(_ share: Int, of usual: Int) -> Int { max(minimumCompactionPoint, usual * share / 100) }
+    static var compactionShares: [String: Int] {
+        migrateCompactionPoints()
+        return numbers(compactionSharesKey)
     }
-    /// The start points a chat compacts by: the tested ones when summarizing by model is on, the user's own over them.
+    static func compactionShare(for id: ModelID) -> Int { compactionShares[id.rawValue] ?? 100 }
+    static func setCompactionShare(_ share: Int, for id: ModelID) {
+        var shares = compactionShares
+        shares[id.rawValue] = share == 100 ? nil : share
+        UserDefaults.standard.set(shares, forKey: compactionSharesKey)
+    }
+    /// The start points a chat compacts by: the tested ones when summarizing by model is on, each model's share over
+    /// them (also with the switch off, then a share of the fixed rule).
     static func startPoints(byModel: Bool, tested: [String: Int] = CompactionPolicy.measured) -> [String: Int] {
-        (byModel ? tested : [:]).merging(compactionPoints) { _, mine in mine }
+        var points = byModel ? tested : [:]
+        for (model, share) in compactionShares where share != 100 {
+            points[model] = compactionPoint(share, of: usualCompactionPoint(for: model, byModel: byModel, tested: tested))
+        }
+        return points
+    }
+    /// Points saved as tokens become the nearest share of the model's usual point (180,000 for Qwen4: 50%).
+    private static func migrateCompactionPoints() {
+        let old = numbers(compactionPointsKey)
+        guard !old.isEmpty else { return }
+        var shares = numbers(compactionSharesKey)
+        for (model, tokens) in old where shares[model] == nil {
+            let usual = usualCompactionPoint(for: model, byModel: compactsByModel)
+            let nearest = compactionShareChoices.min { abs(usual * $0 / 100 - tokens) < abs(usual * $1 / 100 - tokens) } ?? 100
+            if nearest != 100 { shares[model] = nearest }
+        }
+        UserDefaults.standard.set(shares, forKey: compactionSharesKey)
+        UserDefaults.standard.removeObject(forKey: compactionPointsKey)
+    }
+    /// A dictionary of numbers; a value given as text (a launch argument) is read as a number.
+    private static func numbers(_ key: String) -> [String: Int] {
+        (UserDefaults.standard.dictionary(forKey: key) ?? [:]).compactMapValues { ($0 as? Int) ?? ($0 as? String).flatMap { Int($0) } }
     }
     /// On outside developer mode, whatever was stored when it was a switch everyone saw.
     static var promptLookup: Bool { !developer || UserDefaults.standard.bool(forKey: promptLookupKey) }
