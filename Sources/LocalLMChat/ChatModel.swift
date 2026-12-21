@@ -682,6 +682,36 @@ final class ChatModel: ObservableObject {
                                     cacheIsCold: !AppSettings.diskCache && !warmChats.contains(id))
     }
 
+    /// Where the open chat's model compacts (`ChatConfiguration.compactionPolicy`): nil for the fixed rule.
+    private func compactionPolicy() -> CompactionPolicy? {
+        // Where each model needs it: its start point, or sooner when this Mac's window share or memory says
+        // so; a model with no start point compacts at `compactsAbove`. Old tool results are then kept whole.
+        var byModel = AppSettings.compactsByModel
+        var startPoints = CompactionPolicy.measured
+        #if DEBUG
+        // Development builds only: LOCALLMCHAT_COMPACTION_POLICY=on|off|candidates, for the runs that test each start
+        // point against the fixed 32,000 on the same chats; candidates adds the start points not yet through that test,
+        // and a shipped model's new candidate (Gemma 4 12B's 88K over its 48K) takes its place, since that's what the
+        // run tests.
+        if let policy = ProcessInfo.processInfo.environment["LOCALLMCHAT_COMPACTION_POLICY"] {
+            byModel = policy != "off"
+            if policy == "candidates" { startPoints.merge(CompactionPolicy.candidates) { _, candidate in candidate } }
+        }
+        #endif
+        // The user's own point for a model (Settings › Models › Long chats) over its tested one, and with the switch off.
+        startPoints = AppSettings.startPoints(byModel: byModel, tested: startPoints)
+        guard byModel || startPoints[modelID.rawValue] != nil else { return nil }
+        let mlx = mlx
+        return CompactionPolicy(startPoints: startPoints, memoryLimit: { mlx.promptCapacity(for: $0)?.maxTokens })
+    }
+
+    /// Settings › Models › Long chats, or General's switch, changed: the open chat takes it now, not when it's next
+    /// opened. The chat checks its size after each reply (`ChatController`), so it compacts after its next one when
+    /// it's past the new point. A point set on 2026-12-21 waited for a reopen, and a chat at 210K never compacted.
+    func compactionSettingsChanged() {
+        controller?.configuration.compactionPolicy = compactionPolicy()
+    }
+
     /// The open chat's turn loop, as this app sets it up.
     private func configuration(for id: UUID) -> ChatConfiguration {
         var configuration = ChatConfiguration.standard(
@@ -721,27 +751,7 @@ final class ChatModel: ObservableObject {
             configuration.compactsAbove = above == "off" ? nil : Int(above) ?? configuration.compactsAbove
         }
         #endif
-        // Where each model needs it: its start point, or sooner when this Mac's window share or memory says
-        // so; a model with no start point compacts at `compactsAbove`. Old tool results are then kept whole.
-        var byModel = AppSettings.compactsByModel
-        var startPoints = CompactionPolicy.measured
-        #if DEBUG
-        // Development builds only: LOCALLMCHAT_COMPACTION_POLICY=on|off|candidates, for the runs that test each start
-        // point against the fixed 32,000 on the same chats; candidates adds the start points not yet through that test,
-        // and a shipped model's new candidate (Gemma 4 12B's 88K over its 48K) takes its place, since that's what the
-        // run tests.
-        if let policy = ProcessInfo.processInfo.environment["LOCALLMCHAT_COMPACTION_POLICY"] {
-            byModel = policy != "off"
-            if policy == "candidates" { startPoints.merge(CompactionPolicy.candidates) { _, candidate in candidate } }
-        }
-        #endif
-        // The user's own point for a model (Settings › Models › Long chats) over its tested one, and with the switch off.
-        startPoints = AppSettings.startPoints(byModel: byModel, tested: startPoints)
-        if byModel || startPoints[modelID.rawValue] != nil {
-            let mlx = mlx
-            configuration.compactionPolicy = CompactionPolicy(startPoints: startPoints,
-                                                              memoryLimit: { mlx.promptCapacity(for: $0)?.maxTokens })
-        }
+        configuration.compactionPolicy = compactionPolicy()
         configuration.isRejectedToolCall = { isRejectedToolCall($0) }
         // Developer mode: what the parser refused, and the model's raw text (it can hold the call's
         // argument values, so it's shown only when asked for, never logged). Also during a model test, whose
