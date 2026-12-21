@@ -35,7 +35,7 @@ private struct GeneralSettings: View {
                 Text("When on, a reopened chat continues with the model's memory of it, and what the model saw, tool results included, is saved on this Mac. When off, you still see earlier chats, but the model starts fresh.")
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Summarize long chats when each model needs it", isOn: $compactsByModel)
-                Text("A long chat's earlier messages become a summary at a size tested for each model, or sooner if this Mac's memory needs it, rather than at 32,000 tokens for every local model. Tested so far: Gemma 4 E4B, at 36,000, LFM2.5 24B, at 40,000, LFM3 1.7B, at 80,000, Gemma 4 12B, at 88,000, Gemma 4 31B, at 108,000, Gemma 4 26B, at 176,000, Nemotron 3.5 Lightning, Ternary Bonsai 2.5 and Qwen3.8 27B, at 200,000, Qwen4 35B, at 360,000, and Inkling 2 Mini, at 450,000, with earlier tool results kept whole. Other models summarize at 32,000 as before. Applies to chats you open next.")
+                Text("A long chat's earlier messages become a summary at a size tested for each model, or sooner if this Mac's memory needs it, rather than at 32,000 tokens for every local model. Tested so far: Gemma 4 E4B, at 36,000, LFM2.5 24B, at 40,000, LFM3 1.7B, at 80,000, Gemma 4 12B, at 88,000, Gemma 4 31B, at 108,000, Gemma 4 26B, at 176,000, Nemotron 3.5 Lightning, Ternary Bonsai 2.5 and Qwen3.8 27B, at 200,000, Qwen4 35B, at 360,000, and Inkling 2 Mini, at 450,000, with earlier tool results kept whole. Other models summarize at 32,000 as before. Settings › Models sets your own point for a model. Applies to chats you open next.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             FilesFolderSection(chat: chat)
@@ -179,6 +179,7 @@ private struct ModelSettings: View {
     @AppStorage(AppSettings.mtpKey) private var mtp = false
     @AppStorage(AppSettings.promptLookupKey) private var promptLookup = true
     @AppStorage(AppSettings.developerKey) private var developer = false
+    @AppStorage(AppSettings.compactsByModelKey) private var compactsByModel = true
 
     var body: some View {
         Form {
@@ -250,6 +251,7 @@ private struct ModelSettings: View {
                     Text(chat.promptLookupCaption).font(.caption).foregroundStyle(.secondary)
                 }
             }
+            if let id = ModelID(model) { LongChatSection(id: id, compactsByModel: compactsByModel) }
             Section("Picking tools") {
                 Picker("Tool picker", selection: $toolPicker) {
                     ForEach(ToolPickerChoice.allCases) { Text($0.title).tag($0.rawValue) }
@@ -271,6 +273,42 @@ private struct ModelSettings: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+/// Settings › Models › Long chats (2026-12-21): where the selected model's chats become a summary. Empty is the
+/// default: its tested start point (`CompactionPolicy.measured`) when summarizing by model is on, else 32,000 (100,000
+/// for a remote model). The user's point wins over both; this Mac's memory and the model's window still bring it
+/// sooner (`CompactionPolicy.limit`).
+private struct LongChatSection: View {
+    let id: ModelID
+    let compactsByModel: Bool
+    @State private var point: Int?
+
+    private var tested: Int? { CompactionPolicy.measured[id.rawValue] }
+    private var standard: Int { id.scheme == "mlx" ? 32_000 : 100_000 }
+    private var usual: Int { compactsByModel ? tested ?? standard : standard }
+
+    var body: some View {
+        Section("Long chats") {
+            TextField("Summarize at (tokens)", value: Binding(get: { point }, set: { new in
+                AppSettings.setCompactionPoint(new, for: id)
+                point = AppSettings.compactionPoint(for: id)
+            }), format: .number, prompt: Text(usual.formatted()))
+            Text(caption).font(.caption).foregroundStyle(.secondary)
+        }
+        .onAppear { point = AppSettings.compactionPoint(for: id) }
+        .onChange(of: id) { _, new in point = AppSettings.compactionPoint(for: new) }
+    }
+
+    private var caption: String {
+        let empty = if compactsByModel, let tested { "\(tested.formatted()), where this model was tested" }
+            else if tested != nil { "\(standard.formatted()), as summarizing by model is off" }
+            else { "\(standard.formatted()); this model's own point hasn't been tested" }
+        return "When a chat passes this size, its earlier messages become a summary. Empty: \(empty). Smaller keeps the "
+            + "model sharper in a long chat, with more summaries; the summary still comes sooner if this Mac's memory or "
+            + "the model's context window needs it. At least \(AppSettings.minimumCompactionPoint.formatted()). "
+            + "Applies to chats you open next."
     }
 }
 

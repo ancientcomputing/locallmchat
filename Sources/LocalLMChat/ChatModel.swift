@@ -735,7 +735,9 @@ final class ChatModel: ObservableObject {
             if policy == "candidates" { startPoints.merge(CompactionPolicy.candidates) { _, candidate in candidate } }
         }
         #endif
-        if byModel {
+        // The user's own point for a model (Settings › Models › Long chats) over its tested one, and with the switch off.
+        startPoints = AppSettings.startPoints(byModel: byModel, tested: startPoints)
+        if byModel || startPoints[modelID.rawValue] != nil {
             let mlx = mlx
             configuration.compactionPolicy = CompactionPolicy(startPoints: startPoints,
                                                               memoryLimit: { mlx.promptCapacity(for: $0)?.maxTokens })

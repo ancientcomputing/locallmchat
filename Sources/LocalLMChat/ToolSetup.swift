@@ -19,7 +19,7 @@ enum AppSettings {
     static let inklingEffortKey = "inklingEffort"
     /// How long a reply may think in one step (`ThinkingCap`), Standard by default: Qwen4 35B-A3B drafted a chapter in
     /// its thinking, kept redrafting it, and was stopped for a loop on every try, the chapter never written (LocalLM
-    /// Chat, 2026-12-10; docs/83 part 1).
+    /// Chat, 2026-12-10).
     static let thinkingCapKey = "thinkingCap"
     /// How much Qwen4 thinks (`QwenThinking`): its template has levels, not on and off. Unset, it follows the thinking
     /// switch (on is High, off is Off), so nothing changes for someone who never picks.
@@ -53,6 +53,12 @@ enum AppSettings {
     /// default since 2026-11-29: a model gets its own start point only after doing no worse than 32,000 on the same long
     /// chats (no more strained turns, fewer compactions).
     static let compactsByModelKey = "compactsByModel"
+    /// Settings › Models › Long chats: the user's own compaction point per model (`ModelID.rawValue` → tokens), over the
+    /// tested start point (`CompactionPolicy.measured`) and the fixed 32,000 (2026-12-21). Qwen4 35B-A3B read well to
+    /// about 104K and lost decisions past 160K in a 31-turn fiction chat, long before its tested 360K (2026-12-20).
+    static let compactionPointsKey = "compactionPoints"
+    /// The smallest point a user can set: below it a chat would be summarized every few messages.
+    static let minimumCompactionPoint = 16_000
     static let lastConversationKey = "lastConversation"
     static let widgetMessagesKey = "allowWidgetMessages"
     static let widgetContextKey = "allowWidgetContext"
@@ -120,6 +126,23 @@ enum AppSettings {
         UserDefaults.standard.string(forKey: thinkingCapKey).flatMap(ThinkingCap.init) ?? .standard
     }
     static var mtp: Bool { UserDefaults.standard.bool(forKey: mtpKey) }
+    static var compactionPoints: [String: Int] {
+        // A number, or its text (a `-compactionPoints` launch argument gives text).
+        (UserDefaults.standard.dictionary(forKey: compactionPointsKey) ?? [:]).compactMapValues { value in
+            (value as? Int) ?? (value as? String).flatMap { Int($0) }
+        }
+    }
+    static func compactionPoint(for id: ModelID) -> Int? { compactionPoints[id.rawValue] }
+    /// Nil goes back to the default; a point under `minimumCompactionPoint` is raised to it.
+    static func setCompactionPoint(_ tokens: Int?, for id: ModelID) {
+        var points = compactionPoints
+        points[id.rawValue] = tokens.map { max(minimumCompactionPoint, $0) }
+        UserDefaults.standard.set(points, forKey: compactionPointsKey)
+    }
+    /// The start points a chat compacts by: the tested ones when summarizing by model is on, the user's own over them.
+    static func startPoints(byModel: Bool, tested: [String: Int] = CompactionPolicy.measured) -> [String: Int] {
+        (byModel ? tested : [:]).merging(compactionPoints) { _, mine in mine }
+    }
     /// On outside developer mode, whatever was stored when it was a switch everyone saw.
     static var promptLookup: Bool { !developer || UserDefaults.standard.bool(forKey: promptLookupKey) }
     /// The user's custom instructions, trimmed; empty when there are none.
