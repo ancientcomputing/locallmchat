@@ -60,6 +60,10 @@ enum AppSettings {
     /// six-digit number to type, and it follows the usual point if that changes.
     static let compactionSharesKey = "compactionShares"
     static let compactionShareChoices = [100, 75, 50, 25]
+    /// A model whose usual point is under this keeps it: no share to pick (Gemma 4's 36,000 to 88,000, the fixed
+    /// 32,000). Smaller would summarize every few messages; the setting is for models that read far (2026-12-21).
+    static let smallestAdjustableCompactionPoint = 100_000
+    static func adjustsCompaction(usual: Int) -> Bool { usual >= smallestAdjustableCompactionPoint }
     /// The setting's first form, tokens (2026-12-21 morning): read once and turned into the nearest share.
     static let compactionPointsKey = "compactionPoints"
     /// The smallest point a user can set: below it a chat would be summarized every few messages.
@@ -154,7 +158,9 @@ enum AppSettings {
     static func startPoints(byModel: Bool, tested: [String: Int] = CompactionPolicy.measured) -> [String: Int] {
         var points = byModel ? tested : [:]
         for (model, share) in compactionShares where share != 100 {
-            points[model] = compactionPoint(share, of: usualCompactionPoint(for: model, byModel: byModel, tested: tested))
+            let usual = usualCompactionPoint(for: model, byModel: byModel, tested: tested)
+            guard adjustsCompaction(usual: usual) else { continue }
+            points[model] = compactionPoint(share, of: usual)
         }
         return points
     }

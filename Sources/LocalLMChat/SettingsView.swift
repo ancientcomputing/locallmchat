@@ -297,19 +297,31 @@ private struct LongChatSection: View {
 
     var body: some View {
         Section("Long chats") {
-            Picker("Summarize at", selection: Binding(get: { share }, set: { new in
-                AppSettings.setCompactionShare(new, for: id)
-                share = new
-                chat.compactionSettingsChanged()
-            })) {
-                ForEach(choices, id: \.self) { percent in
-                    Text("\(percent)% · \(AppSettings.compactionPoint(percent, of: usual).formatted()) tokens").tag(percent)
+            if !AppSettings.adjustsCompaction(usual: usual) {
+                LabeledContent("Summarize at") { Text("\(usual.formatted()) tokens") }
+                Text(fixedCaption).font(.caption).foregroundStyle(.secondary)
+            } else {
+                Picker("Summarize at", selection: Binding(get: { share }, set: { new in
+                    AppSettings.setCompactionShare(new, for: id)
+                    share = new
+                    chat.compactionSettingsChanged()
+                })) {
+                    ForEach(choices, id: \.self) { percent in
+                        Text("\(percent)% · \(AppSettings.compactionPoint(percent, of: usual).formatted()) tokens").tag(percent)
+                    }
                 }
+                Text(caption).font(.caption).foregroundStyle(.secondary)
             }
-            Text(caption).font(.caption).foregroundStyle(.secondary)
         }
         .onAppear { share = AppSettings.compactionShare(for: id) }
         .onChange(of: id) { _, new in share = AppSettings.compactionShare(for: new) }
+    }
+
+    private var fixedCaption: String {
+        let which = if compactsByModel, tested != nil { "where this model was tested" } else { "the standard size" }
+        return "When a chat passes this size (\(which)), its earlier messages become a summary, or sooner if this Mac's "
+            + "memory or the model's context window needs it. It can be changed only for models that summarize at "
+            + "\(AppSettings.smallestAdjustableCompactionPoint.formatted()) tokens or more: lower would summarize every few messages."
     }
 
     private var caption: String {
