@@ -210,8 +210,27 @@
       <ul>
         <li><strong>Stop</strong> a reply that's going the wrong way: the stop button, or <span class="kbd">⌘.</span></li>
         <li><strong>Copy</strong> a reply with the button under it.</li>
-        <li><strong>Retry</strong> to get a different answer to the same message: <span class="kbd">⇧⌘R</span>.</li>
+        <li><strong>Continue</strong> when a reply stopped partway: the arrow button under it, or on the card that says
+          it stopped. The assistant picks up where it left off.</li>
+        <li><strong>Retry</strong> to get a different answer to the same message: <span class="kbd">⇧⌘R</span>. If the
+          reply already changed files, the app asks first: Retry doesn't undo those changes, so Continue is usually the
+          better choice.</li>
         <li><strong>Edit your last message</strong> and send it again: <span class="kbd">⇧⌘E</span>.</li>
+      </ul>
+
+      <h3 id="thinking">Thinking before answering</h3>
+      <p>
+        Most models can think before they answer. That helps with reviews, plans and hard questions; without it, replies
+        start sooner, which suits quick questions and long writing. The control with the brain icon, under the message
+        box, changes it from your next message:
+      </p>
+      <ul>
+        <li><strong>Most models</strong> (Qwen3.8, Gemma 4, Nemotron): click to switch between <em>Thinking</em> and
+          <em>No thinking</em>.</li>
+        <li><strong>Qwen4</strong>: choose <em>High</em> for reviews, plans and hard questions, <em>Low</em> for a short
+          plan and then the answer (good for long writing), or <em>Off</em>.</li>
+        <li><strong>Inkling 2 Mini</strong> always thinks: switch between <em>Thinks fully</em> and
+          <em>Thinks less</em>.</li>
       </ul>
 
       <h3>Your chats</h3>
@@ -248,13 +267,20 @@
           <strong>Long chats.</strong> A model can only read so much at once (its context window). When a chat gets
           long, its earlier messages are replaced by a summary, so the conversation can go on. With
           <strong>Settings › General › Summarize long chats when each model needs it</strong> on, this happens at a
-          size tested for each model (for example 36,000 tokens for Gemma 4 E4B and 108,000 for Gemma 4 31B), or
-          sooner if your Mac's memory needs it; off, at 32,000 tokens for every local model.
+          size tested for each model (for example 36,000 tokens for Gemma 4 E4B, 200,000 for Qwen3.8 27B and 360,000
+          for Qwen4), or sooner if your Mac's memory needs it; off, at 32,000 tokens for every local model.
         </p>
         <p>
-          <strong>Thinking.</strong> Settings › Models › <strong>Let the model think before answering</strong>
-          turns the reasoning pass on or off for models that have one (Qwen3.8, Gemma 4, Nemotron). Off is faster
-          but less careful. Inkling 2 always thinks; you can choose how much. LFM2.5 24B always thinks.
+          <strong>Summarizing sooner.</strong> For models that summarize at 100,000 tokens or more, Settings › Models ›
+          Long chats › <strong>Summarize at</strong> offers 100%, 75%, 50% or 25% of the usual size. Smaller keeps the
+          model sharper and faster in a long chat, with more summaries. A summary can leave out details, so keep what
+          matters in a file, such as a brief or notes in a workspace. The open chat takes a change at once.
+        </p>
+        <p>
+          <strong>How long it may think.</strong> Settings › Models sets a limit for each step: <em>Short</em> (about
+          2,000 tokens), <em>Standard</em> (6,000), <em>Long</em> (16,000) or <em>No limit</em>. At the limit the model
+          stops thinking and answers, or does the next step. The same place has the thinking control itself, for the
+          model new chats start with. LFM2.5 24B always thinks and has no control.
         </p>
       </details>
       <a class="back-to-top" href="#top">&uarr; Top</a>
@@ -306,8 +332,8 @@
           <strong>Test Selected Model…</strong> before relying on one.
         </p>
         <p>
-          <strong>Speed helper (MTP).</strong> For Qwen3.8, Qwen4, Gemma 4 and Ternary Bonsai 2.5, Settings › Models
-          offers an optional speed helper: a small extra part that guesses the model's next few words, which the
+          <strong>Speed helper (MTP).</strong> For Qwen3.8, Qwen4, Gemma 4 (E4B, 12B and 31B) and Ternary Bonsai 2.5,
+          Settings › Models offers an optional speed helper: a small extra part that guesses the model's next few words, which the
           model then checks. The model still decides every word. Some need a separate download; Settings shows the
           size and what it did on the last reply.
         </p>
@@ -420,8 +446,10 @@
         and the <strong>Clock</strong>. Try "What's on my calendar tomorrow?" or "Remind me to call Sam at 5".
       </p>
       <ul>
-        <li>The first time a message needs one, macOS asks you for access. Nothing is read before you allow it, and
-          only when a message needs it.</li>
+        <li>The first time a message needs one, a card says what it needs. Click <strong>Continue</strong>, and macOS
+          asks whether to allow it. Nothing is read before you allow it, and only when a message needs it. If you don't
+          allow it, your message is answered without it; you can change your mind later in System Settings ›
+          Privacy &amp; Security.</li>
         <li>Before the assistant adds, changes or deletes an event, reminder or contact, it asks you. A card shows
           what it's about to do; you can allow it or say no.</li>
         <li>To change that, or turn a source off: <strong>Settings › Tool Sources › Built-in</strong>. For each one,
@@ -627,7 +655,7 @@
         <strong>View › Speedometer</strong> (<span class="kbd">⌥⌘S</span>) opens a small window that shows how fast
         the model is writing while it replies. It stays above your other windows; to let them cover it, turn off
         <strong>Settings › General › Keep the Speedometer on top of other windows</strong> (or right-click the
-        Speedometer).
+        Speedometer). If it's open when you quit, it opens again next time.
       </p>
       <p>
         Replies that repeat text you pasted, such as proofreading a document or editing code, are written several
@@ -722,8 +750,20 @@
           model.</li>
         <li>The first reply after opening a chat is the slowest: the model reads the whole chat. Follow-ups are
           faster. Quick resume helps after relaunching the app.</li>
-        <li>Thinking takes time. For quick questions, turn off <strong>Let the model think before answering</strong>
-          in Settings › Models.</li>
+        <li>Thinking takes time. For quick questions, <a href="#thinking">turn it off or down</a> under the message
+          box.</li>
+        <li>A very long chat is slower. Summarizing it sooner helps: Settings › Models › Long chats, for models that
+          offer it.</li>
+      </ul>
+
+      <h3>It stopped, or went round in circles</h3>
+      <ul>
+        <li>If a reply stopped partway, click <strong>Continue</strong>.</li>
+        <li>When a model starts repeating itself, the app stops it and says so. Ask again for something more specific:
+          "tighten the second paragraph" works better than "fix the problems in this". For a big job, ask for a list of
+          suggestions first, then go through them one at a time.</li>
+        <li>Think less: on Qwen4 choose <em>Low</em>, or set a shorter limit in Settings › Models ›
+          <strong>How long it may think</strong>.</li>
       </ul>
 
       <h3>It didn't use my calendar (or another tool)</h3>
