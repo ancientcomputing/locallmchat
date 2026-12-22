@@ -7,6 +7,9 @@ documents and folders, web pages, and any MCP servers you add.
 
 <p align="center"><img src="web/images/main-window.png" width="600" alt="LocalLM Chat answering a question about an attached PDF with Qwen3.8 27B, running on the Mac"></p>
 
+**[Download](https://github.com/ancientcomputing/locallmchat/releases)**: a signed, notarized DMG. It needs an Apple
+silicon Mac with macOS 27 and at least 16 GB of memory.
+
 **[User Guide](https://thisbrain.ai/locallmchat/guide.html)**: how to use the app, from the first launch on (also Help ›
 LocalLM Chat Help in the app). Its source is `web/guide.html`.
 
@@ -16,30 +19,44 @@ Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini, Liquid's LFM3 and LFM2.5 and, o
 ## What it does
 
 - **Conversations:** many chats in a sidebar, with search, rename, delete and Clear All; streaming Markdown, Stop,
-  Copy, Retry, and edit-and-resend the last message.
+  Copy, Retry, and edit-and-resend the last message. A reply that stopped partway offers **Continue**, which picks up
+  where it left off. Retry asks first when the reply already changed files.
+- **Continue with Another Model:** each chat keeps its model; this starts a new chat on a different one, from a summary
+  of the chat so far.
+- **Long chats:** when a chat gets long, its earlier messages are replaced by a summary, at the size each model was
+  tested for (from 36,000 tokens for Gemma 4 E4B to 450,000 for Inkling 2 Mini) or sooner if the Mac's memory needs it.
+  For models that go to 100,000 tokens or more, Settings › Models › Long chats can make that earlier: 75%, 50% or 25%.
+- **Thinking:** a control under the message box sets whether the model thinks before it answers: on or off for most
+  models; High, Low or Off for Qwen4; fully or less for Inkling 2 Mini, which always thinks. Settings › Models › How long
+  it may think caps each step. A reply that goes round in circles is stopped.
 - **Files:**
   - **This chat's folder:** attachments, saved web pages and files the assistant creates. It's deleted with the
     chat.
   - **Workspaces:** your own folders (code, notes), added in Settings › General › Files, from the toolbar's Files
     menu, or from a card when a message names a folder ("my notes are in ~/Notes"). Each is read-only, ask before
-    changes (the default), or read and write. Secrets such as `.env` files, keys and `.git` are never read.
-- **Attachments:** PDF, Markdown, text, CSV and images. A file's type picks the tool that reads it, with no model
-  involved. The text in images is read with the Mac's text recognition.
+    changes (the default), or read and write. The assistant can list, search and read files there and, as you allow,
+    create, edit, copy and delete them; deleted files go to the Trash. Secrets such as `.env` files, keys and `.git`
+    are never read.
+- **Attachments:** PDF, Word (.docx), RTF, HTML, Markdown, text and code, CSV, TSV, JSON and images. A file's type picks
+  the tool that reads it, with no model involved. The text in images is read with the Mac's text recognition, and
+  Apple's on-device model can describe what's in them (Settings › Tool Sources › Built-in, under Images).
 - **Custom instructions** (Settings › General): your own words for every new chat.
 - **Web pages:** a link in a message is read and saved as Markdown in the chat's folder; follow-up questions read
   the rest of it. Private addresses, and links the model made up that carry data, are refused.
 - **Tools per message:** Apple's on-device model picks the tools each message needs, or a small model (Qwen3 4B)
   when Apple Intelligence isn't available, or keywords. A "why these tools" chip on each reply says what was offered
   and why.
-- **Cards when it needs you:** which tool you meant, signing in to a server, access to Calendar, Reminders,
-  Contacts or Location, reviewing a server whose tools changed, adding a workspace or a server you mentioned.
+- **Cards when it needs you:** which tool you meant, signing in to a server, reviewing a server whose tools changed,
+  adding a workspace or a server you mentioned. When a message needs Calendar, Reminders, Contacts or Location, a card
+  says so and macOS then asks you; that answer stands.
   A pasted API key is taken out of the message before the model sees it.
 - **MCP servers** (Settings › Tool Sources): every tool of every added server can be picked for a message. A
   server is contacted only when the model calls one of its tools, and closed after 3 minutes idle. MCP App widgets
   show in the chat. Web search works through a hosted search MCP server you add.
 - **Speed:** a prompt cache (follow-ups don't re-read the chat); replies that repeat pasted text, such as proofreading
   or editing, written several words at a time (Qwen3.8, and Gemma 4 E4B, 26B and 31B); an optional speed helper for
-  Qwen3.8, Qwen4, Gemma 4 and Ternary Bonsai 2.5 (Settings › Models); and a live Speedometer (View › Speedometer).
+  Qwen3.8, Qwen4, Gemma 4 (E4B, 12B and 31B) and Ternary Bonsai 2.5 (Settings › Models); and a live Speedometer
+  (View › Speedometer).
 - **Quick resume** (Settings › Privacy, off by default): an encrypted on-disk copy of the prompt cache, so a chat
   reopened after a relaunch doesn't re-read everything.
 
@@ -61,7 +78,7 @@ model at any time.
 | 64 GB and up | Qwen3.8 27B 8-bit | Gemma 4 31B, Nemotron 3.5 Lightning, Inkling 2 Mini | Qwen4 35B-A3B 4-bit (30 GB, a mixture of experts with a 1,048,576-token window), LFM2.5 24B-A2B, and the smaller ones above |
 
 The LFM models are under Liquid AI's LFM Open License (see each model's page on Hugging Face). Settings › Models can
-also add any other MLX model from Hugging Face.
+also add any other MLX model from Hugging Face; Chat › Test Selected Model… checks how well one works here.
 
 ## Build and run
 
@@ -134,6 +151,8 @@ LocalLM Chat is a reference for how an app wires the SDK's authority model:
 - **Trust and drift are the user's.** Server trust, "Always allow" per tool and the drift policy are set from
   Settings, never from anything a server says; a server whose tools change is held until you review it.
 - **Widgets are content.** A widget's calls go through the same gate.
+- **Changes run one at a time.** When a model asks for several tool calls at once, those that change something wait
+  their turn, so two edits to one file can't overwrite each other. Reads still run side by side.
 - **Everything is on the record.** `AuditLog.swift` writes the SDK's security audit stream (`lab.audit`) as JSON
   lines to `~/Library/Application Support/LocalLMChat/Audit/security-audit.jsonl`: each tool call, the decision and
   who made it, every change to trust and approvals, servers added and removed, drift found and reviewed.
@@ -146,8 +165,10 @@ LocalLM Chat is a reference for how an app wires the SDK's authority model:
 | `Sources/LocalLMChat/RootView.swift` | The window, onboarding, the toolbar, and the confirmation and elicitation sheets |
 | `Sources/LocalLMChat/ConversationView.swift` | The transcript and composer with this app's slots |
 | `Sources/LocalLMChat/ChatModel.swift` | Settings, servers, workspaces and commands; each open chat's `ChatController` |
-| `Sources/LocalLMChat/ToolSetup.swift` | The offered models, plug-ins per chat, the matching options, the tool policy |
+| `Sources/LocalLMChat/ToolSetup.swift` | The offered models and their pinned revisions, saved settings, plug-ins per chat, the tool policy |
 | `Sources/LocalLMChat/SettingsView.swift` | General, Models, Tool Sources, Privacy |
+| `Sources/LocalLMChat/StatusStrip.swift`, `SpeedPanel.swift` | The status lights under the message box, and the Speedometer |
+| `Sources/LocalLMChat/ModelTest.swift` | Chat › Test Selected Model… |
 | `Sources/LocalLMChat/AuditLog.swift` | The security audit trail |
 | `Sources/LocalLMChat/LocalServers.swift` | Local (stdio) MCP servers |
 | `SDK/` | The SDK's open-source parts, at the SDK release `Package.swift` names |
