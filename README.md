@@ -7,7 +7,7 @@ documents and folders, web pages, and any MCP servers you add.
 
 <p align="center"><img src="web/images/main-window.png" width="600" alt="LocalLM Chat answering a question about an attached PDF with Qwen3.8 27B, running on the Mac"></p>
 
-**[Download](https://github.com/ancientcomputing/locallmchat/releases)**: a signed, notarized DMG. It needs an Apple
+**[Download](https://github.com/ancientcomputing/locallmchat/releases/latest)**: a signed, notarized DMG. It needs an Apple
 silicon Mac with macOS 27 and at least 16 GB of memory.
 
 **[User Guide](https://thisbrain.ai/locallmchat/guide.html)**: how to use the app, from the first launch on (also Help ›
