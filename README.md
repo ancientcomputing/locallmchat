@@ -1,7 +1,7 @@
 # LocalLM Chat
 
 A chat app for the Mac that runs language models on the Mac itself, built on the
-[LocalLM SDK 3.1.0-RC](https://github.com/ancientcomputing/locallm/tree/3.1.0-RC). Tools are **picked per message**
+[LocalLM SDK 3.1.0-GA](https://github.com/ancientcomputing/locallm/tree/3.1.0-GA). Tools are **picked per message**
 and **connected only when needed**: the Mac's own apps (Calendar, Reminders, Contacts, Location, Weather, Clock), your
 documents and folders, web pages, and any MCP servers you add.
 

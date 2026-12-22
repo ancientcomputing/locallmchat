@@ -16,7 +16,7 @@ import PackageDescription
 // To move to another SDK release, change `sdkVersion` and the two checksums, and replace SDK/ with that release's
 // source.
 
-let sdkVersion = "3.1.0-RC"
+let sdkVersion = "3.1.0-GA"
 let releaseURL = "https://github.com/ancientcomputing/locallm/releases/download/v\(sdkVersion)"
 
 let sdk: [Target.Dependency] = [
@@ -38,12 +38,12 @@ let package = Package(
         .binaryTarget(
             name: "LocalLMLabSDKCore",
             url: "\(releaseURL)/LocalLMLabSDKCore-\(sdkVersion).xcframework.zip",
-            checksum: "a6efd9676a5d380f3776ad2ae2efa708b961531572142c47cd614febd1851796"
+            checksum: "8009048cc8e3f1a9545cb3b3ee8399c1a39f5a3f058fb0fa883d018421f62f5e"
         ),
         .binaryTarget(
             name: "LocalLMLabSDKInference",
             url: "\(releaseURL)/LocalLMLabSDKInference-\(sdkVersion).xcframework.zip",
-            checksum: "5191773af8d418e3f09aeb12eacc964235547b887bc4f4ae55191800e3ba72d3"
+            checksum: "93c4d21284b611edba1fe02eb31f2a826e0aaff5fe755dcabc41255fcecaf267"
         ),
         .target(name: "LocalLMLabSDKComponents", dependencies: ["LocalLMLabSDKCore"], path: "SDK/Components"),
         .target(name: "LocalLMLabSDKMCPAppsHost", dependencies: ["LocalLMLabSDKCore"], path: "SDK/MCPAppsHost"),

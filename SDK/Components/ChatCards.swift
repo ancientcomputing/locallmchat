@@ -150,16 +150,17 @@ public struct PermissionCardView: View {
                 HStack {
                     if problem.offersTryAgain { Button("Try Again", action: allow).buttonStyle(.borderedProminent) }
                     if problem.offersSystemSettings, let openSettings { Button("Open System Settings", action: openSettings) }
-                    Button("Not Now", action: dismiss)
+                    // OK, not Not Now: macOS's answer stands, and there's no request to put off (App Review 5.1.1(iv)).
+                    // A card that holds its message sends it without the access.
+                    Button("OK", action: dismiss)
                 }
             } else {
-                cardHeader("Allow access to \(name)", systemImage: "lock.shield")
-                Text("This needs access to your \(missing.map(\.rawValue).sorted().joined(separator: " and ")). macOS asks you next; your request runs once it's allowed.")
+                cardHeader("\(name) needs access", systemImage: "lock.shield")
+                Text("To answer, this needs your \(missing.map(\.rawValue).sorted().joined(separator: " and ")). macOS asks you next, and you choose there whether to allow it.")
                     .font(.callout).foregroundStyle(.secondary)
-                HStack {
-                    Button("Allow Access…", action: allow).buttonStyle(.borderedProminent)
-                    Button("Not Now", action: dismiss)
-                }
+                // One way on, to macOS's own request, where the user allows or declines (App Review 5.1.1(iv),
+                // 2026-12-19: a card before the request may not say "Allow" or offer to put the request off).
+                Button("Continue", action: allow).buttonStyle(.borderedProminent)
             }
         }
     }
@@ -419,8 +420,7 @@ public struct EmptyReplyCardView: View {
     /// first, for a reply that stopped mid-step (the turn stays as it ran, so the model picks up where it was). `kept`:
     /// what a reply stopped at the window had written (`EmptyReply.kept`, its start), shown folded, as plain text;
     /// `keptCharacters`, its length.
-    public init(_ text: String, kept: String? = nil, keptCharacters: Int = 0, retry: (() -> Void)?,
-                carryOn: (() -> Void)? = nil, dismiss: @escaping () -> Void) {
+    public init(_ text: String, kept: String? = nil, keptCharacters: Int = 0, retry: (() -> Void)?, carryOn: (() -> Void)? = nil, dismiss: @escaping () -> Void) {
         self.text = text
         self.kept = kept
         self.keptCharacters = keptCharacters

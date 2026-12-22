@@ -21,7 +21,7 @@ enum AboutPanel {
         }
         add("A private assistant that runs on this Mac.\n")
         add("Built with the ")
-        add("LocalLM Lab SDK", link: "https://github.com/ancientcomputing/locallm/tree/3.1.0-RC")
+        add("LocalLM Lab SDK", link: "https://github.com/ancientcomputing/locallm/tree/3.1.0-GA")
         add(".\n")
         add("Open source: ")
         add("github.com/ancientcomputing/locallmchat", link: "https://github.com/ancientcomputing/locallmchat")
