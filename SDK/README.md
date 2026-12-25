@@ -1,7 +1,7 @@
 # SDK source
 
 The open-source parts of the LocalLM SDK that LocalLM Chat builds from source, copied at SDK release
-3.1.0-GA (Apache 2.0):
+3.1.1-GA (Apache 2.0):
 
 - `Components/`: LocalLMLabSDKComponents, SwiftUI views for chat apps.
 - `MCPAppsHost/`: LocalLMLabSDKMCPAppsHost, MCP Apps shown in a chat.
