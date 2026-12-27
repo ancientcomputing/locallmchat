@@ -21,6 +21,7 @@ private struct GeneralSettings: View {
     @ObservedObject var chat: ChatModel
     @AppStorage(AppSettings.rememberKey) private var remember = true
     @AppStorage(AppSettings.compactsByModelKey) private var compactsByModel = true
+    @AppStorage(AppSettings.searchesLongChatsKey) private var searchesLongChats = true
     @AppStorage(AppSettings.maxToolsKey) private var maxTools = 5
     @AppStorage(AppSettings.developerKey) private var developer = false
     @AppStorage(AppSettings.widgetContextKey) private var widgetContext = true
@@ -36,7 +37,11 @@ private struct GeneralSettings: View {
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Summarize long chats when each model needs it", isOn: $compactsByModel)
                     .onChange(of: compactsByModel) { _, _ in chat.compactionSettingsChanged() }
-                Text("A long chat's earlier messages become a summary at a size tested for each model, or sooner if this Mac's memory needs it, rather than at 32,000 tokens for every local model. Tested so far: Gemma 4 E4B, at 36,000, LFM2.5 24B, at 40,000, LFM3 1.7B, at 80,000, Gemma 4 12B, at 88,000, Gemma 4 31B, at 108,000, Gemma 4 26B, at 176,000, Nemotron 3.5 Lightning, Ternary Bonsai 2.5 and Qwen3.8 27B, at 200,000, Qwen4 35B, at 360,000, and Inkling 2 Mini, at 450,000, with earlier tool results kept whole. Other models summarize at 32,000 as before. Settings › Models sets your own point for a model. The open chat takes a change at once.")
+                Text("A long chat's earlier messages become a summary at a size tested for each model, or sooner if this Mac's memory needs it, rather than at 32,000 tokens for every local model. Tested so far: Gemma 4 E4B, at 36,000, LFM2.5 24B, at 40,000, LFM3 1.7B, at 80,000, Gemma 4 12B, at 88,000, Gemma 4 31B, at 108,000, Gemma 4 26B, at 176,000, Nemotron 3.5 Lightning, Ternary Bonsai 2.5, Qwen3.8 27B, Spark X2.6 and Dory 2.0, at 200,000, Qwen4 35B, at 360,000, Mistral 5 Nano, at 384,000 (860,000 on Macs with M5 or later), Inkling 2 Mini, at 450,000, and Muse Glimmer 1.5, at 860,000, with earlier tool results kept whole. Other models summarize at 32,000 as before. Settings › Models sets your own point for a model. The open chat takes a change at once.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Toggle("Let the model search long chats", isOn: $searchesLongChats)
+                    .onChange(of: searchesLongChats) { _, _ in chat.searchSettingChanged() }
+                Text("Once a chat's earlier messages have become a summary, the model can look up what was said and read in them, for details the summary left out. A reply that did says \u{201C}Searched this chat\u{201D}. The search stays on this Mac. Until a chat is summarized the model still sees all of it, and there's nothing to search. To have that happen sooner, choose a smaller size in Settings › Models › Long chats.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             FilesFolderSection(chat: chat)
@@ -177,6 +182,7 @@ private struct ModelSettings: View {
     @AppStorage(AppSettings.inklingEffortKey) private var inklingEffort = InklingEffort.standard.rawValue
     @AppStorage(AppSettings.thinkingCapKey) private var thinkingCap = ThinkingCap.standard.rawValue
     @AppStorage(AppSettings.qwenThinkingKey) private var qwenThinking = AppSettings.qwenThinking.rawValue
+    @AppStorage(AppSettings.doryThinkingKey) private var doryThinking = AppSettings.doryThinking.rawValue
     @AppStorage(AppSettings.mtpKey) private var mtp = false
     @AppStorage(AppSettings.promptLookupKey) private var promptLookup = true
     @AppStorage(AppSettings.developerKey) private var developer = false
@@ -204,6 +210,12 @@ private struct ModelSettings: View {
                     }
                     Text("High suits reviews, plans and hard questions. Low plans briefly, then writes: good for long writing. Off answers straight away. Applies from your next message.")
                         .font(.caption).foregroundStyle(.secondary)
+                } else if let id = ModelID(model), DoryThinking.applies(to: id) {
+                    Picker("How much Dory thinks", selection: $doryThinking) {
+                        ForEach(DoryThinking.allCases) { Text($0.label).tag($0.rawValue) }
+                    }
+                    Text("Low suits most chats. Full does better on hard questions, but takes longer and can go round in circles. Off answers straight away. Dory is made for English. Applies from your next message.")
+                        .font(.caption).foregroundStyle(.secondary)
                 } else if ModelID(model) == OfferedModels.lfm25_24B.id {
                     Text("LFM2.5 24B always thinks before it answers, so there's no switch for it.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -212,9 +224,19 @@ private struct ModelSettings: View {
                 Text("Qwen3.8, Gemma 4, Nemotron and similar models reason first (\"Thinking…\"), which helps with harder questions. Off, they answer straight away: faster, but less careful. Applies from your next message. Models without a switch, such as Apple's, ignore it.")
                     .font(.caption).foregroundStyle(.secondary)
                 }
-                let alwaysThinks = ModelID(model) == OfferedModels.inkling2Mini.id || ModelID(model) == OfferedModels.lfm25_24B.id
-                let qwenThinks = ModelID(model).map { QwenThinking.applies(to: $0) } == true ? qwenThinking != QwenThinking.off.rawValue : thinking
-                if qwenThinks || alwaysThinks {
+                if OfferedModels.isGlimmer15(ModelID(model)) {
+                    Text("Muse Glimmer 1.5 always thinks: off, it thinks less. Changing this in a long chat makes the next reply slow to start, as the model reads the chat again.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                if OfferedModels.isMistral5(ModelID(model)) {
+                    Text("Mistral 5 Nano always thinks: off, it thinks less. Changing this in a long chat makes the next reply slow to start, as the model reads the chat again.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                let alwaysThinks = OfferedModels.alwaysThinks(ModelID(model))
+                let id = ModelID(model)
+                let thinksNow = id.map { QwenThinking.applies(to: $0) } == true ? qwenThinking != QwenThinking.off.rawValue
+                    : id.map { DoryThinking.applies(to: $0) } == true ? doryThinking != DoryThinking.off.rawValue : thinking
+                if thinksNow || alwaysThinks {
                     Picker("How long it may think", selection: $thinkingCap) {
                         ForEach(ThinkingCap.allCases) { Text($0.label).tag($0.rawValue) }
                     }
@@ -335,9 +357,28 @@ private struct LongChatSection: View {
     }
 }
 
+/// A recommended model's name, with a badge on the one selected at first launch and on one that's tight on this Mac.
+struct RecommendedModelTitle: View {
+    let model: OfferedModel
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(model.name).fontWeight(.medium)
+            if model.repo == OfferedModels.chat().repo { badge("Recommended", .accentColor) }
+            if OfferedModels.isTightFit(model) { badge("Tight fit", .orange) }
+        }
+    }
+
+    private func badge(_ text: String, _ color: Color) -> some View {
+        Text(text).font(.caption).foregroundStyle(color).fixedSize()
+            .padding(.horizontal, 6).padding(.vertical, 1)
+            .background(color.opacity(0.15), in: Capsule())
+    }
+}
+
 /// Settings › Models' two model lists (2026-11-16):
-/// - Recommended for this Mac: every tested chat model that fits its memory (`OfferedModels.recommended`), each saying
-///   whether it's downloaded, with its speed helper (size, downloaded or not) where it has one.
+/// - Recommended for this Mac: every tested chat model that fits its memory, best first, as at first launch
+///   (`OfferedModels.recommended`), each saying what it's good for (`OfferedModels.summary`), whether it's downloaded, with its speed helper (size, downloaded or not) where it has one.
 /// - Other available: what else is on this Mac and can chat (downloaded MLX models, Apple's on-device model),
 ///   without helper models (speed helpers, the decider). Picking one turns the speed helper off. Below it, any
 ///   other model can be added by its Hugging Face name (validated, downloaded and pinned by the SDK's onboarding flow).
@@ -381,7 +422,7 @@ private struct ChatModelSections: View {
         } header: {
             Text("Recommended for this Mac (\(OfferedModels.memoryGB) GB)")
         } footer: {
-            Text("Tested with LocalLM Chat and fit this Mac's memory. The model chosen here is the one new chats start with; each chat keeps its own model. To move a chat to another model, use Chat › Continue with Another Model.")
+            Text("Tested with LocalLM Chat and fit this Mac's memory, best first. The model chosen here is the one new chats start with; each chat keeps its own model. To move a chat to another model, use Chat › Continue with Another Model.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         Section {
@@ -395,7 +436,10 @@ private struct ChatModelSections: View {
                 } label: {
                     HStack {
                         radio(selected == id)
-                        Text(name(for: id))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name(for: id))
+                            imagesLine(for: id)
+                        }
                         Spacer()
                     }
                     .contentShape(Rectangle())
@@ -451,13 +495,41 @@ private struct ChatModelSections: View {
                 .disabled(!downloaded)
                 .help(downloaded ? "Use \(offered.name)" : "Download it first")
             VStack(alignment: .leading, spacing: 2) {
-                Text(offered.name)
-                Text([offered.size, offered.fit].compactMap { $0 }.joined(separator: " · "))
+                RecommendedModelTitle(model: offered)
+                Text([offered.size, OfferedModels.summary(of: offered)].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                downloadProgress(offered.repo)
+                // The summary says it for the others; this one sees only with its vision part.
+                if OfferedModels.visionParts[offered.repo] != nil { imagesLine(for: offered.id) }
+                visionPartLine(for: offered)
                 helperLine(for: offered)
             }
             Spacer()
-            downloadState(offered.repo, downloaded: downloaded, label: "Download")
+            downloadState(offered.repo, downloaded: downloaded, label: "Download").fixedSize()
+        }
+    }
+
+    /// Whether the model sees attached images, known once it's downloaded; nothing for one that doesn't.
+    @ViewBuilder
+    private func imagesLine(for id: ModelID) -> some View {
+        if chat.sendsImages(to: id) {
+            let checked = if case .checked = OfferedModels.all.first(where: { $0.id == id })?.images { true } else { false }
+            Text(checked ? "Sees images" : "Sees images (not checked in LocalLM Chat)")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    /// The vision part of a model whose own download is text only, until it's on disk: `imagesLine` speaks after that.
+    @ViewBuilder
+    private func visionPartLine(for offered: OfferedModel) -> some View {
+        if let part = OfferedModels.visionParts[offered.repo], !onDisk.contains(part.repo) {
+            HStack(spacing: 6) {
+                Text("To see images, \(part.size): \(isDownloading(part.repo) ? "downloading" : "not downloaded")")
+                    .font(.caption).foregroundStyle(.secondary)
+                downloadState(part.repo, downloaded: false, label: "Download Image Support").controlSize(.small)
+            }
+            downloadProgress(part.repo)
         }
     }
 
@@ -468,10 +540,11 @@ private struct ChatModelSections: View {
         } else if let head = OfferedModels.mtpHead(for: offered.id) {
             let headOnDisk = onDisk.contains(head.repo)
             HStack(spacing: 6) {
-                Text("Speed helper, \(head.size): \(headOnDisk ? "downloaded" : "not downloaded")")
+                Text("Speed helper, \(head.size): \(headOnDisk ? "downloaded" : isDownloading(head.repo) ? "downloading" : "not downloaded")")
                     .font(.caption).foregroundStyle(headOnDisk ? .green : .secondary)
                 if !headOnDisk { downloadState(head.repo, downloaded: false, label: "Download Helper").controlSize(.small) }
             }
+            if !headOnDisk { downloadProgress(head.repo) }
         } else {
             Text(offered.id == OfferedModels.gemma4_26B_A4B.id ? "No speed helper: it didn't make this model faster"
                                                                 : "No speed helper")
@@ -479,17 +552,33 @@ private struct ChatModelSections: View {
         }
     }
 
+    private func progress(of repo: String) -> DownloadProgress? {
+        ModelID(scheme: "mlx", rest: repo).flatMap { registry.downloads[$0] }
+    }
+
+    private func isDownloading(_ repo: String) -> Bool { progress(of: repo) != nil }
+
+    /// A running download, on a line of its own under what it's for: beside the name, a model's and its helper's
+    /// squeezed each other's text into columns (2026-12-26).
+    @ViewBuilder
+    private func downloadProgress(_ repo: String) -> some View {
+        if let progress = progress(of: repo) {
+            HStack(spacing: 6) {
+                ProgressView(value: progress.fraction).frame(width: 120)
+                Text(DownloadBar.amount(progress)).font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                Button("Cancel") { registry.cancelDownload(repo) }.buttonStyle(.plain).font(.caption).foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .fixedSize()
+        }
+    }
+
+    /// Whether it's downloaded, or the button that downloads it; nothing while it's downloading (`downloadProgress`).
     @ViewBuilder
     private func downloadState(_ repo: String, downloaded: Bool, label: String) -> some View {
         if downloaded {
             Text("Downloaded").font(.caption).foregroundStyle(.green)
-        } else if let id = ModelID(scheme: "mlx", rest: repo), let progress = registry.downloads[id] {
-            HStack(spacing: 6) {
-                ProgressView(value: progress.fraction).frame(width: 80)
-                Text(DownloadBar.amount(progress)).font(.caption).monospacedDigit().foregroundStyle(.secondary)
-                Button("Cancel") { registry.cancelDownload(repo) }.buttonStyle(.plain).font(.caption).foregroundStyle(.secondary)
-            }
-        } else {
+        } else if !isDownloading(repo) {
             Button(label) {
                 Task {
                     do { failure = nil; try await registry.startDownload(repo); chat.modelsChanged() }
@@ -634,8 +723,8 @@ private struct PluginList: View {
     }
 }
 
-/// Images: whether Apple's on-device model looks at photos. It does so as a tool and returns what it saw as text,
-/// so the MLX chat model never sees pixels and the chat history stays text.
+/// Images: whether Apple's on-device model looks at photos for a chat model that can't see them. It does so as a tool
+/// and returns what it saw as text. A chat model that sees is sent the pictures instead.
 private struct ImageLookerToggle: View {
     @AppStorage(AppSettings.imageLookerKey) private var look = true
 
@@ -643,8 +732,8 @@ private struct ImageLookerToggle: View {
         VStack(alignment: .leading, spacing: 2) {
             Toggle("Use Apple Intelligence to look at photos", isOn: $look)
             Text(ImagesPlugin.onDeviceLooker() == nil
-                 ? "Apple Intelligence isn't available on this Mac, so only the text in images is read."
-                 : "Apple's on-device model describes a photo and reads its label for the chat model. Screenshots are read as text. Applies to the next chat you open.")
+                 ? "Apple Intelligence isn't available on this Mac, so a chat model that can't see images gets only the text in them."
+                 : "For a chat model that can't see images, Apple's on-device model describes a photo and reads its label. Screenshots are read as text. A model that sees images looks at them itself. Applies to the next chat you open.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

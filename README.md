@@ -1,7 +1,7 @@
 # LocalLM Chat
 
 A chat app for the Mac that runs language models on the Mac itself, built on the
-[LocalLM SDK 3.1.0-GA](https://github.com/ancientcomputing/locallm/tree/3.1.0-GA). Tools are **picked per message**
+[LocalLM SDK 3.2.0-GA](https://github.com/ancientcomputing/locallm/tree/3.2.0-GA). Tools are **picked per message**
 and **connected only when needed**: the Mac's own apps (Calendar, Reminders, Contacts, Location, Weather, Clock), your
 documents and folders, web pages, and any MCP servers you add.
 
@@ -13,8 +13,9 @@ silicon Mac with macOS 27 and at least 16 GB of memory.
 **[User Guide](https://thisbrain.ai/locallmchat/guide.html)**: how to use the app, from the first launch on (also Help ›
 LocalLM Chat Help in the app). Its source is `web/guide.html`.
 
-Models run through MLX, sized by the Mac's memory: Qwen3.8 (and Ternary Bonsai 2.5, its 2-bit build, on 16 GB),
-Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini, Liquid's LFM3 and LFM2.5 and, on 64 GB Macs, Qwen4 35B-A3B.
+Models run through MLX, sized by the Mac's memory: Qwen3.8 (and Ternary Bonsai 2.5, its 2-bit build), Muse Glimmer 1.5,
+Inkling 2 Mini, Gemma 4, Nemotron 3.5, Spark X2.6, Dory 2.0, Liquid's LFM3 and LFM2.5 and, on Macs with more memory,
+Qwen4 35B-A3B and Mistral 5 Nano.
 
 ## What it does
 
@@ -65,17 +66,37 @@ Gemma 4, Nemotron 3.5 Lightning, Inkling 2 Mini, Liquid's LFM3 and LFM2.5 and, o
 The first launch downloads the chat model, pinned to a reviewed revision; Apple's on-device model picks the tools.
 When Apple Intelligence isn't available, the tool picker (Qwen3 4B, about 2.3 GB) is downloaded first.
 
-Every model below was tested with LocalLM Chat. The first launch offers the first ones for the Mac's memory, the first
-selected. Settings › Models › Recommended for this Mac lists all of them that fit, and is where you pick a different
-model at any time.
+Every model below was tested with LocalLM Chat. First launch and Settings › Models › Recommended for this Mac offer the
+same list, best first: every one that fits the Mac's memory, smaller Macs' included. First launch shows the top three,
+with the first selected, and a button for the rest. Settings is where you pick a different model at any time.
 
-| Memory | Selected at first launch | Also offered at first launch | Also in Settings › Models |
-|---|---|---|---|
-| 16 GB | Ternary Bonsai 2.5 27B 2-bit (8.3 GB) | Gemma 4 E4B (4.5 GB) | LFM3 1.7B bf16 (3.5 GB) |
-| 24 GB | Qwen3.8 27B 4-bit (16 GB) | Ternary Bonsai 2.5, Gemma 4 12B (11 GB) | Gemma 4 E4B, LFM3 |
-| 32 and 36 GB | Qwen3.8 27B 4-bit | Gemma 4 26B-A4B (14 GB), Nemotron 3.5 Lightning 30B-A3B 4-bit (17 GB), Inkling 2 Mini 4-bit (17.3 GB) | Ternary Bonsai 2.5, Gemma 4 E4B and 12B, LFM3 |
-| 48 GB | Qwen3.8 27B 8-bit (30 GB) | Gemma 4 31B (18.4 GB), Nemotron 3.5 Lightning, Inkling 2 Mini | LFM2.5 24B-A2B 8-bit (25.5 GB, always thinks), and the smaller ones above |
-| 64 GB and up | Qwen3.8 27B 8-bit | Gemma 4 31B, Nemotron 3.5 Lightning, Inkling 2 Mini | Qwen4 35B-A3B 4-bit (30 GB, a mixture of experts with a 1,048,576-token window), LFM2.5 24B-A2B, and the smaller ones above |
+✓ means the model fits a Mac with that much memory. The table goes by the memory needed, not in the app's order.
+
+| Model | Download | 16 GB | 24 GB | 32–36 GB | 48 GB | 64 GB | 96 GB | 128+ GB |
+|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Ternary Bonsai 2.5 27B 2-bit | 8.3 GB | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Spark X2.6 4B 8-bit | 4.4 GB | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Gemma 4 E4B | 4.5 GB | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Nemotron-Labs Dory 2.0 4B 8-bit | 4.8 GB | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| LFM3 1.7B | 3.5 GB | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Qwen3.8 27B 4-bit | 16 GB |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Gemma 4 12B | 11 GB |   | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Muse Glimmer 1.5 30B | 17.4 GB |   |   | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Inkling 2 Mini | 17.3 GB |   |   | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Gemma 4 26B-A4B | 14 GB |   |   | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Nemotron 3.5 Lightning 30B-A3B 4-bit | 17 GB |   |   | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Qwen3.8 27B 8-bit | 30 GB |   |   |   | ✓ | ✓ | ✓ | ✓ |
+| Gemma 4 31B | 18.4 GB |   |   |   | ✓ | ✓ | ✓ | ✓ |
+| LFM2.5 24B-A2B 8-bit | 25.5 GB |   |   |   | ✓ | ✓ | ✓ | ✓ |
+| Nemotron 3.5 Lightning 30B-A3B 8-bit | 33.6 GB |   |   |   | ✓ | ✓ | ✓ | ✓ |
+| Qwen4 35B-A3B 4-bit | 30 GB |   |   |   |   | ✓ | ✓ | ✓ |
+| Nemotron 3.5 Bolt 74B-A9B 4-bit | 43.3 GB |   |   |   |   |   | ✓ | ✓ |
+| Qwen4 35B-A3B 8-bit | 59.9 GB |   |   |   |   |   | ✓ | ✓ |
+| Nemotron 3.5 Super 120B-A12B 4-bit | 69.5 GB |   |   |   |   |   |   | ✓ |
+| Mistral 5 Nano 95B-A7B Preview 4-bit | 58.5 GB |   |   |   |   |   |   | ✓ |
+
+Selected at first launch: Ternary Bonsai 2.5 on 16 and 24 GB, Qwen3.8 27B 4-bit on 32 and 36 GB, and Muse Glimmer 1.5 from
+48 GB. On 24 GB, Qwen3.8 27B 4-bit is a tight fit, with little room for long chats.
 
 The LFM models are under Liquid AI's LFM Open License (see each model's page on Hugging Face). Settings › Models can
 also add any other MLX model from Hugging Face; Chat › Test Selected Model… checks how well one works here.

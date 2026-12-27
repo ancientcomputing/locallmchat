@@ -118,8 +118,9 @@ struct RootView: View {
 ///    (2026-12-09), so the decider is downloaded here only when Apple Intelligence isn't available or another picker
 ///    was chosen. The user is told what it is and what it costs, and one OK downloads it. Otherwise this step is
 ///    left out, and Settings › Picking tools still offers the decider's download.
-/// 2. The chat models offered on this Mac, by its memory (OfferedModels.chatChoices): Qwen3.8, Gemma 4,
-///    Nemotron and Inkling 2 Mini, one size each, with the first selected; OK downloads it, or the user picks another. (Apple's on-device model isn't offered as a chat model.)
+/// 2. The chat models recommended for this Mac, best first (OfferedModels.recommended): the first three, with the first
+///    selected, and a button that shows the rest. OK downloads it, or the user picks another. (Apple's on-device model isn't
+///    offered as a chat model.)
 /// Each download is checked and pinned to a reviewed version. The app moves on once both are done, so
 /// leaving this view never cuts the tool picker's download short.
 private struct OnboardingView: View {
@@ -127,6 +128,7 @@ private struct OnboardingView: View {
     @State private var decider: ModelOnboardingModel?
     @State private var chatDownload: ModelOnboardingModel?
     @State private var choice = OfferedModels.chat().repo
+    @State private var showsAll = false
     /// The chat model to use once the tool picker is in.
     @State private var pending: ModelID?
     @State private var confirmCancel = false
@@ -140,6 +142,13 @@ private struct OnboardingView: View {
     private var downloading: Bool { decider?.isRunning == true || chatDownload?.isRunning == true }
 
     var body: some View {
+        // Centered when it fits; it scrolls in a window too short for the tool picker's step and the models.
+        GeometryReader { window in
+            ScrollView { welcome.frame(maxWidth: .infinity, minHeight: window.size.height) }
+        }
+    }
+
+    private var welcome: some View {
         VStack(spacing: 18) {
             Image(systemName: "bubble.left.and.text.bubble.right").font(.system(size: 40)).foregroundStyle(.tint)
             Text("Welcome to LocalLM Chat").font(.title.weight(.semibold))
@@ -163,7 +172,6 @@ private struct OnboardingView: View {
             }
         }
         .padding(40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         // LocalLM Chat can't work without its models, so cancelling quits the app.
         .confirmationDialog(downloading ? "Cancel the download?" : "Quit LocalLM Chat?", isPresented: $confirmCancel) {
             Button(downloading ? "Cancel Download and Quit" : "Quit", role: .destructive) {
@@ -206,25 +214,69 @@ private struct OnboardingView: View {
         if let chatDownload {
             ModelOnboardingView(model: chatDownload, showsCancel: false, onDismiss: { self.chatDownload = nil })
         } else {
-            Text("Recommended for this Mac's \(OfferedModels.memoryGB) GB of memory: **\(recommended.name)**, a \(recommended.size) download.")
+            Text("Recommended for this Mac's \(OfferedModels.memoryGB) GB of memory, best first:")
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Button(choice == recommended.repo ? "OK, Download It" : "Download \(chatModel.name)") {
-                        chatDownload = start(chatModel, role: "Chat model")
+            modelRows
+            if models.count > 3 {
+                Button(showsAll ? "Show fewer" : "Show all \(models.count) models that can fit") { showsAll.toggle() }
+                    .buttonStyle(.link)
+            }
+            HStack {
+                Button(choice == recommended.repo ? "OK, Download It" : "Download \(chatModel.name)") {
+                    chatDownload = start(chatModel, role: "Chat model")
+                }
+                .buttonStyle(.borderedProminent)
+                Button("Cancel") { confirmCancel = true }
+            }
+            .fixedSize()
+        }
+    }
+
+    private var models: [OfferedModel] { OfferedModels.recommended() }
+    /// The first three, and the one chosen when it's further down.
+    private var firstModels: [OfferedModel] {
+        models.enumerated().filter { $0.offset < 3 || $0.element.repo == choice }.map(\.element)
+    }
+
+    /// Every model scrolls inside the card, so the buttons below stay in view.
+    @ViewBuilder private var modelRows: some View {
+        Group {
+            if showsAll {
+                ScrollView { rows(models) }.frame(height: 300)
+            } else {
+                rows(firstModels)
+            }
+        }
+        .background(.background, in: RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+    }
+
+    private func rows(_ shown: [OfferedModel]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(shown, id: \.repo) { model in
+                if model.repo != shown.first?.repo { Divider() }
+                let chosen = model.repo == choice
+                Button { choice = model.repo } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: chosen ? "largecircle.fill.circle" : "circle")
+                            .foregroundStyle(chosen ? Color.accentColor : .secondary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            RecommendedModelTitle(model: model)
+                            if let summary = OfferedModels.summary(of: model) {
+                                Text(summary).font(.callout).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        Spacer(minLength: 8)
+                        Text(model.size).font(.callout).foregroundStyle(.secondary).fixedSize()
                     }
-                    .buttonStyle(.borderedProminent)
-                    Button("Cancel") { confirmCancel = true }
+                    .padding(.horizontal, 10).padding(.vertical, 8)
+                    .background(chosen ? Color.accentColor.opacity(0.1) : .clear)
+                    .contentShape(Rectangle())
                 }
-                .fixedSize()
-                if OfferedModels.chatChoices().count > 1 {
-                Picker("Or choose", selection: $choice) {
-                    ForEach(OfferedModels.chatChoices(), id: \.repo) { model in
-                        Text("\(model.name), \(model.size)\(model.fit.map { ", \($0)" } ?? "")\(model.repo == recommended.repo ? " (recommended)" : "")").tag(model.repo)
-                    }
-                }
-                .fixedSize()
-                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
             }
         }
     }
@@ -236,7 +288,7 @@ private struct OnboardingView: View {
             content()
         }
         .padding(14)
-        .frame(maxWidth: 480, alignment: .leading)
+        .frame(maxWidth: 520, alignment: .leading)
         .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
     }
 

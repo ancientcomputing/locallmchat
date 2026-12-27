@@ -72,6 +72,12 @@
     table { border-collapse: collapse; margin: 12px 0; font-size: 14px; }
     th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
     th { background: var(--bg-page); }
+    /* Which models fit which Mac: scrolls sideways in a narrow window. */
+    .fits-scroll { overflow-x: auto; }
+    .fits { font-size: 13px; }
+    .fits th, .fits td { padding: 5px 7px; }
+    .fits th:nth-child(n+3), .fits tr:nth-child(2) th, .fits td:nth-child(n+3) { text-align: center; white-space: nowrap; }
+    .fits td:first-child { min-width: 150px; }
     .back-to-top {
       display: block;
       text-align: right;
@@ -172,9 +178,10 @@
 
       <h3>The first launch</h3>
       <p>
-        The welcome screen recommends a chat model for your Mac's memory and shows its download size. Click
-        <strong>OK, Download It</strong>, or pick another model from the list first. The download can take a while;
-        you only do it once. When it's done, the chat window opens.
+        The welcome screen recommends chat models for your Mac's memory, best first, each with its download size and
+        what it's good at. The first is selected: click <strong>OK, Download It</strong>, or pick another one first.
+        <strong>Show all … models that can fit</strong> opens the full list. The download can take a while; you only
+        do it once. When it's done, the chat window opens.
       </p>
       <p>
         If Apple Intelligence isn't available on your Mac, there's an extra first step: a small "tool picker" model
@@ -271,6 +278,12 @@
           for Qwen4), or sooner if your Mac's memory needs it; off, at 32,000 tokens for every local model.
         </p>
         <p>
+          <strong>Looking things up in a summarized chat.</strong> After that, the model can search the earlier messages,
+          and what it read in them, for details the summary left out. A reply that did says &ldquo;Searched this
+          chat&rdquo;. The search stays on your Mac. To turn it off, use <strong>Settings › General › Let the model search
+          long chats</strong>.
+        </p>
+        <p>
           <strong>Summarizing sooner.</strong> For models that summarize at 100,000 tokens or more, Settings › Models ›
           Long chats › <strong>Summarize at</strong> offers 100%, 75%, 50% or 25% of the usual size. Smaller keeps the
           model sharper and faster in a long chat, with more summaries. A summary can leave out details, so keep what
@@ -304,24 +317,45 @@
 
       <h3>What's recommended</h3>
       <p>
-        Every model below was tested with LocalLM Chat. The welcome screen offers the first ones for your Mac's
-        memory, with the first selected. <strong>Settings › Models › Recommended for this Mac</strong> lists all of
-        them that fit, and is where you pick a different model at any time.
+        Every model below was tested with LocalLM Chat. A Mac with more memory can also run what smaller Macs can, so its
+        list is longer. The welcome screen and <strong>Settings › Models › Recommended for this Mac</strong> show the
+        same list, best first. The welcome screen starts with the top three and selects the first. You can pick a
+        different model in Settings at any time.
       </p>
-      <table>
-        <tr><th>Your Mac's memory</th><th>Selected at first launch</th><th>Also offered at first launch</th>
-          <th>Also in Settings › Models</th></tr>
-        <tr><td>16 GB</td><td>Ternary Bonsai 2.5 27B (8.3 GB)</td><td>Gemma 4 E4B (4.5 GB)</td>
-          <td>LFM3 1.7B (3.5 GB), small and quick</td></tr>
-        <tr><td>24 GB</td><td>Qwen3.8 27B 4-bit (16 GB)</td><td>Ternary Bonsai 2.5, Gemma 4 12B (11 GB)</td>
-          <td>Gemma 4 E4B, LFM3</td></tr>
-        <tr><td>32 and 36 GB</td><td>Qwen3.8 27B 4-bit</td><td>Gemma 4 26B-A4B (14 GB), Nemotron 3.5 Lightning
-          (17 GB), Inkling 2 Mini (17.3 GB)</td><td>Ternary Bonsai 2.5, Gemma 4 E4B and 12B, LFM3</td></tr>
-        <tr><td>48 GB</td><td>Qwen3.8 27B 8-bit (30 GB)</td><td>Gemma 4 31B (18.4 GB), Nemotron 3.5 Lightning,
-          Inkling 2 Mini</td><td>LFM2.5 24B-A2B (25.5 GB), and the smaller ones above</td></tr>
-        <tr><td>64 GB and up</td><td>Qwen3.8 27B 8-bit</td><td>Gemma 4 31B, Nemotron 3.5 Lightning, Inkling 2
-          Mini</td><td>Qwen4 35B-A3B (30 GB), LFM2.5 24B-A2B, and the smaller ones above</td></tr>
+      <p>
+        A check mark means the model fits a Mac with that much memory. The table goes from the models that need the least
+        memory to those that need the most; the app puts them in order of what's best for your Mac.
+      </p>
+      <div class="fits-scroll">
+      <table class="fits">
+        <tr><th rowspan="2">Model</th><th rowspan="2">Download</th><th colspan="7">Your Mac's memory, in GB</th></tr>
+        <tr><th>16</th><th>24</th><th>32–36</th><th>48</th><th>64</th><th>96</th><th>128+</th></tr>
+        <tr><td>Ternary Bonsai 2.5 27B 2&#8209;bit</td><td>8.3&nbsp;GB</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Spark X2.6 4B 8&#8209;bit</td><td>4.4&nbsp;GB</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Gemma 4 E4B</td><td>4.5&nbsp;GB</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Nemotron-Labs Dory 2.0 4B 8&#8209;bit</td><td>4.8&nbsp;GB</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>LFM3 1.7B</td><td>3.5&nbsp;GB</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Qwen3.8 27B 4&#8209;bit</td><td>16&nbsp;GB</td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Gemma 4 12B</td><td>11&nbsp;GB</td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Muse Glimmer 1.5 30B</td><td>17.4&nbsp;GB</td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Inkling 2 Mini</td><td>17.3&nbsp;GB</td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Gemma 4 26B-A4B</td><td>14&nbsp;GB</td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Nemotron 3.5 Lightning 30B-A3B 4&#8209;bit</td><td>17&nbsp;GB</td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Qwen3.8 27B 8&#8209;bit</td><td>30&nbsp;GB</td><td></td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Gemma 4 31B</td><td>18.4&nbsp;GB</td><td></td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>LFM2.5 24B-A2B 8&#8209;bit</td><td>25.5&nbsp;GB</td><td></td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Nemotron 3.5 Lightning 30B-A3B 8&#8209;bit</td><td>33.6&nbsp;GB</td><td></td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Qwen4 35B-A3B 4&#8209;bit</td><td>30&nbsp;GB</td><td></td><td></td><td></td><td></td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>Nemotron 3.5 Bolt 74B-A9B 4&#8209;bit</td><td>43.3&nbsp;GB</td><td></td><td></td><td></td><td></td><td></td><td>✓</td><td>✓</td></tr>
+        <tr><td>Qwen4 35B-A3B 8&#8209;bit</td><td>59.9&nbsp;GB</td><td></td><td></td><td></td><td></td><td></td><td>✓</td><td>✓</td></tr>
+        <tr><td>Nemotron 3.5 Super 120B-A12B 4&#8209;bit</td><td>69.5&nbsp;GB</td><td></td><td></td><td></td><td></td><td></td><td></td><td>✓</td></tr>
+        <tr><td>Mistral 5 Nano 95B-A7B Preview 4&#8209;bit</td><td>58.5&nbsp;GB</td><td></td><td></td><td></td><td></td><td></td><td></td><td>✓</td></tr>
       </table>
+      </div>
+      <p>
+        Selected at first launch: Ternary Bonsai 2.5 on 16 and 24 GB, Qwen3.8 27B 4-bit on 32 and 36 GB, and Muse Glimmer
+        1.5 from 48 GB. On 24 GB, Qwen3.8 27B 4-bit is a tight fit, with little room for long chats.
+      </p>
 
       <details class="advanced">
         <summary>Going further</summary>
@@ -332,7 +366,7 @@
           <strong>Test Selected Model…</strong> before relying on one.
         </p>
         <p>
-          <strong>Speed helper (MTP).</strong> For Qwen3.8, Qwen4, Gemma 4 (E4B, 12B and 31B) and Ternary Bonsai 2.5,
+          <strong>Speed helper (MTP).</strong> For Qwen3.8, Qwen4, Gemma 4 (E4B, 12B and 31B), Muse Glimmer 1.5 and Ternary Bonsai 2.5,
           Settings › Models offers an optional speed helper: a small extra part that guesses the model's next few words, which the
           model then checks. The model still decides every word. Some need a separate download; Settings shows the
           size and what it did on the last reply.

@@ -123,8 +123,10 @@ final class ChatModel: ObservableObject {
             cacheDirectory: cacheDir, residentModelLimit: 2, preflightLimits: limits,
             pinnedRevisions: Dictionary(uniqueKeysWithValues: OfferedModels.pinned.map { ($0.repo, $0.revision) }),
             maxModelCallsPerTurn: .max, promptCache: promptCache)
+        // Paired once, downloaded or not: the model is text only until its vision part is there.
+        for (base, part) in OfferedModels.visionParts { mlx.pairVisionPart(MLXVisionPartSpec(repoID: part.repo), with: base) }
         // Chat models are MLX only: Apple's on-device model isn't offered as a chat model (the user's call,
-        // 2026-10-24). It still looks at images for readImageText (ImagesPlugin's looker, which uses it
+        // 2026-10-24). It still looks at images for a chat model that can't (ImagesPlugin's looker, which uses it
         // directly). Script runs keep it as a provider, for the evals that run on it (-model system).
         var providers: [any ModelProvider] = [mlx]
         lab = LocalLMLab(configuration: .init(
@@ -141,7 +143,7 @@ final class ChatModel: ObservableObject {
         // Local servers: every call asks, and so does every start.
         authorizer = LocalServerAskingAuthorizer(base: inner, local: localServers)
         manager.localServerStartApproval = { await LocalServerStartPrompt.ask($0) }
-        // Servers are connected only for the turns that need them, then closed when idle (§4).
+        // Servers are connected only for the turns that need them, then closed when idle.
         manager.idleTimeout = .seconds(180)
         manager.driftPolicy = AppSettings.driftPolicy(for: manager.servers)
         try? lab.models.register(decision: OpenJevDecisionProvider(mlx: mlx))
@@ -279,6 +281,8 @@ final class ChatModel: ObservableObject {
         }
         modelID = chosen
         lab.models.route(.chat, to: chosen)
+        // Whether Apple's on-device model looks at images depends on whether this one sees them.
+        if let id = currentID { configurePlugins(for: id) }
         refreshModelStatus()
         activePicker = .keyword
         pickerStatus = "Not chosen yet."
@@ -419,14 +423,27 @@ final class ChatModel: ObservableObject {
     /// The head paired with the chat model now, if any.
     private var pairedMTPHead: String?
 
-    /// The chat model's speed helper, if it has one (Qwen3.8 27B; Gemma 4 E4B, 12B and 31B).
+    /// The chat model's speed helper, if it has one (`OfferedModels.mtpHeads`).
     var mtpHead: OfferedModel? { OfferedModels.mtpHead(for: modelID) }
     var mtpHeadDownloaded: Bool { mtpHead.map { mtpHeadsOnDisk.contains($0.repo) } ?? false }
 
-    /// A model or speed helper finished downloading from Settings: pair the chat model's helper if it was waiting for it.
+    /// A model, speed helper or vision part finished downloading from Settings: pair the chat model's helper if it was
+    /// waiting for it, and send it pictures if it now sees them.
     func modelsChanged() {
         refreshMTPHeads()
         updateMTP(rebuild: true)
+        updateImages()
+    }
+
+    /// Whether the open session was built to send its model pictures.
+    private var sessionSendsImages: Bool?
+
+    /// Rebuilds the open chat's session, keeping the chat, when its model has started to see images since it was built:
+    /// its vision part was downloaded. While a reply is running it's left to the next message (`send`).
+    private func updateImages() {
+        guard status == .ready, let id = currentID, let built = sessionSendsImages, built != sendsImages(to: modelID) else { return }
+        configurePlugins(for: id)
+        controller?.rebuildSession(cacheIsCold: true)
     }
 
     // MARK: prompt lookup (on for every model that supports it; a switch in developer mode)
@@ -713,6 +730,18 @@ final class ChatModel: ObservableObject {
         controller?.compactIfNeeded()
     }
 
+    /// Settings › General › "Let the model search long chats" changed: the open chat takes it from its next message.
+    func searchSettingChanged() { controller?.setMemory(Self.chatMemory) }
+
+    /// A summarized chat's model can search the chat (`searchChat`), by the setting. In a debug build LOCALLMCHAT_MEMORY=1
+    /// or 0 decides for a test run instead.
+    private static var chatMemory: ChatMemoryOptions? {
+        #if DEBUG
+        if let set = ProcessInfo.processInfo.environment["LOCALLMCHAT_MEMORY"] { return set == "1" ? ChatMemoryOptions() : nil }
+        #endif
+        return AppSettings.searchesLongChats ? ChatMemoryOptions() : nil
+    }
+
     /// The open chat's turn loop, as this app sets it up.
     private func configuration(for id: UUID) -> ChatConfiguration {
         var configuration = ChatConfiguration.standard(
@@ -753,6 +782,7 @@ final class ChatModel: ObservableObject {
         }
         #endif
         configuration.compactionPolicy = compactionPolicy()
+        configuration.memory = Self.chatMemory
         configuration.isRejectedToolCall = { isRejectedToolCall($0) }
         // Developer mode: what the parser refused, and the model's raw text (it can hold the call's
         // argument values, so it's shown only when asked for, never logged). Also during a model test, whose
@@ -841,10 +871,26 @@ final class ChatModel: ObservableObject {
         configurePlugins(for: id)
     }
 
+    /// Where a chat on `model` sends attached images: to the model itself when it sees them. Apple's
+    /// on-device model as the chat model (script runs only) keeps reading them with readImageText: it's then two models,
+    /// one for chat and one for images (decided 2026-10-24).
+    private func imageHandling(for model: ModelID) -> ChatImageHandling {
+        if let set = AppSettings.imagesToModel { return set ? .toModel : .readText }
+        return model.scheme == ModelID.system.scheme ? .readText : .automatic
+    }
+
+    /// Whether images attached to a chat on `model` go to it as pictures.
+    func sendsImages(to model: ModelID) -> Bool {
+        var setup = ChatSetup(route: .chat, instructions: "")
+        setup.images = imageHandling(for: model)
+        return setup.sendsImages(to: model, models: lab.models)
+    }
+
     /// The Documents and Tables plug-ins read and write the open conversation's files; with the Files
     /// and Images plug-ins they see only the chat's own workspace.
     private func configurePlugins(for id: UUID) {
-        let plugins = makePlugins(files: filesFolder(for: id), workspace: workspaceID(for: id))
+        let plugins = makePlugins(files: filesFolder(for: id), workspace: workspaceID(for: id),
+                                  modelSees: sendsImages(to: modelID))
         for plugin in plugins {
             lab.tools.add(plugin, enabled: AppSettings.pluginEnabled(plugin.id))
         }
@@ -966,14 +1012,18 @@ final class ChatModel: ObservableObject {
         guard modelID.scheme == "mlx" else { return .none }
         if modelID == OfferedModels.inkling2Mini.id { return .some(AppSettings.inklingEffort.effort) }
         if QwenThinking.applies(to: modelID) { return .some(AppSettings.qwenThinking.effort) }
+        if DoryThinking.applies(to: modelID) { return .some(AppSettings.doryThinking.effort) }
+        // Muse Glimmer 1.5 takes a level: Meta's default, xhigh, with thinking on; `.off` is its `low` (the user, 2026-12-22).
+        if OfferedModels.isGlimmer15(modelID) { return .some(AppSettings.thinking ? .xhigh : .off) }
         return .some(AppSettings.thinking ? .medium : .off)
     }
 
     /// The thinking cap for the chat model (`ThinkingCap`): MLX models that think now, nil for the rest.
     private var chatThinkingBudget: Int? {
         guard modelID.scheme == "mlx" else { return nil }
-        let alwaysThinks = modelID == OfferedModels.inkling2Mini.id || modelID == OfferedModels.lfm25_24B.id
-        let thinks = QwenThinking.applies(to: modelID) ? AppSettings.qwenThinking != .off : AppSettings.thinking
+        let alwaysThinks = OfferedModels.alwaysThinks(modelID)
+        let thinks = QwenThinking.applies(to: modelID) ? AppSettings.qwenThinking != .off
+            : DoryThinking.applies(to: modelID) ? AppSettings.doryThinking != .off : AppSettings.thinking
         return alwaysThinks || thinks ? AppSettings.thinkingCap.tokens : nil
     }
 
@@ -1001,12 +1051,11 @@ final class ChatModel: ObservableObject {
         // (Inkling 2 Mini, "The Broom", 2026-12-19: three tries of about 9,000 characters' thinking each). The card says
         // so at once, with Continue and Retry.
         setup.retriesEmptyReply = false
-        // Images always go through readImageText, also when Apple's on-device model is the chat model:
-        // it's then two models, one for chat and one for images (decided 2026-10-24). The on-device model
-        // looks at them in its image role (the Images setting) and text recognition keeps the
-        // exact words. -imagesToModel YES sends them to the chat model, for the injection eval's image cases.
-        setup.images = AppSettings.imagesToModel ? .toModel : .readText
-        setup.imagesLook = AppSettings.imageLooker && ImagesPlugin.onDeviceLooker() != nil
+        // A chat model that sees is sent the pictures; for one that doesn't, readImageText reads them, with
+        // Apple's on-device model looking at photos (the Images setting) and text recognition keeping the exact words.
+        setup.images = imageHandling(for: modelID)
+        sessionSendsImages = sendsImages(to: modelID)
+        setup.imagesLook = !sendsImages(to: modelID) && AppSettings.imageLooker && ImagesPlugin.onDeviceLooker() != nil
         setup.missingToolGuidance = AppSettings.missingToolGuidance
         setup.framesUntrustedContent = AppSettings.frameUntrustedContent
         // A compaction's summary runs no tools: it's stopped when nothing moves for a minute, loading and reading the
@@ -1080,6 +1129,7 @@ final class ChatModel: ObservableObject {
         // A chat whose model isn't on this Mac is read-only: no other model answers in it.
         guard missingModel == nil else { return refuse("This chat's model isn't on this Mac. Continue it with another model.") }
         if currentID == nil { newConversation() }
+        updateImages()   // the model's vision part may have arrived during the last reply
         controller?.send(text, attachments: attachments)
     }
 

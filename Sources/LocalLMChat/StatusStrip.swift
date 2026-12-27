@@ -140,7 +140,7 @@ private struct StatusLight<Detail: View>: View {
         Button { showing.toggle() } label: {
             HStack(spacing: 5) {
                 Circle().fill(state.level.color).frame(width: 8, height: 8)
-                Text(title).font(.system(size: 12)).foregroundStyle(.secondary)
+                Text(title).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1).fixedSize()
             }
             .contentShape(Rectangle())
         }
@@ -181,10 +181,16 @@ private struct MemoryDetail: View {
             Text("Most memory during the last reply: \(gigabytes(memory.peakBytes))").foregroundStyle(.secondary)
             Text("Chats already read, kept in memory: \(gigabytes(memory.promptCacheBytes)) of \(gigabytes(memory.promptCacheBudgetBytes))").foregroundStyle(.secondary)
             if !memory.loadedModels.isEmpty {
-                Text("Loaded: \(memory.loadedModels.map { $0.split(separator: "/").last.map(String.init) ?? $0 }.joined(separator: ", "))")
+                Text("Loaded: \(memory.loadedModels.map(loadedName).joined(separator: ", "))")
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    /// An offered model's own name and its bits ("Mistral 5 Nano 95B-A7B Preview · 4-bit"); any other's repo name.
+    private func loadedName(_ repo: String) -> String {
+        if let offered = OfferedModels.all.first(where: { $0.repo == repo }) { return offered.id.shortName }
+        return repo.split(separator: "/").last.map(String.init) ?? repo
     }
 
     private func explanation(_ pressure: MLXMemoryPressure) -> String {

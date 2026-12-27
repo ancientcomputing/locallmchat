@@ -71,7 +71,7 @@ BIN_DIR="$(swift build "${SWIFT_FLAGS[@]}" ${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}
 # A release build is what ships (DMG, Mac App Store): it must not contain script mode or the other
 # development hooks, which are compiled only into debug builds (#if DEBUG). Refuse one that does.
 if [[ "$CONFIG" == "release" ]]; then
-  if LEAKED="$(strings - "$BIN_DIR/$BIN_NAME" | grep -oE 'LOCALLMCHAT_(SMOKE|DATA_DIR|MODEL_CACHE)[A-Z_]*' | sort -u)" && [[ -n "$LEAKED" ]]; then
+  if LEAKED="$(strings - "$BIN_DIR/$BIN_NAME" | grep -oE 'LOCALLMCHAT_[A-Z_]+' | sort -u)" && [[ -n "$LEAKED" ]]; then
     echo "error: the release binary contains development hooks: $(echo $LEAKED)" >&2
     echo "  They belong behind #if DEBUG; build with CONFIG=debug for script runs." >&2
     exit 1
