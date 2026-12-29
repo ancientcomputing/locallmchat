@@ -235,6 +235,7 @@ final class ChatModel: ObservableObject {
     private func settingsChanged() {
         manager.driftPolicy = AppSettings.driftPolicy(for: manager.servers)
         lab.externalProgramsEnabled = AppSettings.externalPrograms
+        session?.asksBeforeSendingReadContent = AppSettings.asksBeforeSendingReadContent   // the open chat's, from its next call
         for id in AppSettings.allPluginIDs {
             lab.tools.setEnabled(AppSettings.pluginEnabled(id), plugin: id)
             lab.tools.setToolApproval(AppSettings.pluginApproval(id), plugin: id)
@@ -1058,6 +1059,7 @@ final class ChatModel: ObservableObject {
         setup.imagesLook = !sendsImages(to: modelID) && AppSettings.imageLooker && ImagesPlugin.onDeviceLooker() != nil
         setup.missingToolGuidance = AppSettings.missingToolGuidance
         setup.framesUntrustedContent = AppSettings.frameUntrustedContent
+        setup.asksBeforeSendingReadContent = AppSettings.asksBeforeSendingReadContent
         // A compaction's summary runs no tools: it's stopped when nothing moves for a minute, loading and reading the
         // chat counting as movement, as Continue with Another Model's is. Otherwise a summarizer that went quiet held
         // the compaction, and the message sent after it, for good.

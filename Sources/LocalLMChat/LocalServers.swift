@@ -30,7 +30,7 @@ struct LocalServerAskingAuthorizer: ToolCallAuthorizer {
             toolName: call.toolName, arguments: call.arguments, argumentsDescription: call.argumentsDescription,
             origin: call.origin, impact: call.impact, initiator: call.initiator,
             serverApproval: .ask(atOrAbove: .read, by: .user),
-            impactReason: call.impactReason, requiresUser: call.requiresUser))
+            impactReason: call.impactReason, requiresUser: call.requiresUser, warnings: call.warnings))
     }
 }
 

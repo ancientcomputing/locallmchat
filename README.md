@@ -169,6 +169,9 @@ LocalLM Chat is a reference for how an app wires the SDK's authority model:
   authorizer fails closed.
 - **Local servers always ask.** A program on this Mac is confirmed on every call and every start
   (`LocalServers.swift`).
+- **Sending out text it read asks.** A call to an MCP server, or to a command with network access, that carries 40 or more
+  characters copied from a file, page or tool result asks even on a trusted server or under "Always allow". Shorter or
+  reworded text gets past it. Settings › Privacy turns it off.
 - **Trust and drift are the user's.** Server trust, "Always allow" per tool and the drift policy are set from
   Settings, never from anything a server says; a server whose tools change is held until you review it.
 - **Widgets are content.** A widget's calls go through the same gate.

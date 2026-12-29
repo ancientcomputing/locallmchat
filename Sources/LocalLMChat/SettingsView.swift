@@ -595,6 +595,7 @@ private struct PrivacySettings: View {
     @AppStorage(AppSettings.diskCacheKey) private var diskCache = false
     @AppStorage(AppSettings.quickResumeBudgetKey) private var budgetGB = 0
     @AppStorage(AppSettings.externalProgramsKey) private var externalPrograms = false
+    @AppStorage(AppSettings.asksBeforeSendingReadContentKey) private var asksBeforeSending = true
     @State private var confirmClear = false
     @State private var confirmPrograms = false
     /// What Quick resume has stored on disk now, read off the main thread (nil while reading).
@@ -644,6 +645,11 @@ private struct PrivacySettings: View {
                 Text(ExternalPrograms.isSupported
                      ? "Lets the assistant use programs on this Mac that you set up: your scripts and commands, and MCP servers that run as local programs. Each runs in a sandbox that keeps it to its own folder, with no network unless you allow it, and asks before it runs, as you choose."
                      : "Not available in the Mac App Store version: apps there can't run other programs.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Sending text out") {
+                Toggle("Ask before sending out text the assistant has read", isOn: $asksBeforeSending)
+                Text("A file or web page can contain hidden instructions to send your information somewhere. With this on, you're asked when a call to an MCP server, or to a command with network access, contains text copied from something the assistant read, even if you trust the server or always allow the tool. It can miss short or reworded text.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Everything") {

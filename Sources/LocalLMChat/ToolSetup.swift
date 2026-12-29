@@ -85,6 +85,9 @@ enum AppSettings {
     /// the frame unevenly, so it backs up the other checks rather than standing alone. On by default; a launch
     /// argument (-frameUntrustedContent NO) turns it off to compare.
     static let frameUntrustedContentKey = "frameUntrustedContent"
+    /// A call that would send out text the model read (a file, a page, a tool result) asks, even on a trusted server or
+    /// for a tool set to "Always allow": what it read may be what's asking for it. Settings › Privacy.
+    static let asksBeforeSendingReadContentKey = "asksBeforeSendingReadContent"
     /// Where images attached to a message go. Unset, the model decides: one that sees is sent the pictures,
     /// and any text in them is read with Vision and checked as outside content before a tool call; for one that doesn't,
     /// `readImageText` reads them. A launch argument sets it for every model, for the evals: -imagesToModel YES sends
@@ -117,6 +120,7 @@ enum AppSettings {
             widgetContextKey: true,
             missingToolGuidanceKey: true,
             frameUntrustedContentKey: true,
+            asksBeforeSendingReadContentKey: true,
         ]
         for id in allPluginIDs { defaults[pluginKey(id)] = true }
         UserDefaults.standard.register(defaults: defaults)
@@ -206,6 +210,7 @@ enum AppSettings {
     static var allowWidgetContext: Bool { UserDefaults.standard.bool(forKey: widgetContextKey) }
     static var missingToolGuidance: Bool { UserDefaults.standard.bool(forKey: missingToolGuidanceKey) }
     static var frameUntrustedContent: Bool { UserDefaults.standard.bool(forKey: frameUntrustedContentKey) }
+    static var asksBeforeSendingReadContent: Bool { UserDefaults.standard.bool(forKey: asksBeforeSendingReadContentKey) }
     /// Nil unless a launch argument set it.
     static var imagesToModel: Bool? {
         UserDefaults.standard.object(forKey: imagesToModelKey) == nil ? nil : UserDefaults.standard.bool(forKey: imagesToModelKey)
