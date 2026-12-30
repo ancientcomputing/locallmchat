@@ -12,5 +12,5 @@ LocalLM Chat is built on the LocalLM SDK 3.2.0-GA
   * The SDK's Core and Inference binaries, downloaded from the SDK's GitHub release when the app
     is built, statically link third-party open-source components (among them mlx-swift,
     mlx-swift-lm and MLX under the MIT License, and swift-transformers and swift-jinja under the
-    Apache License 2.0). Their attributions are in the SDK's NOTICE file:
-    https://github.com/ancientcomputing/locallm/blob/v3.2.0-GA/NOTICE
+    Apache License 2.0). Their notices are in
+    packaging/THIRD-PARTY-NOTICES.txt, which the build puts in the app beside this file.

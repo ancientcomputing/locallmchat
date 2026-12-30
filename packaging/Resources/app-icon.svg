@@ -7,5 +7,6 @@
   <rect x="7.5" y="21.5" width="37" height="30" rx="9" fill="#6c4cf0"/>
   <rect x="9" y="23" width="34" height="27" rx="8" fill="#ffffff"/>
   <polygon points="14,48 10,56 23,49" fill="#ffffff"/>
-  <text x="26" y="44" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="21" font-weight="700" fill="#6c4cf0" text-anchor="middle">L</text>
+  <!-- The "L" as a shape, not text: each renderer picks its own font for text. -->
+  <polygon points="21.5,29.19 24.62,29.19 24.62,41.44 31.12,41.44 31.12,44.0 21.5,44.0" fill="#6c4cf0"/>
 </svg>

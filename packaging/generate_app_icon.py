@@ -4,7 +4,7 @@
 A violet tile with two speech bubbles (like the bubble.left.and.text.bubble.right symbol): a teal one behind and a
 white one in front holding an SF Pro Bold "L" (violet and teal since 2026-12-09; it was LocalLM Lab's blue). Writes the macOS sizes into Resources/Assets.xcassets/AppIcon.appiconset;
 build-and-sign.sh compiles that with actool into Assets.car and AppIcon.icns. The PNGs are
-committed, so a build doesn't depend on Quick Look's rendering; run this after changing the SVG.
+committed, so a build doesn't depend on how this Mac renders the SVG; run this after changing the SVG.
 """
 
 from __future__ import annotations
@@ -34,11 +34,12 @@ ICON_FILES = [
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="locallmchat-icon-") as tmp:
         tmp_path = Path(tmp)
-        subprocess.run(["qlmanage", "-t", "-s", "1024", "-o", str(tmp_path), str(SOURCE_SVG)],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        master = tmp_path / f"{SOURCE_SVG.name}.png"
+        # sips, not Quick Look (qlmanage), which painted the corners outside the tile white.
+        master = tmp_path / "master.png"
+        subprocess.run(["sips", "-s", "format", "png", "-z", "1024", "1024", str(SOURCE_SVG), "--out", str(master)],
+                       check=True, stdout=subprocess.DEVNULL)
         if not master.exists():
-            raise SystemExit(f"qlmanage did not produce a thumbnail for {SOURCE_SVG}")
+            raise SystemExit(f"sips did not render {SOURCE_SVG}")
         for filename, size in ICON_FILES:
             subprocess.run(["sips", "-z", str(size), str(size), str(master), "--out", str(APPICONSET / filename)],
                            check=True, stdout=subprocess.DEVNULL)

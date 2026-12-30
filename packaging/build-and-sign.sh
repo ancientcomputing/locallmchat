@@ -80,6 +80,10 @@ if [[ "$CONFIG" == "release" ]]; then
 fi
 
 cp "$SCRIPT_DIR/Info.plist" "$APP_DIR/Contents/Info.plist"
+# The licenses go with every copy of the app. (LICENSE and NOTICE are in the public repo only.)
+for f in "$APP_ROOT/LICENSE" "$APP_ROOT/NOTICE" "$SCRIPT_DIR/THIRD-PARTY-NOTICES.txt"; do
+  [[ -f "$f" ]] && cp "$f" "$APP_DIR/Contents/Resources/"
+done
 if [[ -n "${VERSION:-}" ]]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" -c "Set :CFBundleVersion $VERSION" "$APP_DIR/Contents/Info.plist"
   echo "Version: $VERSION"

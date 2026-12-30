@@ -124,6 +124,9 @@ fi
 built="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_DIR/Contents/Info.plist")"
 [[ "$built" == "$VERSION" ]] || { echo "The app's version is $built, not $VERSION." >&2; exit 1; }
 codesign --verify --deep --strict --verbose=2 "$APP_DIR"
+for f in LICENSE NOTICE THIRD-PARTY-NOTICES.txt; do
+  [[ -s "$APP_DIR/Contents/Resources/$f" ]] || { echo "The app has no $f: a copy you give out needs it." >&2; exit 1; }
+done
 
 if [[ "$NOTARIZE_APP" == "1" ]]; then
   step "Notarizing and stapling the app"

@@ -43,15 +43,9 @@ working folders of local MCP servers, in `~/Library/Caches/LocalLMLab/mcp`. Tell
 Keep `LICENSE` and `NOTICE`, and add your own copyright to `NOTICE` above the original. The Apache License also asks you to
 give people a copy of the license and the notices with the app, and to say in the files you changed that you changed them.
 
-The build doesn't put either file in the app. To include them, add this to `packaging/build-and-sign.sh`, after the line
-that copies `Info.plist` and so before signing:
-
-```bash
-cp "$APP_ROOT/LICENSE" "$APP_ROOT/NOTICE" "$APP_DIR/Contents/Resources/"
-```
-
-`NOTICE` points to the SDK's own notice file for the open-source parts inside its libraries. Include
-[that file](https://github.com/ancientcomputing/locallm/blob/v3.2.0-GA/NOTICE) as well. This is a summary, not legal advice.
+The build puts `LICENSE`, `NOTICE` and `packaging/THIRD-PARTY-NOTICES.txt` in the app's `Contents/Resources`. The last one
+covers the open-source software inside the SDK's libraries. Keep it, change the app's name in it, and add anything you
+bring in. This is a summary, not legal advice.
 
 ## 3. Change the name on screen
 
