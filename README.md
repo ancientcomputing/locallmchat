@@ -1,8 +1,9 @@
 # LocalLM Chat
 
 A chat app for the Mac that runs language models on the Mac itself, built on the
-[LocalLM SDK 3.2.0-GA](https://github.com/ancientcomputing/locallm/tree/3.2.0-GA). Tools are **picked per message**
-and **connected only when needed**: the Mac's own apps (Calendar, Reminders, Contacts, Location, Weather, Clock), your
+[LocalLM SDK](https://thisbrain.ai/locallm/sdk.html)
+([3.2.0-GA on GitHub](https://github.com/ancientcomputing/locallm/tree/3.2.0-GA)). Tools are **picked per message** and
+**connected only when needed**: the Mac's own apps (Calendar, Reminders, Contacts, Location, Weather, Clock), your
 documents and folders, web pages, and any MCP servers you add.
 
 <p align="center"><img src="web/images/main-window.png" width="600" alt="LocalLM Chat answering a question about an attached PDF with Qwen3.8 27B, running on the Mac"></p>
@@ -25,22 +26,29 @@ Qwen4 35B-A3B and Mistral 5 Nano.
 - **Continue with Another Model:** each chat keeps its model; this starts a new chat on a different one, from a summary
   of the chat so far.
 - **Long chats:** when a chat gets long, its earlier messages are replaced by a summary, at the size each model was
-  tested for (from 36,000 tokens for Gemma 4 E4B to 450,000 for Inkling 2 Mini) or sooner if the Mac's memory needs it.
+  tested for (from 36,000 tokens for Gemma 4 E4B to 860,000 for Muse Glimmer 1.5) or sooner if the Mac's memory needs it.
   For models that go to 100,000 tokens or more, Settings › Models › Long chats can make that earlier: 75%, 50% or 25%.
+  After that the model can search the earlier messages, and what it read in them, for details the summary left out. The
+  search stays on the Mac; Settings › General › Let the model search long chats turns it off.
 - **Thinking:** a control under the message box sets whether the model thinks before it answers: on or off for most
-  models; High, Low or Off for Qwen4; fully or less for Inkling 2 Mini, which always thinks. Settings › Models › How long
-  it may think caps each step. A reply that goes round in circles is stopped.
+  models; High, Low or Off for Qwen4; Full, Low or Off for Dory 2.0; fully or less for Inkling 2 Mini, Muse Glimmer 1.5
+  and Mistral 5 Nano, which always think. Settings › Models › How long it may think caps each step. A reply that goes
+  round in circles is stopped.
 - **Files:**
   - **This chat's folder:** attachments, saved web pages and files the assistant creates. It's deleted with the
     chat.
   - **Workspaces:** your own folders (code, notes), added in Settings › General › Files, from the toolbar's Files
     menu, or from a card when a message names a folder ("my notes are in ~/Notes"). Each is read-only, ask before
     changes (the default), or read and write. The assistant can list, search and read files there and, as you allow,
-    create, edit, copy and delete them; deleted files go to the Trash. Secrets such as `.env` files, keys and `.git`
-    are never read.
+    create, edit, copy and delete them; deleted files go to the Trash. Even with read and write, once the assistant has
+    read something in the chat it asks before deleting a file you didn't mention. Secrets such as `.env` files, keys and
+    `.git` are never read.
 - **Attachments:** PDF, Word (.docx), RTF, HTML, Markdown, text and code, CSV, TSV, JSON and images. A file's type picks
-  the tool that reads it, with no model involved. The text in images is read with the Mac's text recognition, and
-  Apple's on-device model can describe what's in them (Settings › Tool Sources › Built-in, under Images).
+  the tool that reads it, with no model involved.
+- **Images:** a chat model that sees images looks at them itself, on the Mac: Qwen3.8, Qwen4, Gemma 4, Ternary Bonsai 2.5,
+  Muse Glimmer 1.5, Inkling 2 Mini and Mistral 5 Nano, and Nemotron 3.5 Super with a separate download (Settings ›
+  Models). For the others, the text in an image is read with the Mac's text recognition, and Apple's on-device model can
+  describe what's in it (Settings › Tool Sources › Built-in, under Images).
 - **Custom instructions** (Settings › General): your own words for every new chat.
 - **Web pages:** a link in a message is read and saved as Markdown in the chat's folder; follow-up questions read
   the rest of it. Private addresses, and links the model made up that carry data, are refused.
@@ -56,8 +64,8 @@ Qwen4 35B-A3B and Mistral 5 Nano.
   show in the chat. Web search works through a hosted search MCP server you add.
 - **Speed:** a prompt cache (follow-ups don't re-read the chat); replies that repeat pasted text, such as proofreading
   or editing, written several words at a time (Qwen3.8, and Gemma 4 E4B, 26B and 31B); an optional speed helper for
-  Qwen3.8, Qwen4, Gemma 4 (E4B, 12B and 31B) and Ternary Bonsai 2.5 (Settings › Models); and a live Speedometer
-  (View › Speedometer).
+  Qwen3.8, Qwen4, Gemma 4 (E4B, 12B and 31B), Muse Glimmer 1.5 and Ternary Bonsai 2.5 (Settings › Models); and a live
+  Speedometer (View › Speedometer).
 - **Quick resume** (Settings › Privacy, off by default): an encrypted on-disk copy of the prompt cache, so a chat
   reopened after a relaunch doesn't re-read everything.
 
@@ -134,10 +142,10 @@ SANDBOX=0 CONFIG=debug packaging/build-and-sign.sh
 open --env LOCALLMCHAT_MODEL_CACHE="$HOME/.cache/huggingface/hub" "dist/LocalLM Chat.app"
 ```
 
-The development hooks (`LOCALLMCHAT_MODEL_CACHE`, `LOCALLMCHAT_DATA_DIR`) are compiled only into debug builds, and
-the build script refuses a release binary that still contains them. Quit the app before rebuilding: the script
-replaces `dist/LocalLM Chat.app`. Every build starts from scratch, downloading the SDK's binaries again, so an SDK
-release re-published under the same version is picked up rather than refused.
+The development hooks (`LOCALLMCHAT_…`, such as `LOCALLMCHAT_MODEL_CACHE` and `LOCALLMCHAT_DATA_DIR`) are compiled
+only into debug builds, and the build script refuses a release binary that still contains them. Quit the app before
+rebuilding: the script replaces `dist/LocalLM Chat.app`. Every build starts from scratch, downloading the SDK's
+binaries again, so an SDK release re-published under the same version is picked up rather than refused.
 
 ### A signed, notarized DMG
 
@@ -172,6 +180,9 @@ LocalLM Chat is a reference for how an app wires the SDK's authority model:
 - **Sending out text it read asks.** A call to an MCP server, or to a command with network access, that carries 40 or more
   characters copied from a file, page or tool result asks even on a trusted server or under "Always allow". Shorter or
   reworded text gets past it. Settings › Privacy turns it off.
+- **Deleting a file you didn't mention asks.** Once the assistant has read something in the chat, deleting a workspace
+  file you never named asks, even in a read-write workspace. Files it made in that chat don't ask. Edits and new files in
+  a read-write workspace don't ask either; use "ask before changes" for folders that matter.
 - **Trust and drift are the user's.** Server trust, "Always allow" per tool and the drift policy are set from
   Settings, never from anything a server says; a server whose tools change is held until you review it.
 - **Widgets are content.** A widget's calls go through the same gate.
@@ -192,7 +203,7 @@ LocalLM Chat is a reference for how an app wires the SDK's authority model:
 | `Sources/LocalLMChat/ToolSetup.swift` | The offered models and their pinned revisions, saved settings, plug-ins per chat, the tool policy |
 | `Sources/LocalLMChat/SettingsView.swift` | General, Models, Tool Sources, Privacy |
 | `Sources/LocalLMChat/StatusStrip.swift`, `SpeedPanel.swift` | The status lights under the message box, and the Speedometer |
-| `Sources/LocalLMChat/ModelTest.swift` | Chat › Test Selected Model… |
+| `Sources/LocalLMChat/ModelTest*.swift` | Chat › Test Selected Model… |
 | `Sources/LocalLMChat/AuditLog.swift` | The security audit trail |
 | `Sources/LocalLMChat/LocalServers.swift` | Local (stdio) MCP servers |
 | `SDK/` | The SDK's open-source parts, at the SDK release `Package.swift` names |
