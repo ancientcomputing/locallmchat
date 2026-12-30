@@ -26,7 +26,9 @@
       padding-top: 24px;
       border-top: 1px solid var(--border);
     }
-    h3 { font-size: 15px; margin: 20px 0 4px; }
+    h3 { font-size: 15px; margin: 20px 0 4px; scroll-margin-top: 16px; }
+    h3.tab { font-size: 18px; margin-top: 32px; }
+    h4 { font-size: 14px; margin: 16px 0 2px; scroll-margin-top: 16px; }
     .kbd {
       font-family: ui-monospace, "SF Mono", Menlo, monospace;
       font-size: 12px;
@@ -90,6 +92,10 @@
     .back-to-top:hover { color: var(--accent); }
     figure.shot { margin: 20px 0; text-align: center; }
     figure.shot img { max-width: 100%; width: 560px; height: auto; border: 1px solid var(--border); border-radius: 10px; }
+    figure.shot img.wide { width: 760px; }
+    figure.shot img.settings { width: 480px; }
+    .num { display: inline-block; min-width: 18px; padding: 0 4px; margin-right: 6px; border-radius: 9px; background: #d6332a; color: #fff;
+      font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-sizing: border-box; }
     figure.shot figcaption { margin-top: 8px; font-size: 13px; color: var(--text-muted); }
   </style>
 </head>
@@ -108,6 +114,7 @@
     <p class="toc-title">Contents</p>
     <ol>
       <li><a href="#start">Getting started</a></li>
+      <li><a href="#window">The main window</a><ol><li><a href="#window-top">Top row</a></li><li><a href="#window-chats">Chat list</a></li><li><a href="#window-bottom">Bottom row</a></li><li><a href="#window-reply">Under a reply</a></li></ol></li>
       <li><a href="#chatting">Chatting</a></li>
       <li><a href="#models">Choosing a model</a></li>
       <li><a href="#files">Files and pictures</a></li>
@@ -116,6 +123,7 @@
       <li><a href="#sources">Adding tool sources</a></li>
       <li><a href="#speed">Speed and the status lights</a></li>
       <li><a href="#privacy">Privacy and your data</a></li>
+      <li><a href="#settings">Settings, tab by tab</a><ol><li><a href="#settings-general">General</a></li><li><a href="#settings-models">Models</a></li><li><a href="#settings-sources">Tool Sources</a></li><li><a href="#settings-privacy">Privacy</a></li></ol></li>
       <li><a href="#shortcuts">Keyboard shortcuts</a></li>
       <li><a href="#troubleshooting">Troubleshooting</a></li>
     </ol>
@@ -136,13 +144,15 @@
       </p>
       <p>
         Each section starts with what most people need. Sections end with a <strong>Going further</strong> box for
-        people who want to know how it works or tune it; you can skip those.
+        people who want to know how it works or tune it; you can skip those. To look up a button or a setting, see
+        <a href="#window">The main window</a> and <a href="#settings">Settings, tab by tab</a>.
       </p>
 
       <details class="toc toc-inline">
         <summary>Contents</summary>
         <nav aria-label="Contents"><ol>
           <li><a href="#start">Getting started</a></li>
+          <li><a href="#window">The main window</a><ol><li><a href="#window-top">Top row</a></li><li><a href="#window-chats">Chat list</a></li><li><a href="#window-bottom">Bottom row</a></li><li><a href="#window-reply">Under a reply</a></li></ol></li>
           <li><a href="#chatting">Chatting</a></li>
           <li><a href="#models">Choosing a model</a></li>
           <li><a href="#files">Files and pictures</a></li>
@@ -151,6 +161,7 @@
           <li><a href="#sources">Adding tool sources</a></li>
           <li><a href="#speed">Speed and the status lights</a></li>
           <li><a href="#privacy">Privacy and your data</a></li>
+          <li><a href="#settings">Settings, tab by tab</a><ol><li><a href="#settings-general">General</a></li><li><a href="#settings-models">Models</a></li><li><a href="#settings-sources">Tool Sources</a></li><li><a href="#settings-privacy">Privacy</a></li></ol></li>
           <li><a href="#shortcuts">Keyboard shortcuts</a></li>
           <li><a href="#troubleshooting">Troubleshooting</a></li>
         </ol></nav>
@@ -205,6 +216,107 @@
       <a class="back-to-top" href="#top">&uarr; Top</a>
 
       <!-- ============================================================ -->
+      <h2 id="window">The main window</h2>
+
+      <p>
+        Your chats are on the left, the open chat is in the middle, and the message box is at the bottom. Rest the
+        pointer on most icons to see what they do. The numbers in the picture match the ones below.
+      </p>
+      <figure class="shot">
+        <img class="wide" src="images/main-window-numbered.png" alt="The LocalLM Chat window with numbers on its buttons, chat list, reply icons, message box and status lights" width="2000" height="1520" loading="lazy">
+        <figcaption>The main window after a reply. <strong>Stop</strong> joins the top row while the assistant is replying.</figcaption>
+      </figure>
+
+      <h3 id="window-top">The top row</h3>
+      <table>
+        <tr><th>Look for</th><th>What it does</th></tr>
+        <tr><td><span class="num">1</span><strong>Sidebar</strong> button</td><td>Hides or shows the chat list.</td></tr>
+        <tr><td><strong>Stop</strong> (a square in a circle)</td><td>Stops the reply. It's there only while the assistant is
+          replying.</td></tr>
+        <tr><td><span class="num">2</span><strong>Folder menu</strong> (a folder, with a name beside it)</td><td>Shows which of your folders this chat
+          works in, or <em>No workspace</em>. Click it to choose another; the items are listed below.</td></tr>
+        <tr><td><span class="num">3</span><strong>Tool Sources</strong> (a puzzle piece)</td><td>Everything the assistant can use: the built-in
+          sources, MCP servers and commands. It's the same as <a href="#settings-sources">Settings › Tool Sources</a>.</td></tr>
+        <tr><td><span class="num">4</span><strong>New Chat</strong> (a pencil on a square)</td><td>Starts a new chat.</td></tr>
+      </table>
+      <p>In the <strong>folder menu</strong>:</p>
+      <ul>
+        <li><strong>None (this chat's folder only)</strong>, or one of your <a href="#workspaces">workspaces</a>, each with
+          what the assistant may do there. A chat works in one workspace at a time, and you can't switch during a
+          reply.</li>
+        <li><strong>Show This Chat's Folder</strong> opens the chat's own folder in Finder.
+          <strong>Show … in Finder</strong> opens the workspace.</li>
+        <li><strong>Add a Folder for This Chat…</strong> adds a workspace and uses it in this chat.</li>
+      </ul>
+      <p>
+        If the folder icon turns into a warning triangle, the app can't open that folder. It may have been moved, or be on a
+        disk that isn't connected. Choose it again from the menu.
+      </p>
+
+      <h3 id="window-chats">The chat list</h3>
+      <p>
+        <span class="num">6</span>Each chat shows its title, when it was last used and its model. To find one, type in
+        <span style="white-space: nowrap"><span class="num">5</span><strong>Search chats</strong></span> and press Return: the search looks in titles and in the messages themselves. Clear the box to see every chat again.
+      </p>
+      <p><strong>Right-click a chat</strong> for two options:</p>
+      <ul>
+        <li><strong>Rename:</strong> type the new title. Return saves it; Escape cancels.</li>
+        <li><strong>Delete:</strong> removes the chat and its folder.</li>
+      </ul>
+      <div class="callout">
+        <p>
+          <strong>Delete is immediate and can't be undone.</strong> The app doesn't ask first, and nothing goes to the Trash.
+          The chat's attachments, saved web pages and any files the assistant made in the chat's folder go too, so copy out
+          what you want to keep. Files in your workspaces aren't touched.
+        </p>
+      </div>
+      <p>
+        While the assistant is replying, you can't open another chat, start a new one or delete the one that's replying. A
+        red note under the list says so. Wait for the reply, or stop it.
+      </p>
+
+      <h3 id="window-bottom">The message box and the bottom row</h3>
+      <table>
+        <tr><th>Look for</th><th>What it does</th></tr>
+        <tr><td><span class="num">8</span><strong>Paperclip</strong></td><td>Attaches files. If one of your MCP servers shares content or ready-made
+          prompts, it opens a menu instead: <strong>Files…</strong>, <strong>Attach Shared Content…</strong> and
+          <strong>Use a Prompt…</strong>. Typing <span class="kbd">/</span> in an empty message box lists the prompts
+          too.</td></tr>
+        <tr><td><span class="num">9</span><strong>Send</strong> (an arrow pointing up)</td><td>Sends your message, like Return. During a reply it
+          becomes <strong>Stop</strong>.</td></tr>
+        <tr><td><span class="num">10</span><strong>Memory</strong> light</td><td>How comfortably the model fits in your Mac's memory. Click it for the
+          numbers. <a href="#speed">What the colors mean</a>.</td></tr>
+        <tr><td><span class="num">10</span><strong>Faster replies</strong> light</td><td>Whether the last reply could skip re-reading the chat. Click it
+          for the numbers. <a href="#speed">What the colors mean</a>.</td></tr>
+        <tr><td><span class="num">11</span><strong>Brain</strong></td><td>How much the model thinks before it answers. Colored is on, grey is off or
+          less. It's one setting for all your chats, not just this one. When space is tight, only the icon shows.
+          <a href="#thinking">What the choices mean</a>.</td></tr>
+        <tr><td><span class="num">12</span><strong>The model's name</strong></td><td>A menu. In a new chat, choose the model for that chat. Once the chat
+          has messages, it offers <strong>Continue with Another Model</strong>. <strong>Test Selected Model…</strong> is
+          here too.</td></tr>
+      </table>
+      <p>
+        If you chat with Apple's on-device model, the two lights and the brain aren't shown. LFM2.5 24B always thinks, so it
+        has no brain control either.
+      </p>
+
+      <h3 id="window-reply">Under a reply</h3>
+      <p>
+        <span class="num">7</span>These icons are under the latest reply. On earlier replies, point at the reply to see Copy. In a chat you've
+        just reopened, only Copy is there: the others come back once you send a message.
+      </p>
+      <table>
+        <tr><th>Look for</th><th>What it does</th></tr>
+        <tr><td><strong>Copy</strong></td><td>Copies the reply's text.</td></tr>
+        <tr><td><strong>Continue</strong> (an arrow in a circle)</td><td>Asks the assistant to carry on. It appears when the
+          reply is short or may have stopped early.</td></tr>
+        <tr><td><strong>Retry</strong> (a circular arrow)</td><td>Answers the same message again.</td></tr>
+        <tr><td><strong>Edit your message</strong> (a pencil)</td><td>Puts your last message back in the message box. Sending
+          it replaces the old message and its reply.</td></tr>
+      </table>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
       <h2 id="chatting">Chatting</h2>
 
       <p>
@@ -227,6 +339,7 @@
           better choice.</li>
         <li><strong>Edit your last message</strong> and send it again: <span class="kbd">⇧⌘E</span>.</li>
       </ul>
+      <p>Retry and Edit work on messages you've sent since you opened the chat, not on ones from before.</p>
 
       <h3 id="thinking">Thinking before answering</h3>
       <p>
@@ -249,7 +362,8 @@
       <h3>Your chats</h3>
       <p>
         <strong>New Chat</strong> (<span class="kbd">⌘N</span>) starts a fresh conversation. Earlier chats are in
-        the sidebar, where you can search them, rename them and delete them.
+        the sidebar, where you can search them. Right-click one to rename or delete it; deleting is immediate and can't be
+        undone. See <a href="#window-chats">The chat list</a>.
       </p>
 
       <h3 id="custom-instructions">Making it yours: custom instructions</h3>
@@ -290,16 +404,14 @@
           long chats</strong>.
         </p>
         <p>
-          <strong>Summarizing sooner.</strong> For models that summarize at 100,000 tokens or more, Settings › Models ›
-          Long chats › <strong>Summarize at</strong> offers 100%, 75%, 50% or 25% of the usual size. Smaller keeps the
-          model sharper and faster in a long chat, with more summaries. A summary can leave out details, so keep what
-          matters in a file, such as a brief or notes in a workspace. The open chat takes a change at once.
+          <strong>Summarizing sooner.</strong> For models that summarize at 100,000 tokens or more, you can choose a smaller
+          size in <a href="#settings-models">Settings › Models › Long chats</a>. That keeps the model sharper and faster in a
+          long chat, with more summaries. A summary can leave out details, so keep what matters in a file, such as a brief or
+          notes in a workspace. The open chat takes a change at once.
         </p>
         <p>
-          <strong>How long it may think.</strong> Settings › Models sets a limit for each step: <em>Short</em> (about
-          2,000 tokens), <em>Standard</em> (6,000), <em>Long</em> (16,000) or <em>No limit</em>. At the limit the model
-          stops thinking and answers, or does the next step. The same place has the thinking control itself, for the
-          model new chats start with. LFM2.5 24B always thinks and has no control.
+          <strong>How long it may think.</strong> Each step has a limit, which you can change in
+          <a href="#settings-models">Settings › Models › Answering</a>.
         </p>
       </details>
       <a class="back-to-top" href="#top">&uarr; Top</a>
@@ -444,13 +556,14 @@
       <h3>This chat's folder</h3>
       <p>
         Each chat has its own folder for its attachments, the web pages it saves and files the assistant creates.
-        Open it from the toolbar's Files menu: <strong>Show This Chat's Folder</strong>. It's deleted with the chat.
+        Open it from the folder menu at the top of the window: <strong>Show This Chat's Folder</strong>. It's deleted with the chat.
       </p>
 
       <h3 id="workspaces">Your own folders (workspaces)</h3>
       <p>
         To let the assistant work with a folder of yours, such as notes or a project, add it as a workspace: from
-        the toolbar's Files menu (<strong>Add a Folder for This Chat…</strong>), in Settings › General › Files, or
+        the folder menu at the top of the window (<strong>Add a Folder for This Chat…</strong>), in Settings › General ›
+        Workspaces, or
         just by saying where it is ("my notes are in ~/Notes"); the app then asks you. For each workspace, choose:
       </p>
       <ul>
@@ -528,27 +641,19 @@
         Intelligence isn't available, a small downloaded model (Qwen3 4B) does it, and without either, keywords do.
       </p>
       <p>
-        Each reply has a <strong>why these tools</strong> chip: click it to see which tools were offered and why. If
-        the assistant missed a tool you expected, naming it plainly helps ("check my calendar for Friday").
+        If the assistant missed a tool you expected, naming it plainly helps ("check my calendar for Friday").
         When your message could mean more than one tool, a card asks which you meant.
       </p>
 
       <details class="advanced">
         <summary>Going further</summary>
         <p>
-          <strong>Settings › Models › Picking tools</strong> chooses the picker:
+          <strong>See what was picked.</strong> With <strong>Settings › General › Developer mode</strong> on, each reply has a
+          tool chip (a wrench and a screwdriver): click it to see which tools were offered and why.
         </p>
-        <ul>
-          <li><strong>Apple's on-device model</strong> (the default): no extra memory, so the chat model is never
-            moved out of memory to make room.</li>
-          <li><strong>Automatic:</strong> the Qwen3-4B "decider" when it fits in memory beside the chat model,
-            otherwise Apple's model.</li>
-          <li><strong>Qwen3-4B decider:</strong> always the decider, even when it doesn't fit (replies are then
-            slower while the two models take turns in memory). Its download (about 2.3 GB) is offered there.</li>
-        </ul>
         <p>
-          <strong>Settings › General › Tools per message</strong> caps how many tools a message is offered. Fewer
-          keep prompts short and answers fast; Apple's on-device model does best with 2–3, larger models take more.
+          <strong>Change the picker</strong> in <a href="#settings-models">Settings › Models › Picking tools</a>, and how many
+          tools a message is offered in <a href="#settings-general">Settings › General › Tools per message</a>.
           Tools offered earlier in a chat stay offered, so the prompt cache keeps working (see
           <a href="#speed">Speed</a>).
         </p>
@@ -569,6 +674,10 @@
         MCP is a common way for services to offer tools to AI assistants. Many services publish an MCP server: a
         web address such as <code>https://mcp.example.com/mcp</code>. Add one with its address, or paste the setup
         text (a JSON <code>mcpServers</code> block) the service gives you, and the fields fill in.
+      </p>
+      <p>
+        A new server is <strong>untrusted</strong>, so the app asks before every call to it. If you know the service, you can
+        trust it and be asked less often: see <a href="#trust">Trusting a server</a>.
       </p>
       <p>Services sign you in in one of three ways, and the add form has a place for each:</p>
       <ul>
@@ -653,7 +762,7 @@
         change.
       </p>
 
-      <h3>Before text it has read is sent out</h3>
+      <h3 id="outgoing">Before text it has read is sent out</h3>
       <p>
         A file or web page can contain hidden instructions to send your information somewhere. So the app asks when a
         call to an MCP server, or to a command with network access, contains text copied from something the assistant
@@ -665,9 +774,10 @@
 
       <h3>When a server changes</h3>
       <p>
-        A server can change what its tools say they do. When that happens, the app holds the server until you
-        review the change in <strong>Settings › Tool Sources › Changes</strong>. You decide what you trust; nothing a
-        server says can change that.
+        A server can change what its tools say they do. When a change looks risky, the app stops using that tool until you've
+        looked at it: open <strong>Settings › Tool Sources › MCP Servers</strong>, read what changed beside the server, and
+        click <strong>Accept</strong> if you're happy with it. How strict the app is about this is up to you, in
+        <a href="#settings-changes">Changes</a>. Nothing a server says can change your choices.
       </p>
 
       <details class="advanced">
@@ -683,20 +793,14 @@
           the address, which is shown in Settings.
         </p>
         <p>
-          <strong>Change policy</strong> (Settings › Tool Sources › MCP Servers, separately for trusted and
-          untrusted servers): <em>Standard</em> asks about a tool whose description or permissions changed and accepts
-          harmless changes; <em>Strict</em> asks about every change; <em>Permissive</em> accepts and logs.
-        </p>
-        <p>
           <strong>Local servers.</strong> An MCP server that runs as a program on your Mac (a "stdio" server) needs
           <strong>Settings › Privacy › Allow external programs</strong>. Each one is sandboxed: it can write only in
           its own folder and temporary files, can't read the rest of your home folder, and has no network unless you
           allow it. You're asked before every start and every call.
         </p>
         <p>
-          <strong>Interactive views</strong> (MCP Apps). Settings › General sets whether a view may share its
-          context with the model, and whether it may send messages as you. A view's tool calls go through the same
-          approvals as the model's.
+          <strong>Interactive views</strong> (MCP Apps). A view's tool calls go through the same approvals as the model's. What
+          else a view may do is in <a href="#settings-general">Settings › General</a>.
         </p>
       </details>
       <a class="back-to-top" href="#top">&uarr; Top</a>
@@ -746,9 +850,8 @@
           When a speed helper is on, the helper is used instead.
         </p>
         <p>
-          <strong>Developer mode</strong> (Settings › General) adds numbers: time to first token, prompt tokens
-          restored from the cache and the size of the tool block in each reply's tool chip, token counts in the
-          status lights, and a switch to turn prompt lookup off for comparisons.
+          <strong>Developer mode</strong> adds numbers to the replies and the status lights: see
+          <a href="#settings-general">Settings › General</a>.
         </p>
       </details>
       <a class="back-to-top" href="#top">&uarr; Top</a>
@@ -785,6 +888,344 @@
           The app is open source: see <a href="https://github.com/ancientcomputing/locallmchat">its repository</a>.
         </p>
       </details>
+      <a class="back-to-top" href="#top">&uarr; Top</a>
+
+      <!-- ============================================================ -->
+      <h2 id="settings">Settings, tab by tab</h2>
+
+      <p>
+        Open Settings with <span class="kbd">⌘,</span> or from the LocalLM Chat menu. It has four tabs:
+        <a href="#settings-general">General</a>, <a href="#settings-models">Models</a>,
+        <a href="#settings-sources">Tool Sources</a> and <a href="#settings-privacy">Privacy</a>. The usual settings suit
+        most people, so treat this section as something to look things up in. Changes are saved as you make them, except a
+        workspace's name and description, which have an <strong>Apply</strong> button.
+      </p>
+
+      <h3 class="tab" id="settings-general">General</h3>
+      <figure class="shot">
+        <img class="settings" src="images/settings-general.png" alt="The top of Settings, General: Custom instructions and Conversations" width="1280" height="1296" loading="lazy">
+        <figcaption>The top of the General tab. The window is in the background here, so switches that are on look grey.</figcaption>
+      </figure>
+
+      <h4>Custom instructions</h4>
+      <p>
+        What you want the assistant to know in every new chat. <strong>Use in This Chat</strong> applies them to the open chat
+        as well. See <a href="#custom-instructions">Making it yours</a> for examples.
+      </p>
+
+      <h4>Conversations</h4>
+      <ul>
+        <li><strong>Remember conversations</strong> (on): a chat you reopen carries on with what the model saw before. Off,
+          you still see your earlier chats, but the model starts fresh.</li>
+        <li><strong>Summarize long chats when each model needs it</strong> (on): the earlier part of a long chat becomes a
+          summary at a size tested for each model. Off, that happens at 32,000 tokens for every local model, which is much
+          sooner for most of them.</li>
+        <li><strong>Let the model search long chats</strong> (on): after a chat has been summarized, the model can look up
+          details the summary left out.</li>
+      </ul>
+
+      <h4>Files</h4>
+      <p>
+        <strong>Show This Chat's Folder</strong> opens the open chat's own folder in Finder: its attachments, saved web pages
+        and files the assistant made.
+      </p>
+
+      <h4>Workspaces</h4>
+      <p>
+        Your own folders that the assistant may use. <strong>Add Workspace…</strong> adds one. Each has:
+      </p>
+      <ul>
+        <li><strong>A name</strong>, which is what you call the folder in a message ("look in notes"). Use letters, digits,
+          <code>-</code>, <code>_</code> or <code>.</code>, with no spaces.</li>
+        <li><strong>A description</strong> of what's in it, such as "Meeting notes since 2024". This helps the assistant know
+          when to look there. Click <strong>Apply</strong> to save it.</li>
+        <li><strong>Default folder:</strong> new chats start in this workspace, and it's where the assistant looks for a file
+          when you don't say where it is. New files still go in the chat's own folder unless you name a workspace. Only one
+          workspace can be the default; if you have just one, it always is.</li>
+        <li><strong>What the assistant may do there:</strong> <em>Read-only</em>, <em>Ask before changes</em> or <em>Read
+          and write</em>. <a href="#workspaces">What each one means</a>.</li>
+        <li><strong>The folder button</strong> shows it in Finder, and <strong>the minus button</strong> removes it from the
+          app. The folder and its files stay where they are.</li>
+      </ul>
+      <p><em>Unavailable</em> beside a workspace means the app can't reach the folder at the moment.</p>
+
+      <h4>Tools per message</h4>
+      <p>
+        The most tools a message is offered, from 1 to 12. It starts at 5. Fewer keeps answers quick; raise it if you use
+        several tool sources together and the assistant misses some. Apple's on-device model does best with 2 or 3.
+      </p>
+
+      <h4>Interactive views (MCP apps)</h4>
+      <p>Some MCP servers show small interactive views in the chat.</p>
+      <ul>
+        <li><strong>Views may share context with the model</strong> (on): a view can tell the model what it's showing, so you
+          can ask about it.</li>
+        <li><strong>Views may send messages as you</strong> (off): leave this off unless you trust the server.</li>
+      </ul>
+
+      <h4>Speedometer</h4>
+      <p>
+        <strong>Keep the Speedometer on top of other windows</strong> (on). Open the Speedometer itself from the View menu, or
+        with <span class="kbd">⌥⌘S</span>.
+      </p>
+
+      <h4>Developer</h4>
+      <p><strong>Developer mode</strong> (off) shows what's going on underneath:</p>
+      <ul>
+        <li>a <strong>tool chip</strong> under each reply: which tools were offered, why, and how long it took to pick
+          them</li>
+        <li>every tool call in detail, instead of one line in everyday words</li>
+        <li>the time to the first word, and token counts in the tool chip and the status lights</li>
+        <li>a switch in Settings › Models that turns prompt lookup off, for comparisons, on models that use it</li>
+      </ul>
+
+      <h3 class="tab" id="settings-models">Models</h3>
+      <figure class="shot">
+        <img class="settings" src="images/settings-models.png" alt="The top of Settings, Models: the recommended models on a 64 GB Mac, with their sizes and Download buttons" width="1280" height="1296" loading="lazy">
+        <figcaption>The top of the Models tab on a 64 GB Mac. Your list depends on your Mac's memory.</figcaption>
+      </figure>
+
+      <h4>Recommended for this Mac</h4>
+      <p>
+        The tested models that fit your Mac's memory, best first. Click <strong>Download</strong> to get one, then the round
+        button beside it to choose it for new chats. Chats you already have keep their own model.
+      </p>
+      <ul>
+        <li><em>Recommended</em> marks the best all-round choice for your Mac.</li>
+        <li><em>Tight fit</em> means the model runs, but leaves little memory for long chats.</li>
+        <li><em>Sees images</em> means the model looks at pictures itself.</li>
+        <li><strong>Download Helper</strong> gets the model's optional speed helper. <em>Included</em> means it came with the
+          model.</li>
+        <li><strong>Download Image Support</strong> lets Nemotron 3.5 Super see pictures.</li>
+      </ul>
+
+      <h4>Other available</h4>
+      <p>
+        Other models already on your Mac, including Apple's on-device model. To add one from Hugging Face, type its name
+        (<code>namespace/model-id</code>) and click <strong>Add</strong>. These haven't been tested with LocalLM Chat, and
+        choosing one turns the speed helper off.
+      </p>
+
+      <h4>Test</h4>
+      <p>
+        <strong>Test Selected Model…</strong> sends the model a few short messages, some of which need tools, and tells you
+        how it did. Use it before you rely on a model you added yourself.
+      </p>
+
+      <h4>Answering</h4>
+      <p>What you see here depends on the model you've selected:</p>
+      <ul>
+        <li><strong>Thinking:</strong> the same setting as the brain under the message box. It's a switch for most models,
+          and a menu for Qwen4, Dory 2.0 and Inkling 2 Mini. <a href="#thinking">What the choices mean</a>.</li>
+        <li><strong>How long it may think:</strong> a limit for each step. <em>Short</em> is about 2,000 tokens,
+          <em>Standard</em> (the usual setting) 6,000 and <em>Long</em> 16,000. At the limit, the model stops thinking and
+          answers, or does the next step. With <em>No limit</em>, a model can go round in circles on long writing.</li>
+        <li><strong>Speed helper (MTP)</strong> (off): a small extra part that guesses the next few words, which the model
+          then checks. The model still decides every word. It's shown only for models that have one, and some need a separate
+          download.</li>
+      </ul>
+
+      <h4>Long chats</h4>
+      <p>
+        <strong>Summarize at</strong> sets how long a chat with this model gets before its earlier messages become a summary.
+        <em>100%</em> is the usual size for the model. A smaller size keeps long chats quicker and the model sharper, but
+        details are summarized away sooner. You can change it for models that summarize at 100,000 tokens or more; for the
+        others, Settings just shows the size.
+      </p>
+
+      <h4>Picking tools</h4>
+      <p>Which small model decides what tools each message needs:</p>
+      <ul>
+        <li><strong>Apple's on-device model</strong> (the usual setting): needs no extra memory. If Apple Intelligence isn't
+          available, the Qwen3-4B decider takes over.</li>
+        <li><strong>Automatic:</strong> the Qwen3-4B decider when it fits in memory beside the chat model, otherwise Apple's
+          model.</li>
+        <li><strong>Qwen3-4B decider:</strong> always the decider. If the two models don't fit in memory together, replies can
+          be slower.</li>
+      </ul>
+      <p>
+        The decider is a 2.3 GB download, offered here when you need it. The line under the menu says which one is picking
+        now, and why.
+      </p>
+
+      <h4>Prompt cache</h4>
+      <p>
+        Nothing to set here. It says whether the open chat's model can keep what it has already read, which is what makes
+        follow-up replies start sooner. See <a href="#speed">Speed and the status lights</a>.
+      </p>
+
+      <h3 class="tab" id="settings-sources">Tool Sources</h3>
+      <figure class="shot">
+        <img class="settings" src="images/settings-sources.png" alt="Settings, Tool Sources, Built-in: Calendar, Clock, Contacts, Documents and Images" width="1280" height="1296" loading="lazy">
+        <figcaption>The Tool Sources tab, showing Built-in.</figcaption>
+      </figure>
+      <p>
+        The puzzle piece in the main window opens the same thing. It has four parts: <strong>Built-in</strong>,
+        <strong>MCP Servers</strong>, <strong>Commands</strong> and <strong>Changes</strong>.
+      </p>
+
+      <h4 id="settings-builtin">Built-in</h4>
+      <p>What comes with the app. Turn a source off and the assistant can't use it.</p>
+      <div class="fits-scroll">
+      <table>
+        <tr><th>Source</th><th>What it's for</th><th>Before a tool runs</th></tr>
+        <tr><td>Clock, Weather</td><td>The time anywhere, and forecasts</td><td>Doesn't ask</td></tr>
+        <tr><td>Location</td><td>Where you are, for questions like "near me"</td><td>macOS asks once</td></tr>
+        <tr><td>Calendar, Reminders, Contacts</td><td>Reading, adding, changing and deleting</td><td>macOS asks once, then
+          <em>Always ask</em></td></tr>
+        <tr><td>Documents</td><td>Reading PDFs, Word files and text, and saving new documents</td><td><em>Ask only before
+          deleting</em></td></tr>
+        <tr><td>Tables</td><td>Questions about CSV, TSV and JSON files</td><td><em>Ask only before deleting</em></td></tr>
+        <tr><td>Web</td><td>Reading pages you link to</td><td>Doesn't ask</td></tr>
+        <tr><td>Images</td><td>Reading the text in pictures</td><td>Doesn't ask</td></tr>
+        <tr><td>Files</td><td>Working in your workspaces. It appears once you've added one.</td><td><em>Ask only before
+          deleting</em></td></tr>
+      </table>
+      </div>
+      <ul>
+        <li><strong>Before a tool runs</strong> is shown for sources that can change something. <em>Always ask</em> asks
+          before every change, <em>Ask only before deleting</em> lets other changes through, and <em>Don't ask</em> never
+          asks. Reading doesn't ask with any of them.</li>
+        <li><strong>Single tools:</strong> open the line with the number of tools, such as "Calendar – 4 tools", and uncheck
+          what you don't want used.</li>
+        <li><strong>Use Apple Intelligence to look at photos</strong> (on, under Images): for models that can't see,
+          Apple's on-device model describes the picture. It applies to the next chat you open.</li>
+      </ul>
+      <div class="callout">
+        <p>
+          <strong>Be careful with <em>Don't ask</em> for Files and Documents.</strong> It also skips the questions for
+          workspaces set to <em>Ask before changes</em>, so the assistant can change files there without asking. To give it
+          that freedom in one folder only, leave this setting alone and set that workspace to <em>Read and write</em>.
+        </p>
+      </div>
+
+      <h4 id="settings-mcp">MCP Servers</h4>
+      <p>
+        <strong>Add a server</strong> is at the top; <a href="#sources">Adding tool sources</a> goes through it step by step.
+        Each server you've added has:
+      </p>
+      <ul>
+        <li><strong>A colored dot.</strong> Green: connected. Yellow: connecting. Grey: connects when it's needed, which is
+          normal. Red: couldn't connect.</li>
+        <li><strong>The arrow</strong> at the start of the line shows or hides the server's tools, content and prompts. Uncheck
+          a tool or an item to keep the assistant from using it. You don't have to turn tools on: each message gets only the
+          ones it needs.</li>
+        <li><strong>Check connection</strong> tests the server, signs you in again if needed and refreshes its list of
+          tools. Try it first when a server isn't working.</li>
+        <li><strong>Add Headers…</strong> or <strong>Edit Headers…</strong> is for services that want an API key in a
+          header.</li>
+        <li><strong>Tool prefix</strong> is a short name put in front of the server's tool names, so two servers can have a
+          tool with the same name. You can leave it alone.</li>
+        <li><strong>Save As…</strong> saves a list of what the server offers as a text file.</li>
+        <li><strong>Remove</strong> takes the server out of the app, along with its sign-in and its settings.</li>
+        <li><strong>Trust</strong> and <strong>Before a tool runs</strong> decide when you're asked, as explained next.</li>
+      </ul>
+
+      <h4 id="trust">Trusting a server</h4>
+      <p>
+        A server labels its own tools: this one only reads, that one can delete. The app can't check whether the labels are
+        true, so it ignores them until you say you trust the server.
+      </p>
+      <ul>
+        <li><strong>Untrusted</strong> (every new server): any tool might change something, so you're asked before every
+          call.</li>
+        <li><strong>Trusted:</strong> the labels count. You're asked only before a tool that says it can delete. Everything
+          else runs without asking, including tools the server says nothing about.</li>
+      </ul>
+      <p>
+        <strong>Trust only servers you know</strong>, such as a service's official one. The line under the menus says how many
+        tools would run without asking.
+      </p>
+      <p><strong>Before a tool runs</strong> changes that for one server:</p>
+      <ul>
+        <li><em>Default</em> follows the trust setting, as above.</li>
+        <li><em>Always ask</em> asks before anything that may change data. For an untrusted server, that's every call.</li>
+        <li><em>Ask only before deleting</em> is offered once you trust the server.</li>
+        <li><em>Don't ask</em> lets every call run.</li>
+        <li><em>Ask before every call, reads too</em> is the strictest.</li>
+      </ul>
+      <p>When the app asks, the card shows what the tool is about to do, with these choices:</p>
+      <ul>
+        <li><strong>Allow</strong> or <strong>Deny</strong>, for this call.</li>
+        <li><strong>Always Allow This Tool</strong> stops the questions for that one tool, even if you later make the
+          server's own setting stricter. Settings has no switch to undo it: uncheck the tool to stop it being used, or remove
+          the server and add it again.</li>
+        <li><strong>Trust …</strong> trusts the whole server. It tells you what that changes before you agree.</li>
+      </ul>
+      <p>
+        <strong>Two questions stay, whatever you choose here:</strong> before a call that would send out text the assistant has
+        read (unless you turn that off in <a href="#settings-privacy">Privacy</a>), and before every call to a server that
+        runs as a program on your Mac.
+      </p>
+
+      <h4>Commands</h4>
+      <p>
+        Scripts and commands of yours that the assistant can run. They need <strong>Allow external programs</strong> in
+        <a href="#settings-privacy">Privacy</a>. To add one, fill in:
+      </p>
+      <ul>
+        <li><strong>Name</strong> and <strong>What it does</strong>, so the assistant knows when to use it.</li>
+        <li><strong>Command:</strong> the command line. <code>{name}</code> marks something the assistant fills in, and
+          <code>{name?}</code> something it may leave out, as in <code>swift test --filter {filter?}</code>.</li>
+        <li><strong>Folder:</strong> where it runs, and the only folder of yours it can write in.</li>
+        <li><strong>It:</strong> <em>Only reads</em>, <em>Changes files</em> or <em>Can delete things</em>. The last two ask
+          before each run, so choose honestly: the app goes by what you say.</li>
+        <li><strong>Allow network</strong> (off).</li>
+      </ul>
+      <p>
+        If the command's script changes later, it won't run until you click <strong>Accept</strong> beside it.
+      </p>
+
+      <h4 id="settings-changes">Changes</h4>
+      <p>
+        What happens when a server changes its tools. There's one menu for trusted servers and one for untrusted servers:
+      </p>
+      <ul>
+        <li><em>Standard</em> (the usual setting for trusted servers) accepts harmless changes and asks about risky ones, such
+          as a new description.</li>
+        <li><em>Strict</em> (the usual setting for untrusted servers) asks about nearly every change.</li>
+        <li><em>Permissive</em> accepts most changes and writes them in the log.</li>
+      </ul>
+      <p>
+        You review a waiting change under <strong>MCP Servers</strong>, beside the server, where you can click
+        <strong>Accept</strong>.
+      </p>
+
+      <h3 class="tab" id="settings-privacy">Privacy</h3>
+      <figure class="shot">
+        <img class="settings" src="images/settings-privacy.png" alt="The top of Settings, Privacy: Quick resume, External programs and Sending text out" width="1280" height="1296" loading="lazy">
+        <figcaption>The top of the Privacy tab. As above, the switch for sending text out is on, though it looks grey.</figcaption>
+      </figure>
+
+      <h4>Quick resume</h4>
+      <ul>
+        <li><strong>Quick resume</strong> (off): a long chat starts sooner when you reopen it after quitting the app. The app
+          keeps an encrypted copy of what the model has read on your Mac.</li>
+        <li><strong>Use up to:</strong> how much disk space it may take. <em>Automatic</em> shows the size chosen for your
+          Mac; or choose from 8 to 64 GB. When it's full, the chats you used longest ago are dropped first.</li>
+        <li><strong>Clear Quick Resume Data</strong> deletes the copies. Your chats stay.</li>
+      </ul>
+      <p>The first two take effect the next time you open the app.</p>
+
+      <h4>External programs</h4>
+      <p>
+        <strong>Allow external programs</strong> (off) lets the assistant use your <strong>Commands</strong> and MCP servers
+        that run as programs on your Mac. Each one is kept to its own folder, can't read the rest of your home folder, and has
+        no network unless you allow it.
+      </p>
+
+      <h4>Sending text out</h4>
+      <p>
+        <strong>Ask before sending out text the assistant has read</strong> (on) protects you from hidden instructions in a file
+        or web page. We suggest leaving it on. <a href="#outgoing">How it works</a>.
+      </p>
+
+      <h4>Everything</h4>
+      <p>
+        <strong>Clear All…</strong> deletes every chat with its files, the Quick resume data, and your MCP servers with their
+        sign-ins and tokens. The app asks first, and it can't be undone. Your settings, workspaces, commands and downloaded
+        models stay.
+      </p>
       <a class="back-to-top" href="#top">&uarr; Top</a>
 
       <!-- ============================================================ -->
@@ -829,10 +1270,11 @@
 
       <h3>It didn't use my calendar (or another tool)</h3>
       <ul>
-        <li>Open the <strong>why these tools</strong> chip on the reply to see what was offered.</li>
         <li>Check that the source is on in Settings › Tool Sources › Built-in, and that macOS access is allowed in
           System Settings › Privacy &amp; Security.</li>
         <li>Say it plainly: "check my calendar for Friday".</li>
+        <li>To see which tools were offered, turn on <strong>Settings › General › Developer mode</strong> and click the tool
+          chip under the reply.</li>
       </ul>
 
       <h3>A model gives odd answers</h3>

@@ -37,8 +37,8 @@ Qwen4 35B-A3B and Mistral 5 Nano.
 - **Files:**
   - **This chat's folder:** attachments, saved web pages and files the assistant creates. It's deleted with the
     chat.
-  - **Workspaces:** your own folders (code, notes), added in Settings › General › Files, from the toolbar's Files
-    menu, or from a card when a message names a folder ("my notes are in ~/Notes"). Each is read-only, ask before
+  - **Workspaces:** your own folders (code, notes), added in Settings › General › Workspaces, from the toolbar's
+    folder menu, or from a card when a message names a folder ("my notes are in ~/Notes"). Each is read-only, ask before
     changes (the default), or read and write. The assistant can list, search and read files there and, as you allow,
     create, edit, copy and delete them; deleted files go to the Trash. Even with read and write, once the assistant has
     read something in the chat it asks before deleting a file you didn't mention. Secrets such as `.env` files, keys and
@@ -53,8 +53,8 @@ Qwen4 35B-A3B and Mistral 5 Nano.
 - **Web pages:** a link in a message is read and saved as Markdown in the chat's folder; follow-up questions read
   the rest of it. Private addresses, and links the model made up that carry data, are refused.
 - **Tools per message:** Apple's on-device model picks the tools each message needs, or a small model (Qwen3 4B)
-  when Apple Intelligence isn't available, or keywords. A "why these tools" chip on each reply says what was offered
-  and why.
+  when Apple Intelligence isn't available, or keywords. With Developer mode on (Settings › General), a chip on each
+  reply says what was offered and why.
 - **Cards when it needs you:** which tool you meant, signing in to a server, reviewing a server whose tools changed,
   adding a workspace or a server you mentioned. When a message needs Calendar, Reminders, Contacts or Location, a card
   says so and macOS then asks you; that answer stands.
