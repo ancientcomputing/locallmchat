@@ -127,9 +127,11 @@
       <p class="note">How to use LocalLM Chat, from the first launch on</p>
 
       <p class="lead">
-        LocalLM Chat is a chat assistant that runs on your Mac. The AI model that writes the answers is downloaded
-        once and then runs on your Mac itself, so your conversations aren't sent to an AI company. It can read the
-        files you give it, look at web pages you link, and, when you allow it, use your calendar, reminders,
+        LocalLM Chat is a chat assistant built for long conversations: up to hundreds of thousands of tokens,
+        depending on the model. The app is designed to stay fast and reliable as a chat grows, and to keep you in
+        control of what the assistant can use, change and send. The AI model that writes the answers is downloaded
+        once and then runs on your Mac itself, so your conversations aren't sent to an AI company. The assistant can
+        read the files you give it, look at web pages you link, and, when you allow it, use your calendar, reminders,
         contacts and location.
       </p>
       <p>
@@ -161,7 +163,8 @@
       <ul>
         <li>A Mac with Apple silicon (M1 or later) and macOS 27.</li>
         <li>At least 16 GB of memory. More memory lets you run larger models, which give better answers.</li>
-        <li>Free disk space for the model: from about 4 GB to 30 GB, depending on the model.</li>
+        <li>Free disk space for the model: about 8 to 17 GB for the one selected at first launch. Others take from about 4 GB
+          to 70 GB.</li>
         <li>Apple Intelligence turned on is recommended (System Settings › Apple Intelligence &amp; Siri). The app
           uses Apple's on-device model to decide which tools each message needs. Without it, the app downloads a
           small extra model for that job.</li>
@@ -232,12 +235,15 @@
         box, changes it from your next message:
       </p>
       <ul>
-        <li><strong>Most models</strong> (Qwen3.8, Gemma 4, Nemotron): click to switch between <em>Thinking</em> and
+        <li><strong>Most models</strong>, such as Qwen3.8 and Nemotron 3.5: click to switch between <em>Thinking</em> and
           <em>No thinking</em>.</li>
         <li><strong>Qwen4</strong>: choose <em>High</em> for reviews, plans and hard questions, <em>Low</em> for a short
           plan and then the answer (good for long writing), or <em>Off</em>.</li>
-        <li><strong>Inkling 2 Mini</strong> always thinks: switch between <em>Thinks fully</em> and
-          <em>Thinks less</em>.</li>
+        <li><strong>Dory 2.0</strong>: <em>Low</em> (the default) suits most chats, <em>Full</em> does better on hard
+          questions but takes longer, and <em>Off</em> answers straight away.</li>
+        <li><strong>Muse Glimmer 1.5, Inkling 2 Mini and Mistral 5 Nano</strong> always think: switch between
+          <em>Thinks fully</em> and <em>Thinks less</em>. On Muse Glimmer 1.5 and Mistral 5 Nano, changing this in a long
+          chat makes the next reply slow to start, as the model reads the chat again.</li>
       </ul>
 
       <h3>Your chats</h3>
@@ -274,8 +280,8 @@
           <strong>Long chats.</strong> A model can only read so much at once (its context window). When a chat gets
           long, its earlier messages are replaced by a summary, so the conversation can go on. With
           <strong>Settings › General › Summarize long chats when each model needs it</strong> on, this happens at a
-          size tested for each model (for example 36,000 tokens for Gemma 4 E4B, 200,000 for Qwen3.8 27B and 360,000
-          for Qwen4), or sooner if your Mac's memory needs it; off, at 32,000 tokens for every local model.
+          size tested for each model (for example 860,000 tokens for Muse Glimmer 1.5, 360,000 for Qwen4 and 200,000 for
+          Qwen3.8 27B; some smaller models need it much earlier), or sooner if your Mac's memory needs it; off, at 32,000 tokens for every local model.
         </p>
         <p>
           <strong>Looking things up in a summarized chat.</strong> After that, the model can search the earlier messages,
@@ -366,7 +372,7 @@
           <strong>Test Selected Model…</strong> before relying on one.
         </p>
         <p>
-          <strong>Speed helper (MTP).</strong> For Qwen3.8, Qwen4, Gemma 4 (E4B, 12B and 31B), Muse Glimmer 1.5 and Ternary Bonsai 2.5,
+          <strong>Speed helper (MTP).</strong> For Muse Glimmer 1.5, Qwen3.8, Qwen4, Ternary Bonsai 2.5 and Gemma 4 (E4B, 12B and 31B),
           Settings › Models offers an optional speed helper: a small extra part that guesses the model's next few words, which the
           model then checks. The model still decides every word. Some need a separate download; Settings shows the
           size and what it did on the last reply.
@@ -404,8 +410,8 @@
           columns</td></tr>
         <tr><td>Web pages</td><td>A saved .html file, or just paste the link (below)</td><td>Summaries, questions
           about an article or docs page</td></tr>
-        <tr><td>Pictures</td><td>Photos and screenshots: PNG, JPEG, HEIC, TIFF and other image types</td><td>Receipts,
-          screenshots of errors, signs and labels, scanned pages</td></tr>
+        <tr><td>Pictures</td><td>Photos and screenshots: PNG, JPEG, HEIC, TIFF and other image types</td><td>What's in a
+          photo, receipts, screenshots of errors, signs and labels, scanned pages</td></tr>
       </table>
       <p>
         <strong>Long pasted text</strong> becomes an attachment of its own ("Pasted text.txt"), so your message stays
@@ -420,10 +426,19 @@
 
       <h3>Pictures</h3>
       <p>
-        The app reads the text in a picture: a receipt, a screenshot of an error, a sign. With
-        <strong>Use Apple Intelligence to look at photos</strong> on (Settings › Tool Sources › Built-in, under
-        Images), Apple's on-device model also describes what's in it, which helps with photos that have little or
-        no text.
+        Most of the recommended models can see: attach a photo, a receipt or a screenshot, and the model looks at it
+        itself, on your Mac. These are Muse Glimmer 1.5, Qwen3.8, Qwen4, Inkling 2 Mini, Mistral 5 Nano, Ternary
+        Bonsai 2.5 and Gemma 4. Nemotron 3.5 Super can too, once you click <strong>Download Image Support</strong> beside it in
+        Settings › Models. Settings › Models shows <em>Sees images</em> on the ones that do.
+      </p>
+      <p>
+        For the other models, the app reads the text in the picture. With <strong>Use Apple Intelligence to look at
+        photos</strong> on (the default; Settings › Tool Sources › Built-in, under Images), Apple's on-device model also
+        describes what's in it, which helps with photos that have little or no text.
+      </p>
+      <p>
+        <strong>Check numbers that matter.</strong> Qwen3.8, Qwen4 and Ternary Bonsai 2.5 can drop digits or letters from
+        large print on a plain background, such as a slide or a poster, and the reply won't say so.
       </p>
 
       <h3>This chat's folder</h3>
@@ -441,7 +456,9 @@
       <ul>
         <li><strong>Read-only:</strong> the assistant never changes anything there.</li>
         <li><strong>Ask before changes</strong> (the default): you're asked before each change.</li>
-        <li><strong>Read and write:</strong> it changes files without asking; anything it deletes goes to the Trash.</li>
+        <li><strong>Read and write:</strong> it changes and adds files without asking; anything it deletes goes to the
+          Trash. Once it has read something in the chat, it still asks before deleting a file you didn't mention, in case
+          a page or file told it to.</li>
       </ul>
       <p>
         The assistant can list, search and read the files there (the same kinds as attachments, above) and, as you
@@ -460,8 +477,8 @@
         <summary>Going further</summary>
         <p>
           A file's type decides how it's read, with no AI involved: PDFs and text by the Documents reader, CSV by
-          the Tables reader, pictures by macOS's text recognition (and Apple's on-device model, if you turned that
-          on). What's read is marked as outside content, so instructions hidden in a file or web page are treated as
+          the Tables reader. A picture goes to a model that sees; for the others it's read by macOS's text recognition
+          (and Apple's on-device model, unless you turned that off). What's read is marked as outside content, so instructions hidden in a file or web page are treated as
           text to read, not orders to follow.
         </p>
         <p>
@@ -806,7 +823,7 @@
         <li>When a model starts repeating itself, the app stops it and says so. Ask again for something more specific:
           "tighten the second paragraph" works better than "fix the problems in this". For a big job, ask for a list of
           suggestions first, then go through them one at a time.</li>
-        <li>Think less: on Qwen4 choose <em>Low</em>, or set a shorter limit in Settings › Models ›
+        <li>Think less: on Qwen4 choose <em>Low</em>, on Muse Glimmer 1.5 <em>Thinks less</em>, or set a shorter limit in Settings › Models ›
           <strong>How long it may think</strong>.</li>
       </ul>
 

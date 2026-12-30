@@ -10,7 +10,7 @@
   <meta name="application-name" content="LocalLM Chat">
   <meta name="theme-color" content="#f6f8fb">
   <link rel="canonical" href="https://thisbrain.ai/locallmchat/">
-  <meta name="description" content="LocalLM Chat is a free, open-source chat assistant that runs AI models on your own Mac. It reads your files and web pages and, when you allow it, uses your calendar, reminders and contacts.">
+  <meta name="description" content="LocalLM Chat is a free, open-source chat assistant that runs AI models on your own Mac. It's built for long chats, up to hundreds of thousands of tokens, that stay fast and reliable, with you in control of what it can use, change and send.">
   <link rel="stylesheet" href="styles.css">
   <style>
     .hero { text-align: center; }
@@ -66,34 +66,60 @@
         <img src="favicon.svg" alt="LocalLM Chat app icon" width="96" height="96">
         <h1>LocalLM Chat</h1>
         <p class="lead">
-          A chat assistant that runs on your Mac. The AI model is downloaded once and then works on your Mac
-          itself, so your conversations aren't sent to an AI company.
+          A chat assistant built for long conversations, running on your Mac. Chats can run to hundreds of thousands
+          of tokens, depending on the model. The app is designed to stay fast and reliable as a chat grows, and to keep
+          you in control of what the assistant can use, change and send.
         </p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/ancientcomputing/locallmchat/releases/download/0.2.1/LocalLM-Chat-0.2.1-arm64.dmg" download>Download for Mac</a>
+          <a class="button primary" href="https://github.com/ancientcomputing/locallmchat/releases/download/v0.3.0/LocalLM-Chat-0.3.0-arm64.dmg" download>Download for Mac</a>
           <a class="button" href="guide.html">Read the User Guide</a>
           <a class="button" href="https://github.com/ancientcomputing/locallmchat">View on GitHub</a>
         </div>
+        <p class="fine">The AI model runs on your Mac, so your conversations aren't sent to an AI company.</p>
         <p class="fine">Free and open source. No account, no subscription. A Mac with Apple silicon and macOS 27.</p>
         <!-- Each release: the version here (three places) and in the button above. -->
-        <p class="fine">Version 0.2.1 (20 MB) · signed &amp; notarized ·
-          <a href="https://github.com/ancientcomputing/locallmchat/releases/download/0.2.1/LocalLM-Chat-0.2.1-arm64.dmg.sha256">checksum</a> ·
-          <a href="https://github.com/ancientcomputing/locallmchat/releases/tag/0.2.1">release notes</a></p>
+        <p class="fine">Version 0.3.0 (20 MB) · signed &amp; notarized ·
+          <a href="https://github.com/ancientcomputing/locallmchat/releases/download/v0.3.0/LocalLM-Chat-0.3.0-arm64.dmg.sha256">checksum</a> ·
+          <a href="https://github.com/ancientcomputing/locallmchat/releases/tag/v0.3.0">release notes</a></p>
         <figure class="shot">
           <img src="images/main-window.png" alt="LocalLM Chat answering a question about an attached PDF with Qwen3.8 27B, running on the Mac" width="1200" height="1352">
           <figcaption>Asking about a PDF, with the model running on the Mac.</figcaption>
         </figure>
       </section>
 
+      <h2 id="long-chats">Built for long chats</h2>
+      <p>
+        Work such as writing a story, reviewing a project or going through a stack of documents takes more than a few
+        messages. LocalLM Chat is made for chats like that.
+      </p>
+      <div class="features">
+        <div class="feature">
+          <h3>Made to go on</h3>
+          <p>How long a chat can get before it's summarized is tested for each model: 200,000 tokens with Qwen3.8 27B, 360,000 with Qwen4 and 860,000 with Muse Glimmer 1.5, or sooner if your Mac's memory needs it. After that, the model can still search the earlier messages.</p>
+        </div>
+        <div class="feature">
+          <h3>Fast as the chat grows</h3>
+          <p>The model keeps what it has already read, so a follow-up doesn't normally start from the beginning. Optional speed helpers make many models write faster.</p>
+        </div>
+        <div class="feature">
+          <h3>Reliable</h3>
+          <p>A reply that stops partway can pick up where it left off, and one that goes round in circles is stopped. Changes to your files are made one at a time, so one can't overwrite another.</p>
+        </div>
+        <div class="feature">
+          <h3>You're in control</h3>
+          <p>You choose which folders and tools it can use. It asks before sending out text copied from what it has read, even to a tool source you trust, and keeps a record of every tool call.</p>
+        </div>
+      </div>
+
       <h2 id="what">What it does</h2>
       <div class="features">
         <div class="feature">
           <h3>Chat with a model on your Mac</h3>
-          <p>Qwen, Gemma, Nemotron, Inkling, LFM and more, chosen to fit your Mac's memory, each tested with the app.</p>
+          <p>Muse Glimmer 1.5, Qwen3.8, Qwen4, Inkling 2, Nemotron 3.5, Mistral 5 and more, chosen to fit your Mac's memory, each tested with the app.</p>
         </div>
         <div class="feature">
           <h3>Your documents and pictures</h3>
-          <p>Ask about a PDF, a Word file, a spreadsheet (CSV), notes, code or a screenshot. Or let it work in a folder you choose.</p>
+          <p>Ask about a PDF, a Word file, a spreadsheet (CSV), notes, code or a photo, which most of the models can see for themselves. Or let it work in a folder you choose.</p>
         </div>
         <div class="feature">
           <h3>Your calendar, reminders and contacts</h3>
@@ -108,8 +134,8 @@
           <p>Connect MCP servers, the open standard for giving assistants tools. Each one asks before its tools run unless you trust it.</p>
         </div>
         <div class="feature">
-          <h3>Quick, and it shows you</h3>
-          <p>Follow-ups don't re-read the whole chat. Status lights and a Speedometer show how the model is doing.</p>
+          <h3>See how it's doing</h3>
+          <p>Status lights show memory use and whether replies are starting sooner. A Speedometer shows how fast the model is writing.</p>
         </div>
       </div>
       <p>
@@ -118,12 +144,12 @@
 
       <h2 id="built-on">Built on the LocalLM SDK</h2>
       <p>
-        LocalLM Chat is built on the <a href="https://thisbrain.ai/locallm/">LocalLM SDK</a>, for Mac apps that run AI
+        LocalLM Chat is built on the <a href="https://thisbrain.ai/locallm/sdk.html">LocalLM SDK</a>, for Mac apps that run AI
         models on the Mac and give them tools safely. The app is open source
         (<a href="https://github.com/ancientcomputing/locallmchat">github.com/ancientcomputing/locallmchat</a>, Apache
         License 2.0), and a reference for how an app uses the SDK: tool picking, approvals, MCP servers and the audit
         trail. The SDK release it builds on is
-        <a href="https://github.com/ancientcomputing/locallm/tree/3.1.0-GA">3.1.0-GA</a>.
+        <a href="https://github.com/ancientcomputing/locallm/releases/tag/v3.2.0-GA">3.2.0-GA</a>.
       </p>
 
       <h2 id="privacy">Privacy</h2>
@@ -134,7 +160,8 @@
           reports.</li>
         <li><strong>It goes online only for what you ask of it:</strong> downloading models (from Hugging Face), reading
           a web page you link, the weather, and tool sources you add. A tool source such as a search service gets what
-          the assistant sends it, under that service's own terms.</li>
+          the assistant sends it, under that service's own terms. The app asks before sending one text copied from
+          something the assistant read; short or reworded text can get past that check.</li>
         <li><strong>You decide what it can use.</strong> Your calendar, reminders, contacts and location are read only
           after macOS asks you, and only when a message needs them. It asks before changing anything.</li>
         <li><strong>Sign-ins and keys stay in your Keychain.</strong> An API key you paste into a message is taken out
