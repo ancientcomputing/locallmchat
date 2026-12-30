@@ -14,6 +14,10 @@ silicon Mac with macOS 27 and at least 16 GB of memory.
 **[User Guide](https://thisbrain.ai/locallmchat/guide.html)**: how to use the app, from the first launch on (also Help ›
 LocalLM Chat Help in the app). Its source is `web/guide.html`.
 
+**[Chat Development Kit (ChatDK)](https://thisbrain.ai/locallm/chatdk.html)**: the part of the SDK this app's chats are built
+on. Read it alongside the source to see how long chats, quick follow-ups and stuck replies are handled, or
+[build a chat app of your own in six steps](https://thisbrain.ai/locallm/chatdk-guide.html).
+
 Models run through MLX, sized by the Mac's memory: Qwen3.8 (and Ternary Bonsai 2.5, its 2-bit build), Muse Glimmer 1.5,
 Inkling 2 Mini, Gemma 4, Nemotron 3.5, Spark X2.6, Dory 2.0, Liquid's LFM3 and LFM2.5 and, on Macs with more memory,
 Qwen4 35B-A3B and Mistral 5 Nano.
@@ -193,6 +197,10 @@ LocalLM Chat is a reference for how an app wires the SDK's authority model:
   who made it, every change to trust and approvals, servers added and removed, drift found and reviewed.
 
 ## Code map
+
+Each chat is run by the SDK's `ChatController` and drawn with its chat views, both part of
+[ChatDK](https://thisbrain.ai/locallm/chatdk.html). This app adds the models it offers, its settings, its tool rules and its
+windows.
 
 | Path | What's in it |
 |---|---|
