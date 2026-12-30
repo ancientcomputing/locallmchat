@@ -172,6 +172,12 @@ VERSION=1.0.0 APP_IDENTITY="Developer ID Application: …" KEYCHAIN_PROFILE=my-n
 Settings you use every time can go in `release.local.env` next to `Package.swift`, one `NAME=value` per line;
 git ignores it. Results are in `dist/`: the app, `LocalLM-Chat-<version>-arm64.dmg`, and its `.sha256`.
 
+## Change it with a coding agent
+
+`AGENTS.md` has the rules for working in this repo, and the `customize-locallm-chat` skill has the steps for adding a model,
+adding a tool, and making your own version with its own name. Claude Code and Codex find the skill when you start them in a
+clone; for other agents, point them to `skills/customize-locallm-chat/SKILL.md`.
+
 ## Security and the audit trail
 
 LocalLM Chat is a reference for how an app wires the SDK's authority model:

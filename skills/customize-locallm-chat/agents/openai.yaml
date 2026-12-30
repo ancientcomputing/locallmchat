@@ -1,0 +1,5 @@
+interface:
+  display_name: "Customize LocalLM Chat"
+  short_description: "Add models and tools to LocalLM Chat, or make your own version"
+  brand_color: "#2563EB"
+  default_prompt: "Use $customize-locallm-chat to change this app."
