@@ -74,6 +74,9 @@
     table { border-collapse: collapse; margin: 12px 0; font-size: 14px; }
     th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
     th { background: var(--bg-page); }
+    .table-scroll { overflow-x: auto; }
+    .table-scroll td:first-child { width: 64%; }
+    .table-scroll td code { overflow-wrap: anywhere; background: none; border: 0; padding: 0; }
     /* Which models fit which Mac: scrolls sideways in a narrow window. */
     .fits-scroll { overflow-x: auto; }
     .fits { font-size: 13px; }
@@ -267,7 +270,8 @@
         <p>
           <strong>Delete is immediate and can't be undone.</strong> The app doesn't ask first, and nothing goes to the Trash.
           The chat's attachments, saved web pages and any files the assistant made in the chat's folder go too, so copy out
-          what you want to keep. Files in your workspaces aren't touched.
+          what you want to keep. Files in your workspaces aren't touched. Backups made earlier
+          <a href="#where-files">still have the chat</a>.
         </p>
       </div>
       <p>
@@ -870,6 +874,82 @@
         <li><strong>An API key you paste</strong> into a message is taken out before the model sees it.</li>
         <li><strong>Clear All</strong> (Settings › Privacy) deletes every chat and its files, the prompt cache, and
           your tool sources with their sign-ins and tokens. It can't be undone.</li>
+        <li><strong>Saved chats aren't encrypted by the app</strong>, and Time Machine backs them up. See
+          <a href="#where-files">Where your files are kept</a>.</li>
+      </ul>
+
+      <h3 id="where-files">Where your files are kept</h3>
+      <div class="table-scroll">
+      <table>
+        <tr><th>What and where</th><th>Encrypted by the app</th><th>In Time Machine backups</th></tr>
+        <tr>
+          <td><strong>Chats</strong>, with their attachments and the files the assistant made in the chat's folder<br>
+            <code>~/<wbr>Library/<wbr>Application Support/<wbr>LocalLMChat/<wbr>Conversations</code></td>
+          <td><strong>No</strong></td><td><strong>Yes</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Audit trail</strong>: a record of tool calls and approvals<br>
+            <code>~/<wbr>Library/<wbr>Application Support/<wbr>LocalLMChat/<wbr>Audit</code></td>
+          <td><strong>No</strong></td><td><strong>Yes</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Downloaded models</strong><br>
+            <code>~/<wbr>.cache/<wbr>huggingface/<wbr>hub</code></td>
+          <td>No</td><td>Yes</td>
+        </tr>
+        <tr>
+          <td><strong>Quick resume data</strong> (only if you turn it on)<br>
+            <code>~/<wbr>Library/<wbr>Caches/<wbr>lab.locallm.chat/<wbr>LocalLMLabSDK/<wbr>PromptCache</code></td>
+          <td>Yes, with a key in your Keychain</td><td>No</td>
+        </tr>
+        <tr>
+          <td><strong>Settings</strong>, including your list of servers and workspaces<br>
+            <code>~/<wbr>Library/<wbr>Preferences/<wbr>lab.locallm.chat.plist</code></td>
+          <td>No</td><td>Yes</td>
+        </tr>
+        <tr>
+          <td><strong>Server sign-ins, tokens and header values</strong><br>
+            in your Keychain</td>
+          <td>Kept by macOS</td><td>With your Keychain</td>
+        </tr>
+      </table>
+      </div>
+      <p>
+        <code>~</code> is your home folder. To open one of these folders, choose <strong>Go › Go to Folder…</strong> in the
+        Finder and paste its path. Files in your workspaces stay where they are.
+      </p>
+
+      <div class="callout">
+        <p>
+          <strong>Your saved chats can be read by anyone who can open your files.</strong> That includes other programs
+          running under your account, and anyone who gets hold of a backup that isn't encrypted.
+        </p>
+        <ul>
+          <li><strong>On your Mac:</strong> turn on FileVault (System Settings › Privacy &amp; Security). It protects the
+            disk if your Mac is lost or stolen, but not from programs you run while you're logged in.</li>
+          <li><strong>In backups:</strong> FileVault doesn't cover your Time Machine disk. That disk has its own encryption,
+            which you choose when you set it up.</li>
+        </ul>
+      </div>
+
+      <h4>Keeping chats out of Time Machine</h4>
+      <p>
+        In System Settings › General › Time Machine, click <strong>Options</strong> and add the <code>LocalLMChat</code>
+        folder to the list of things not to back up. Then Time Machine can't bring your chats back if you lose them, and
+        backups made earlier still have them. Other backup and sync apps have their own settings.
+      </p>
+      <p>
+        You can add the models folder in the same way to keep backups small, since models can be downloaded again. Other
+        AI apps may keep their models in that folder too.
+      </p>
+
+      <h4>What stays after you delete</h4>
+      <ul>
+        <li><strong>Deleting a chat</strong> removes its folder at once. Backups made earlier still have it. Its Quick resume
+          data stays, encrypted, until newer data replaces it or you choose <strong>Clear Quick Resume Data</strong>.</li>
+        <li><strong>The audit trail stays</strong> after you delete a chat, and after <strong>Clear All</strong>. It records
+          what each tool was asked to do and a short result, so it can include text from your chats and files.</li>
+        <li><strong>Clear All</strong> also leaves your settings, workspaces, commands and downloaded models.</li>
       </ul>
 
       <details class="advanced">
@@ -877,15 +957,20 @@
         <p>
           <strong>The audit trail.</strong> Every tool call and the decision on it (who allowed it, and how), every
           change to trust and approvals, servers added and removed, and tool changes found and reviewed are written as
-          JSON lines to <code>~/Library/Application Support/LocalLMChat/Audit/security-audit.jsonl</code>.
+          JSON lines to <code>security-audit.jsonl</code> in the Audit folder. At about 20 MB the file is renamed
+          <code>security-audit.previous.jsonl</code>, replacing the one before it, and a new one starts.
         </p>
         <p>
           <strong>One gate for every call.</strong> Calls from the model, from an interactive view and from the app
           itself all go through the same approval check.
         </p>
         <p>
-          <strong>Where things are.</strong> Chats are in <code>~/Library/Application Support/LocalLMChat</code>.
-          The app is open source: see <a href="https://github.com/ancientcomputing/locallmchat">its repository</a>.
+          <strong>Inside a chat's folder.</strong> Each chat has a folder named by an ID: <code>shown.json</code> is what
+          you see, <code>model.json</code> is what the model remembers, <code>meta.json</code> has the title and dates, and
+          <code>files</code> holds attachments and files the assistant made.
+        </p>
+        <p>
+          <strong>Open source.</strong> The app's source is public: see <a href="https://github.com/ancientcomputing/locallmchat">its repository</a>.
         </p>
       </details>
       <a class="back-to-top" href="#top">&uarr; Top</a>
@@ -1223,8 +1308,8 @@
       <h4>Everything</h4>
       <p>
         <strong>Clear All…</strong> deletes every chat with its files, the Quick resume data, and your MCP servers with their
-        sign-ins and tokens. The app asks first, and it can't be undone. Your settings, workspaces, commands and downloaded
-        models stay.
+        sign-ins and tokens. The app asks first, and it can't be undone. Your settings, workspaces, commands, downloaded
+        models and the audit trail stay. <a href="#where-files">Where your files are kept</a>.
       </p>
       <a class="back-to-top" href="#top">&uarr; Top</a>
 
